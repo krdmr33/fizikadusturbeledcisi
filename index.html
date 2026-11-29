@@ -1619,6 +1619,24 @@
 @media(max-width:330px){.pa-sticky-language>summary{flex-wrap:wrap}.pa-current-language{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){.pa-quick-arrow{transition:none}}
 </style>
+
+<style id="pa-responsive-ad-slots">
+/* Reservation areas only; no advertisements, tracking or advertising SDK loaded. */
+.pa-sponsor-qutu[hidden]{display:none!important}
+.pa-mid-sponsor{box-sizing:border-box;clear:both;margin:20px 0;min-height:112px}
+.pa-side-sponsor{display:none}
+@media(min-width:1200px) and (min-height:680px){
+  .esas-tetbiq.pa-side-ad-active .sol-yan-sutun{width:184px;justify-content:flex-start;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;pointer-events:auto}
+  .esas-tetbiq.pa-side-ad-active .sag-panel{padding-right:218px}
+  .esas-tetbiq.pa-side-ad-active .kecid-panel{right:218px}
+  .pa-side-sponsor:not([hidden]){display:flex;box-sizing:border-box;min-height:154px;padding:8px;overflow:hidden;flex:0 0 auto}
+  .pa-side-sponsor .pa-sponsor-mezmun{min-height:110px;max-width:100%;min-width:0;padding:4px;overflow:hidden}
+  .pa-side-sponsor .pa-sponsor-basliq{max-width:100%;overflow-wrap:anywhere;letter-spacing:.5px}
+}
+@media(max-width:760px){
+  .pa-mid-sponsor{min-height:100px;margin:18px 0}
+}
+</style>
 </head>
 <body data-tema="gece-ag">
 
@@ -1700,6 +1718,7 @@
     <div class="sol-yan-sutun">
 
       <div class="pa-side-fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 18h6M10 21h4M8 15c0-2-3-3-3-7a7 7 0 0 1 14 0c0 4-3 5-3 7z"/></svg><strong>Bilirdinmi?</strong><p>Günəşdən çıxan işıq Yerə təxminən 8 dəqiqə 20 saniyəyə çatır.</p></div>
+      <aside id="pa-sponsor-qutu-4" class="pa-sponsor-qutu pa-side-sponsor" hidden aria-labelledby="pa-sponsor-label-4"><span class="pa-sponsor-basliq" id="pa-sponsor-label-4">Reklam</span><div id="pa-sponsor-mezmun-4" class="pa-sponsor-mezmun"></div></aside>
       <div class="sol-dalga-qutu" aria-hidden="true">
         <svg id="sol-dalga-svg" viewBox="0 0 248 290" preserveAspectRatio="none">
           <defs>
@@ -1913,14 +1932,9 @@
         </div>
       </header>
 
-      <aside id="pa-sponsor-qutu-1" class="pa-sponsor-qutu pa-movzu-sponsor" hidden aria-label="Reklam yeri 1">
-        <span class="pa-sponsor-basliq">Reklam</span>
-        <div id="pa-sponsor-mezmun-1" class="pa-sponsor-mezmun"></div>
-      </aside>
-      <aside id="pa-sponsor-qutu-2" class="pa-sponsor-qutu pa-movzu-sponsor" hidden aria-label="Reklam yeri 2">
-        <span class="pa-sponsor-basliq">Reklam</span>
-        <div id="pa-sponsor-mezmun-2" class="pa-sponsor-mezmun"></div>
-      </aside>
+      <aside id="pa-sponsor-qutu-1" class="pa-sponsor-qutu pa-movzu-sponsor" hidden aria-labelledby="pa-sponsor-label-1"><span class="pa-sponsor-basliq" id="pa-sponsor-label-1">Reklam</span><div id="pa-sponsor-mezmun-1" class="pa-sponsor-mezmun"></div></aside>
+      <aside id="pa-sponsor-qutu-2" class="pa-sponsor-qutu pa-movzu-sponsor" hidden aria-labelledby="pa-sponsor-label-2"><span class="pa-sponsor-basliq" id="pa-sponsor-label-2">Reklam</span><div id="pa-sponsor-mezmun-2" class="pa-sponsor-mezmun"></div></aside>
+      <aside id="pa-sponsor-qutu-3" class="pa-sponsor-qutu pa-movzu-sponsor pa-mid-sponsor" hidden aria-labelledby="pa-sponsor-label-3"><span class="pa-sponsor-basliq" id="pa-sponsor-label-3">Reklam</span><div id="pa-sponsor-mezmun-3" class="pa-sponsor-mezmun"></div></aside>
 
       <section id="platforma-haqqinda" class="movzu-mezmun gorunen">
         <h1>ⓘ Sayt haqqında</h1>
@@ -4821,19 +4835,39 @@ Başqa qüvvə yoxdur. Aşağı sürüşən cisim üçün a mənfi də ola bilə
       btn.textContent = panel.classList.contains("menyu-aciq") ? "✕ Bağla" : "☰ Mövzular";
     }
 
+    // Four reusable reservation areas. Ad providers can be configured separately.
+    const paWideAdQuery = window.matchMedia('(min-width: 1200px) and (min-height: 680px)');
     function reklamYerleriniYenile() {
       const bolme = document.querySelector(".movzu-mezmun.gorunen");
+      const app = document.getElementById("esas-tetbiq");
       const ust = document.getElementById("pa-sponsor-qutu-1");
       const alt = document.getElementById("pa-sponsor-qutu-2");
-      if (!bolme || !ust || !alt) return;
-      const kartlar = Array.from(bolme.querySelectorAll(".dustur-kart"));
-      const gorunen = kartlar.filter(kart => kart.style.display !== "none");
-      ust.hidden = alt.hidden = gorunen.length === 0;
-      if (!gorunen.length) return;
+      const orta = document.getElementById("pa-sponsor-qutu-3");
+      const yan = document.getElementById("pa-sponsor-qutu-4");
+      if (!ust || !alt || !orta || !yan || !app) return;
+      const kartlar = bolme ? Array.from(bolme.querySelectorAll(":scope > .dustur-kart")) : [];
+      const gorunen = kartlar.filter(kart => kart.style.display !== "none" && !kart.hidden);
+      const axtaris = bolme && (bolme.querySelector(".dustur-axtaris-input")?.value.trim()
+        || bolme.querySelector("#cihaz-sorgu")?.value.trim()
+        || bolme.querySelector("#vahid-sorgu")?.value.trim());
+      const yardimci = !bolme || ["platforma-haqqinda","pa-favorites","pa-recent"].includes(bolme.id);
+      const say = axtaris || yardimci ? 0 : gorunen.length;
+      const yeni = [say >= 1, say >= 4, say >= 8, say >= 8 && paWideAdQuery.matches];
+      const slotlar = [ust,alt,orta,yan];
+      slotlar.forEach((slot,i) => { if (slot.hidden === yeni[i]) slot.hidden = !yeni[i]; });
+      app.classList.toggle("pa-side-ad-active", yeni[3]);
+      if (!say) return;
       const ilk = gorunen[0], son = gorunen[gorunen.length - 1];
       if (ilk.previousElementSibling !== ust) ilk.before(ust);
-      if (son.nextElementSibling !== alt) son.after(alt);
+      if (yeni[1] && son.nextElementSibling !== alt) son.after(alt);
+      if (yeni[2]) {
+        const ortaKart = gorunen[Math.ceil(gorunen.length / 2) - 1];
+        if (ortaKart.nextElementSibling !== orta) ortaKart.after(orta);
+      }
     }
+
+    if (paWideAdQuery.addEventListener) paWideAdQuery.addEventListener("change", reklamYerleriniYenile);
+    else if (paWideAdQuery.addListener) paWideAdQuery.addListener(reklamYerleriniYenile);
 
     window.addEventListener("load", reklamYerleriniYenile);
     window.addEventListener("pageshow", reklamYerleriniYenile);
