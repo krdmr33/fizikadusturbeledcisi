@@ -233,7 +233,61 @@ header{background:var(--pa-sub);border-color:var(--pa-line)}
 @media(prefers-reduced-motion:reduce){.pa-v8-transition,.pa-v8-cursor-ring{animation:none!important}.pa-v8-cursor-ring{display:none!important}}
 html[data-pa-motion=off] .pa-v8-transition{animation:none!important}
 html[data-pa-motion=off] .pa-v8-cursor-ring{display:none!important}
-</style></head>
+</style><style id="pa-v13-glow">
+/* PhysAtlas Signature V13 — a restrained, theme-aware hierarchy.
+   Only key navigation actions glow at rest; repeated controls are quiet.
+   No new animations, filters, images, JavaScript, or layout dimensions. */
+html {
+  --pa-v13-light:#70D5F5;
+  --pa-v13-edge:#549FC3;
+  --pa-v13-fade:#1D354B;
+  --pa-v13-base:#162638;
+  --pa-v13-solid:#B3E9FB;
+  --pa-v13-ink:#0B2230;
+  --pa-v13-halo:rgba(112,213,245,.18);
+  --pa-v13-halo-hover:rgba(112,213,245,.29);
+  --pa-v13-inset:rgba(163,232,255,.16);
+}
+html[data-pa-palette="solar-gold"] {
+  --pa-v13-light:#F3CB83;
+  --pa-v13-edge:#B18A4D;
+  --pa-v13-fade:#47351E;
+  --pa-v13-base:#29231B;
+  --pa-v13-solid:#FFE4AF;
+  --pa-v13-ink:#30200C;
+  --pa-v13-halo:rgba(243,203,131,.18);
+  --pa-v13-halo-hover:rgba(243,203,131,.29);
+  --pa-v13-inset:rgba(255,226,173,.16);
+}
+/* The next real action is sending a message, not an advertisement. */
+html body #send:not(:disabled) {
+  background:linear-gradient(115deg,var(--pa-v13-solid),var(--pa-v13-light));
+  color:var(--pa-v13-ink);
+  box-shadow:inset 0 1px 0 #ffffff50,0 0 14px var(--pa-v13-halo-hover);
+  animation:none;transition:none;filter:none;
+}
+html body #back {
+  border-color:var(--pa-v13-edge);
+  color:var(--pa-v13-light);
+  background:linear-gradient(112deg,var(--pa-v13-fade),var(--pa-v13-base));
+  box-shadow:inset 0 1px 0 var(--pa-v13-inset);
+}
+@media (hover:hover) and (pointer:fine) {
+  html body #send:not(:disabled):hover,
+  html body #back:hover {
+    box-shadow:inset 0 0 0 1px var(--pa-v13-light),0 0 12px var(--pa-v13-halo-hover);
+    transform:none;filter:none;
+  }
+}
+html body :is(#send,#back):focus-visible {
+  outline:2px solid var(--pa-v13-light);outline-offset:3px;
+}
+@media (max-width:980px) {
+  html body #send:not(:disabled) {box-shadow:inset 0 1px 0 #ffffff50,0 0 6px var(--pa-v13-halo)}
+}
+</style>
+<style id="pa-v14-assistant-glow">html body #send:not(:disabled){box-shadow:inset 0 0 0 1px var(--pa-v13-edge),0 0 10px var(--pa-v13-halo-hover)}html body #back{border-color:var(--pa-v13-light);box-shadow:inset 0 0 0 1px var(--pa-v13-edge),0 0 6px var(--pa-v13-halo)}</style>
+</head>
 <body><div id="pa-signature-loader" class="pa-signature-loader" aria-hidden="true"></div>
 <header><div class="top"><a href="./" class="brand"><svg class="pa-sig-mark" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><ellipse cx="24" cy="24" rx="21" ry="9"/><ellipse cx="24" cy="24" rx="21" ry="9" transform="rotate(60 24 24)"/><ellipse cx="24" cy="24" rx="21" ry="9" transform="rotate(120 24 24)"/><circle cx="24" cy="24" r="3" fill="currentColor"/></svg><span>PhysAtlasPhysics<span class="pa-signature-tag" translate="no">PhysAtlas Signature</span></span></a><div class="top-actions"><a href="./" class="back" id="back"></a><select id="language" aria-label="Language"><option value="az">AZ · Azərbaycan</option><option value="en">EN · English</option><option value="ru">RU · Русский</option><option value="tr">TR · Türkçe</option><option value="fr">FR · Français</option></select></div></div></header><div class="pa-signature-assistant-settings"><div class="pa-signature-options" data-pa-signature translate="no"><button type="button" data-pa-setting="sound" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3zM15 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/></svg><span>Düymə səsi · Bağlı</span></button><button type="button" data-pa-setting="motion" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/><circle cx="12" cy="12" r="3"/></svg><span>Animasiya · Açıq</span></button></div><div class="pa-v7-palette" data-pa-v7-palette role="group" aria-label="Rəng üslubu" translate="no"><span class="pa-v7-palette-label">Rəng üslubu</span><button type="button" data-pa-palette-choice="solar-gold" aria-pressed="false"><i class="pa-v7-swatch pa-v7-swatch-solar" aria-hidden="true"></i><span>Solar Gold</span></button><button type="button" data-pa-palette-choice="gece-ag" aria-pressed="true"><i class="pa-v7-swatch pa-v7-swatch-horizon" aria-hidden="true"></i><span>Atlas Horizon</span></button></div></div>
 <main class="main"><aside class="sidebar"><span class="eyebrow">PhysAtlas Assistant</span><h1 class="sideTitle" id="sideTitle"></h1><p class="sideText" id="sideText"></p><p class="pa-v8-slogan" data-pa-v8-slogan translate="no">Fizikanı oxuma. Yaşa.</p><div class="pa-sig-illustration" translate="no"><div><span class="pa-signature-tag" translate="no">PhysAtlas Signature</span><strong>PhysAtlas Assistant</strong></div><svg viewBox="0 0 220 82" aria-hidden="true" fill="none"><g stroke="currentColor" opacity=".18"><path d="M12 16H208M12 41H208M12 66H208M28 8V74M70 8V74M112 8V74M154 8V74M196 8V74"/></g><g class="pa-sig-path" stroke-width="2.1"><path stroke="currentColor" d="M12 42C31 42 36 10 58 10S91 72 114 72 148 10 170 10 195 42 208 42"/><path class="pa-field-gold" d="M12 42C34 42 40 62 58 62S93 21 114 21 152 62 170 62 193 42 208 42"/><circle cx="114" cy="41" r="4" fill="currentColor"/></g><path stroke="currentColor" opacity=".65" d="M8 41H212M112 4V78"/></svg></div><span class="badge"><span class="dot"></span><span id="free"></span></span><div style="margin:24px 0 8px"><div class="stat"><span id="topics"></span><b>28</b></div><div class="stat"><span id="cards"></span><b id="cardCount"></b></div><div class="stat"><span id="langs"></span><b>5</b></div></div><strong id="try"></strong><div id="examples" class="examples"></div><p class="fine" id="disclaimer"></p></aside>
