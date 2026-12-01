@@ -1,0 +1,127 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.000
+Hi! I'm Atlas, the PhysAtlasPhysics robot guide.
+
+00:00:05.000 --> 00:00:10.000
+Today we'll discover uniform straight-line motion together.
+
+00:00:10.000 --> 00:00:15.000
+My car is ready! Let's explore speed, distance, time and more.
+
+00:00:15.000 --> 00:00:20.000
+On this straight road my speed is constant: 10 m/s.
+
+00:00:20.000 --> 00:00:25.000
+Every second I travel 10 metres in the same direction.
+
+00:00:25.000 --> 00:00:30.000
+Neither the magnitude nor direction changes; acceleration is zero.
+
+00:00:30.000 --> 00:00:35.000
+I covered 30 m in 3 s. Divide distance by time: v = 10 m/s.
+
+00:00:35.000 --> 00:00:40.000
+If speed and time are known, distance is l = v·t.
+
+00:00:40.000 --> 00:00:45.000
+If distance and speed are known, t = l/v: 3 seconds.
+
+00:00:45.000 --> 00:00:50.000
+My initial coordinate on the axis is x₀ = 20 m.
+
+00:00:50.000 --> 00:00:55.000
+I move against the positive direction: vₓ = −5 m/s.
+
+00:00:55.000 --> 00:01:00.000
+x = x₀ + vₓ·t. After 3 s, x = 20 − 15 = 5 m.
+
+00:01:00.000 --> 00:01:05.000
+I travel 30 m forwards, then 10 m back.
+
+00:01:05.000 --> 00:01:10.000
+My total distance is 40 m; the displacement magnitude is 20 m.
+
+00:01:10.000 --> 00:01:15.000
+Straight motion without changing direction: l = |Δx|. Here l > |Δx|.
+
+00:01:15.000 --> 00:01:20.000
+The x(t) graph is a straight line: x₀ = 0, vₓ = 10 m/s.
+
+00:01:20.000 --> 00:01:25.000
+Its slope Δx/Δt = 30/3 = 10 m/s. The angle depends on axis scales.
+
+00:01:25.000 --> 00:01:30.000
+The vₓ(t) graph is horizontal. Its area gives Δx = 10·3 = 30 m.
+
+00:01:30.000 --> 00:01:35.000
+1 km = 1000 m; 1 hour = 3600 seconds.
+
+00:01:35.000 --> 00:01:40.000
+Multiply m/s by 3.6 to obtain km/h: 10 m/s = 36 km/h.
+
+00:01:40.000 --> 00:01:45.000
+Divide by 3.6 in reverse: 72 km/h = 20 m/s.
+
+00:01:45.000 --> 00:01:50.000
+Speed may change during a trip. Average speed = total distance / total time.
+
+00:01:50.000 --> 00:01:55.000
+If I cover 40 m in 6 s, average speed is 40/6 ≈ 6.67 m/s.
+
+00:01:55.000 --> 00:02:00.000
+With displacement 20 m, average x-velocity is 20/6 ≈ 3.33 m/s.
+
+00:02:00.000 --> 00:02:05.000
+For equal times: (v₁ + v₂ + v₃)/3. Example: (6+12+18)/3 = 12.
+
+00:02:05.000 --> 00:02:10.000
+For two equal distances: 2v₁v₂/(v₁+v₂). At 10 and 20: ≈13.33 m/s.
+
+00:02:10.000 --> 00:02:15.000
+For three equal distances: 3v₁v₂v₃/(v₁v₂+v₂v₃+v₁v₃).
+
+00:02:15.000 --> 00:02:20.000
+My friend and I travel in the same direction at 10 and 6 m/s.
+
+00:02:20.000 --> 00:02:25.000
+My relative velocity is 10 − 6 = 4 m/s: v⃗₁₂ = v⃗₁ − v⃗₂.
+
+00:02:25.000 --> 00:02:30.000
+Travelling towards each other, relative speed is 10 + 6 = 16 m/s.
+
+00:02:30.000 --> 00:02:35.000
+For perpendicular velocities, use the Pythagorean theorem.
+
+00:02:35.000 --> 00:02:40.000
+For 6 and 8 m/s, √(6²+8²) = 10 m/s.
+
+00:02:40.000 --> 00:02:45.000
+For an angle α between them, the cosine rule gives relative speed.
+
+00:02:45.000 --> 00:02:50.000
+The moving walkway travels at 0.5 m/s; I walk at 1 m/s on it.
+
+00:02:50.000 --> 00:02:55.000
+Same direction: my ground speed is 1 + 0.5 = 1.5 m/s.
+
+00:02:55.000 --> 00:03:00.000
+Opposite direction: 1 − 0.5 = 0.5 m/s, in my walking direction.
+
+00:03:00.000 --> 00:03:05.000
+The river is 12 m wide and my boat's cross-river speed is 3 m/s: t = 12/3 = 4 s.
+
+00:03:05.000 --> 00:03:10.000
+The current is 2 m/s, so I drift 8 m downstream in 4 s.
+
+00:03:10.000 --> 00:03:15.000
+Downstream: 3+2=5; upstream: 3−2=1 m/s. The sign gives direction.
+
+00:03:15.000 --> 00:03:20.000
+Great! Now you know constant speed, distance, coordinates and graphs.
+
+00:03:20.000 --> 00:03:25.000
+We also learned average and relative velocity. Check directions and conditions first.
+
+00:03:25.000 --> 00:03:30.000
+Review the formulas and try the calculators on PhysAtlas. See you next time!

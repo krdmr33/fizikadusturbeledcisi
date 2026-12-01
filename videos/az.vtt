@@ -1,0 +1,127 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.000
+Salam! Mən Atlasam, PhysAtlasPhysics-in fizika bələdçisi robotuyam.
+
+00:00:05.000 --> 00:00:10.000
+Bu gün düzxətli bərabərsürətli hərəkəti birlikdə kəşf edəcəyik.
+
+00:00:10.000 --> 00:00:15.000
+Maşınım hazırdır! Sürəti, yolu, zamanı və digər əlaqələri öyrənək.
+
+00:00:15.000 --> 00:00:20.000
+Düz yol boyunca sürətim sabitdir: 10 m/s.
+
+00:00:20.000 --> 00:00:25.000
+Hər saniyə eyni istiqamətdə 10 metr irəliləyirəm.
+
+00:00:25.000 --> 00:00:30.000
+Sürətin modulu və istiqaməti dəyişmir; təcil sıfırdır.
+
+00:00:30.000 --> 00:00:35.000
+3 saniyə ərzində 30 metr getdim. Yolu zamana bölək: v = 10 m/s.
+
+00:00:35.000 --> 00:00:40.000
+Sürət və zaman məlumdursa, yolu l = v·t ilə tapaq.
+
+00:00:40.000 --> 00:00:45.000
+Yol və sürət məlumdursa, t = l/v. Nəticə: 3 saniyə.
+
+00:00:45.000 --> 00:00:50.000
+Koordinat oxunda başlanğıc nöqtəm x₀ = 20 m-dir.
+
+00:00:50.000 --> 00:00:55.000
+Müsbət istiqamətin əksinə 5 m/s sürətlə gedirəm: vₓ = −5 m/s.
+
+00:00:55.000 --> 00:01:00.000
+x = x₀ + vₓ·t. 3 saniyə sonra x = 20 − 15 = 5 m.
+
+00:01:00.000 --> 00:01:05.000
+30 metr irəli gedirəm, sonra 10 metr geri qayıdıram.
+
+00:01:05.000 --> 00:01:10.000
+Gedilən yol 40 m, yerdəyişmənin modulu isə 20 m-dir.
+
+00:01:10.000 --> 00:01:15.000
+İstiqamət dəyişməyən düzxətli hərəkətdə l = |Δx|. Burada l > |Δx|.
+
+00:01:15.000 --> 00:01:20.000
+x(t) qrafiki düz xətdir: x₀ = 0, vₓ = 10 m/s.
+
+00:01:20.000 --> 00:01:25.000
+Meyl Δx/Δt = 30/3 = 10 m/s. Bucağın qiyməti oxların miqyasından asılıdır.
+
+00:01:25.000 --> 00:01:30.000
+vₓ(t) üfüqidir. Altındakı sahə: Δx = 10·3 = 30 m.
+
+00:01:30.000 --> 00:01:35.000
+1 km = 1000 m, 1 saat = 3600 saniyə.
+
+00:01:35.000 --> 00:01:40.000
+m/s-dən km/saata keçəndə 3,6-ya vururuq: 10 m/s = 36 km/saat.
+
+00:01:40.000 --> 00:01:45.000
+Əksinə, 3,6-ya bölürük: 72 km/saat = 20 m/s.
+
+00:01:45.000 --> 00:01:50.000
+Bir səfərdə sürət dəyişə bilər. Orta yol sürəti = ümumi yol / ümumi zaman.
+
+00:01:50.000 --> 00:01:55.000
+40 m yolu 6 saniyəyə gedirəmsə, orta yol sürətim 40/6 ≈ 6,67 m/s.
+
+00:01:55.000 --> 00:02:00.000
+Yerdəyişməm 20 m olarsa, x üzrə orta sürət 20/6 ≈ 3,33 m/s.
+
+00:02:00.000 --> 00:02:05.000
+Bərabər zamanlarda orta sürət: (v₁ + v₂ + v₃)/3. Məsələn (6+12+18)/3 = 12.
+
+00:02:05.000 --> 00:02:10.000
+İki bərabər yol hissəsində: 2v₁v₂/(v₁+v₂). 10 və 20 üçün ≈13,33 m/s.
+
+00:02:10.000 --> 00:02:15.000
+Üç bərabər yol hissəsində: 3v₁v₂v₃/(v₁v₂+v₂v₃+v₁v₃).
+
+00:02:15.000 --> 00:02:20.000
+Dostumla eyni istiqamətdə 10 və 6 m/s sürətlə gedirik.
+
+00:02:20.000 --> 00:02:25.000
+Ona nəzərən sürətim 10 − 6 = 4 m/s. Ümumi qayda: v⃗₁₂ = v⃗₁ − v⃗₂.
+
+00:02:25.000 --> 00:02:30.000
+Qarşı-qarşıya gedəndə nisbi sürətin modulu 10 + 6 = 16 m/s.
+
+00:02:30.000 --> 00:02:35.000
+İstiqamətlər perpendikulyar olsa, nisbi sürət Pifaqorla hesablanır.
+
+00:02:35.000 --> 00:02:40.000
+6 və 8 m/s üçün √(6²+8²) = 10 m/s.
+
+00:02:40.000 --> 00:02:45.000
+Aradakı bucaq α olarsa, kosinuslar teoremi ümumi nisbi sürəti verir.
+
+00:02:45.000 --> 00:02:50.000
+Eskalator 0,5 m/s sürətlə irəliləyir. Mən onun üzərində 1 m/s sürətlə addımlayıram.
+
+00:02:50.000 --> 00:02:55.000
+Eyni istiqamətdə: yerə nəzərən 1 + 0,5 = 1,5 m/s.
+
+00:02:55.000 --> 00:03:00.000
+Əks istiqamətdə: 1 − 0,5 = 0,5 m/s; istiqamətim öz gedişim yönündədir.
+
+00:03:00.000 --> 00:03:05.000
+Çayın eni 12 m, qayığın qarşı sahilə doğru sürəti 3 m/s-dir. t = 12/3 = 4 s.
+
+00:03:05.000 --> 00:03:10.000
+Axın 2 m/s olduğundan 4 saniyədə axın boyunca 8 m sürüklənirəm.
+
+00:03:10.000 --> 00:03:15.000
+Axınla getsəm 3+2=5; axına qarşı getsəm 3−2=1 m/s. İşarə istiqaməti göstərir.
+
+00:03:15.000 --> 00:03:20.000
+Əla! İndi sabit sürəti, yolu, koordinatı və qrafikləri tanıyırsan.
+
+00:03:20.000 --> 00:03:25.000
+Orta və nisbi sürəti də öyrəndik. Düsturdan əvvəl istiqaməti və şərtləri seç.
+
+00:03:25.000 --> 00:03:30.000
+PhysAtlas-da düsturları yenidən nəzərdən keçir və kalkulyatorda sına. Görüşənədək!

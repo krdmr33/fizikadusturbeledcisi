@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="az" data-pa-palette="neon-matrix"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="PhysAtlas Cartoons — Robot Atlasla beş dildə fizika cizgi filmləri.">
+<meta name="google" content="notranslate">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'; connect-src 'none'">
+<link rel="icon" href="../favicon.png"><link rel="canonical" href="https://physatlasphysics.com/videos/">
+<link rel="stylesheet" href="style.css"><title>PhysAtlas Cartoons — Fizika cizgi filmləri</title>
+</head><body>
+<header class="top"><a class="brand" id="homeLink" href="../index.html"><img src="../favicon.png" alt="" width="40" height="40"><span>PhysAtlasPhysics<small>PHYSATLAS CARTOONS</small></span></a><div class="selectors"><label><span data-t="language">Dil / Language</span><select id="language"><option value="az">Azərbaycan dili</option><option value="en">English</option><option value="ru">Русский</option><option value="fr">Français</option><option value="tr">Türkçe</option></select></label><label><span data-t="theme">Rəng üslubu</span><select id="theme"><option value="neon-matrix">Neon Matrix</option><option value="gece-ag">Atlas Horizon</option><option value="solar-gold">Solar Gold</option><option value="atlas-pearl">Atlas Pearl</option></select></label></div></header>
+<main><section class="hero"><span class="eyebrow">PHYSATLAS / CARTOONS</span><h1 data-t="hero">Fizikanı hekayələrlə öyrən.</h1><p data-t="intro">Atlasın animasiyalı səyahətlərinə qoşul. Düsturları gündəlik həyat hadisələri ilə kəşf et.</p><a class="back" id="backLink" href="../index.html" data-t="back">Düsturlara qayıt</a></section>
+<section id="selection" class="selection" hidden><span data-t="selected"></span><strong id="selectionTitle"></strong><p id="selectionDesc"></p></section>
+<section class="film" id="episode-01"><div class="film-head"><div><span class="eyebrow" data-t="available">İzləməyə hazır</span><h2 id="filmTitle">01. Düzxətli bərabərsürətli hərəkət</h2></div><span class="tag">03:30 · 540p</span></div><p data-t="desc"></p>
+<div class="screen"><div id="cover"><img src="poster.png" alt="" width="960" height="540"><button id="start" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 4l14 8-14 8z" fill="currentColor"/></svg><span data-t="play">Filmi başlat</span></button></div><video id="film" controls playsinline preload="none" hidden aria-label="PhysAtlas Cartoon 01"></video></div>
+<div class="caption-box" id="captionBox"><span class="speaker">ATLAS</span><p id="caption" aria-live="off" data-t="before">Hazır olanda filmi başlat.</p></div>
+<section class="voice-settings" aria-labelledby="voiceHeading">
+<div class="voice-top"><h3 id="voiceHeading"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zM16 8c2 2 2 6 0 8m3-11c4 4 4 10 0 14"/></svg><span data-v="title">Atlasın səsi</span></h3><label class="toggle"><input id="voiceEnabled" type="checkbox" checked><span data-v="enable">Səsləndirməni aktiv et</span></label></div>
+<div class="voice-controls"><label><span data-v="voice">Səs seçimi</span><select id="voiceSelect" disabled><option data-v="loading">Səs siyahısı yenilənir…</option></select></label><button id="voiceTest" type="button" disabled data-v="test">Səsi yoxla</button><label><span data-v="volume">Səs səviyyəsi</span><input id="voiceVolume" type="range" min="0" max="1" step=".05" value="1"></label></div>
+<p id="voiceStatus" role="status" aria-live="polite"></p><p class="voice-note" data-v="note">Səs cihazın imkanlarından asılıdır; təbii səs varsa üstünlük verilir.</p>
+<label class="toggle caption-toggle"><input id="captionEnabled" type="checkbox" checked><span data-v="captions">Altyazını göstər</span></label></section>
+<p class="meta" data-v="meta">5 dildə danışıq və altyazı</p>
+<p id="error" hidden><span data-t="error"></span> <a href="atlas-01.mp4" data-t="direct">MP4 faylı</a></p>
+<details id="chapters"><summary data-t="chapters">Səhnələr</summary><div id="chapterList" class="chapter-list"></div></details>
+</section>
+<section class="list"><h2 data-t="all">Bütün 28 mövzu</h2><p data-t="planned"></p><div id="topics" class="topics"></div></section>
+</main><footer>© 2026 PhysAtlasPhysics · PhysAtlas Cartoons</footer>
+<script src="data.js"></script><script src="voice-data.js"></script><script src="voice.js"></script><script src="player.js"></script>
+<script src="../atlas-language.js"></script><script src="../atlas-page-nav.js" data-pa-root="../" data-pa-active="atlas"></script></body></html>

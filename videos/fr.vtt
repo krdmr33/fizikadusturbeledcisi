@@ -1,0 +1,127 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.000
+Salut ! Je suis Atlas, le robot-guide de PhysAtlasPhysics.
+
+00:00:05.000 --> 00:00:10.000
+Aujourd'hui, découvrons le mouvement rectiligne uniforme.
+
+00:00:10.000 --> 00:00:15.000
+Ma voiture est prête ! Étudions la vitesse, la distance, le temps et plus.
+
+00:00:15.000 --> 00:00:20.000
+Sur cette route droite, ma vitesse vaut toujours 10 m/s.
+
+00:00:20.000 --> 00:00:25.000
+Chaque seconde, je parcours 10 m dans le même sens.
+
+00:00:25.000 --> 00:00:30.000
+La norme et le sens restent constants ; l'accélération est nulle.
+
+00:00:30.000 --> 00:00:35.000
+J'ai parcouru 30 m en 3 s. Distance sur temps : v = 10 m/s.
+
+00:00:35.000 --> 00:00:40.000
+Si la vitesse et le temps sont connus, l = v·t.
+
+00:00:40.000 --> 00:00:45.000
+Si la distance et la vitesse sont connues, t = l/v : 3 s.
+
+00:00:45.000 --> 00:00:50.000
+Ma coordonnée initiale est x₀ = 20 m.
+
+00:00:50.000 --> 00:00:55.000
+Je roule dans le sens opposé à l'axe : vₓ = −5 m/s.
+
+00:00:55.000 --> 00:01:00.000
+x = x₀ + vₓ·t. Après 3 s : x = 20 − 15 = 5 m.
+
+00:01:00.000 --> 00:01:05.000
+Je parcours 30 m vers l'avant, puis 10 m en arrière.
+
+00:01:05.000 --> 00:01:10.000
+La distance totale vaut 40 m ; le déplacement a pour norme 20 m.
+
+00:01:10.000 --> 00:01:15.000
+Sans changement de sens, l = |Δx|. Ici l > |Δx|.
+
+00:01:15.000 --> 00:01:20.000
+Le graphe x(t) est une droite : x₀ = 0, vₓ = 10 m/s.
+
+00:01:20.000 --> 00:01:25.000
+La pente Δx/Δt = 30/3 = 10 m/s. L'angle dépend des échelles.
+
+00:01:25.000 --> 00:01:30.000
+Le graphe vₓ(t) est horizontal. Son aire donne Δx = 10·3 = 30 m.
+
+00:01:30.000 --> 00:01:35.000
+1 km = 1000 m ; 1 heure = 3600 secondes.
+
+00:01:35.000 --> 00:01:40.000
+Multiplions les m/s par 3,6 : 10 m/s = 36 km/h.
+
+00:01:40.000 --> 00:01:45.000
+Dans l'autre sens, divisons par 3,6 : 72 km/h = 20 m/s.
+
+00:01:45.000 --> 00:01:50.000
+La vitesse peut varier. Vitesse moyenne = distance totale / durée totale.
+
+00:01:50.000 --> 00:01:55.000
+Pour 40 m en 6 s, la vitesse moyenne vaut 40/6 ≈ 6,67 m/s.
+
+00:01:55.000 --> 00:02:00.000
+Avec un déplacement de 20 m, la vitesse moyenne selon x vaut ≈ 3,33 m/s.
+
+00:02:00.000 --> 00:02:05.000
+Durées égales : (v₁ + v₂ + v₃)/3. Exemple : (6+12+18)/3 = 12.
+
+00:02:05.000 --> 00:02:10.000
+Deux distances égales : 2v₁v₂/(v₁+v₂). Pour 10 et 20 : ≈13,33 m/s.
+
+00:02:10.000 --> 00:02:15.000
+Trois distances égales : 3v₁v₂v₃/(v₁v₂+v₂v₃+v₁v₃).
+
+00:02:15.000 --> 00:02:20.000
+Mon ami et moi roulons dans le même sens à 10 et 6 m/s.
+
+00:02:20.000 --> 00:02:25.000
+Ma vitesse relative vaut 10 − 6 = 4 m/s : v⃗₁₂ = v⃗₁ − v⃗₂.
+
+00:02:25.000 --> 00:02:30.000
+En sens opposés, la norme relative vaut 10 + 6 = 16 m/s.
+
+00:02:30.000 --> 00:02:35.000
+Pour des vitesses perpendiculaires, utilisons le théorème de Pythagore.
+
+00:02:35.000 --> 00:02:40.000
+Pour 6 et 8 m/s : √(6²+8²) = 10 m/s.
+
+00:02:40.000 --> 00:02:45.000
+Pour un angle α entre elles, utilisons la loi des cosinus.
+
+00:02:45.000 --> 00:02:50.000
+Le tapis roulant avance à 0,5 m/s ; je marche dessus à 1 m/s.
+
+00:02:50.000 --> 00:02:55.000
+Dans le même sens, par rapport au sol : 1 + 0,5 = 1,5 m/s.
+
+00:02:55.000 --> 00:03:00.000
+En sens opposés : 1 − 0,5 = 0,5 m/s, dans mon sens de marche.
+
+00:03:00.000 --> 00:03:05.000
+La rivière fait 12 m ; ma vitesse transversale vaut 3 m/s : t = 12/3 = 4 s.
+
+00:03:05.000 --> 00:03:10.000
+Le courant vaut 2 m/s ; en 4 s, je dérive de 8 m.
+
+00:03:10.000 --> 00:03:15.000
+Avec le courant : 3+2=5 ; contre : 3−2=1 m/s. Le signe donne le sens.
+
+00:03:15.000 --> 00:03:20.000
+Bravo ! Tu connais la vitesse constante, les distances, coordonnées et graphes.
+
+00:03:20.000 --> 00:03:25.000
+Nous avons vu les vitesses moyenne et relative. Vérifie les sens et conditions.
+
+00:03:25.000 --> 00:03:30.000
+Revois les formules et teste les calculateurs sur PhysAtlas. À bientôt !

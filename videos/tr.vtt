@@ -1,0 +1,127 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.000
+Merhaba! Ben Atlas, PhysAtlasPhysics'in robot rehberiyim.
+
+00:00:05.000 --> 00:00:10.000
+Bugün düzgün doğrusal hareketi birlikte keşfedeceğiz.
+
+00:00:10.000 --> 00:00:15.000
+Arabam hazır! Sürati, yolu, zamanı ve diğer ilişkileri öğrenelim.
+
+00:00:15.000 --> 00:00:20.000
+Düz yolda süratim sabit: 10 m/s.
+
+00:00:20.000 --> 00:00:25.000
+Her saniye aynı yönde 10 metre ilerliyorum.
+
+00:00:25.000 --> 00:00:30.000
+Hızın büyüklüğü ve yönü değişmez; ivme sıfırdır.
+
+00:00:30.000 --> 00:00:35.000
+3 saniyede 30 m gittim. Yolu zamana böl: v = 10 m/s.
+
+00:00:35.000 --> 00:00:40.000
+Sürat ve zaman biliniyorsa, yol l = v·t ile bulunur.
+
+00:00:40.000 --> 00:00:45.000
+Yol ve sürat biliniyorsa t = l/v: 3 saniye.
+
+00:00:45.000 --> 00:00:50.000
+Başlangıç koordinatım x₀ = 20 m.
+
+00:00:50.000 --> 00:00:55.000
+Pozitif yönün tersine gidiyorum: vₓ = −5 m/s.
+
+00:00:55.000 --> 00:01:00.000
+x = x₀ + vₓ·t. 3 saniye sonra x = 20 − 15 = 5 m.
+
+00:01:00.000 --> 00:01:05.000
+30 m ileri, sonra 10 m geri gidiyorum.
+
+00:01:05.000 --> 00:01:10.000
+Toplam yol 40 m, yer değiştirmenin büyüklüğü 20 m.
+
+00:01:10.000 --> 00:01:15.000
+Yön değişmiyorsa l = |Δx|. Burada ise l > |Δx|.
+
+00:01:15.000 --> 00:01:20.000
+x(t) grafiği doğrudur: x₀ = 0, vₓ = 10 m/s.
+
+00:01:20.000 --> 00:01:25.000
+Eğim Δx/Δt = 30/3 = 10 m/s. Açı eksen ölçeklerine bağlıdır.
+
+00:01:25.000 --> 00:01:30.000
+vₓ(t) yataydır. Altındaki alan Δx = 10·3 = 30 m verir.
+
+00:01:30.000 --> 00:01:35.000
+1 km = 1000 m, 1 saat = 3600 saniye.
+
+00:01:35.000 --> 00:01:40.000
+m/s'den km/saate geçmek için 3,6 ile çarp: 10 m/s = 36 km/sa.
+
+00:01:40.000 --> 00:01:45.000
+Tersinde 3,6'ya böl: 72 km/sa = 20 m/s.
+
+00:01:45.000 --> 00:01:50.000
+Sürat değişebilir. Ortalama sürat = toplam yol / toplam zaman.
+
+00:01:50.000 --> 00:01:55.000
+40 m yolu 6 s'de alırsam ortalama süratim ≈ 6,67 m/s.
+
+00:01:55.000 --> 00:02:00.000
+Yer değiştirmem 20 m ise ortalama x hızı ≈ 3,33 m/s.
+
+00:02:00.000 --> 00:02:05.000
+Eşit sürelerde: (v₁ + v₂ + v₃)/3. Örnek: (6+12+18)/3 = 12.
+
+00:02:05.000 --> 00:02:10.000
+İki eşit yolda: 2v₁v₂/(v₁+v₂). 10 ve 20 için ≈13,33 m/s.
+
+00:02:10.000 --> 00:02:15.000
+Üç eşit yolda: 3v₁v₂v₃/(v₁v₂+v₂v₃+v₁v₃).
+
+00:02:15.000 --> 00:02:20.000
+Arkadaşımla aynı yönde 10 ve 6 m/s hızla gidiyoruz.
+
+00:02:20.000 --> 00:02:25.000
+Ona göre hızım 10 − 6 = 4 m/s: v⃗₁₂ = v⃗₁ − v⃗₂.
+
+00:02:25.000 --> 00:02:30.000
+Karşıt yönlerde bağıl sürat 10 + 6 = 16 m/s.
+
+00:02:30.000 --> 00:02:35.000
+Dik hızlar için Pisagor teoremini kullanırız.
+
+00:02:35.000 --> 00:02:40.000
+6 ve 8 m/s için √(6²+8²) = 10 m/s.
+
+00:02:40.000 --> 00:02:45.000
+Aralarındaki açı α ise kosinüs teoremi bağıl sürati verir.
+
+00:02:45.000 --> 00:02:50.000
+Yürüyen bant 0,5 m/s ilerliyor; üzerinde 1 m/s ile yürüyorum.
+
+00:02:50.000 --> 00:02:55.000
+Aynı yönde yere göre sürat: 1 + 0,5 = 1,5 m/s.
+
+00:02:55.000 --> 00:03:00.000
+Zıt yönde: 1 − 0,5 = 0,5 m/s, yürüdüğüm yönde.
+
+00:03:00.000 --> 00:03:05.000
+Nehir 12 m geniş, karşı kıyıya doğru hızım 3 m/s: t = 12/3 = 4 s.
+
+00:03:05.000 --> 00:03:10.000
+Akıntı 2 m/s, 4 saniyede 8 m sürüklenirim.
+
+00:03:10.000 --> 00:03:15.000
+Akıntıyla 3+2=5; akıntıya karşı 3−2=1 m/s. İşaret yönü gösterir.
+
+00:03:15.000 --> 00:03:20.000
+Harika! Sabit sürati, yolu, koordinatları ve grafikleri biliyorsun.
+
+00:03:20.000 --> 00:03:25.000
+Ortalama ve bağıl hızı da öğrendik. Önce yönleri ve koşulları kontrol et.
+
+00:03:25.000 --> 00:03:30.000
+PhysAtlas'ta formülleri incele, hesaplayıcıları dene. Görüşürüz!
