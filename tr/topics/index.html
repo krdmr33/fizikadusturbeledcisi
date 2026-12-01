@@ -57,7 +57,7 @@ main,header,footer{min-width:0}
 .topics .topic:nth-child(7n+2){grid-column:span 3;border-top:3px solid var(--sig-gold)}
 @media(max-width:760px){.topics{grid-template-columns:repeat(2,minmax(0,1fr))}.topics .topic:nth-child(n){grid-column:span 1}.topics .topic:nth-child(7n+1){grid-column:1/-1}}
 @media(max-width:440px){.topics{grid-template-columns:1fr}}
-</style><script id="pa-v7-early">(()=>{let t=null;try{t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('physatlas.palette.v17')}catch(_){};document.documentElement.dataset.paPalette=['neon-matrix','solar-gold','gece-ag'].includes(t)?t:'neon-matrix'})();
+</style><script id="pa-v7-early">(()=>{const key='physatlas.palette.v17',valid=t=>['neon-matrix','gece-ag','solar-gold','atlas-pearl'].includes(t),q=new URLSearchParams(location.search);let saved=null,legacy=null;try{saved=localStorage.getItem(key);legacy=localStorage.getItem('pa20-mobile-pearl')}catch(_){}let t=q.get('pearl')==='1'?'atlas-pearl':valid(q.get('theme'))?q.get('theme'):legacy==='yes'?'atlas-pearl':saved;if(!valid(t))t='neon-matrix';try{localStorage.setItem(key,t);localStorage.removeItem('pa20-mobile-pearl')}catch(_){}document.documentElement.dataset.paPalette=t})();
 </script><style id="pa-v7-style">/* PhysAtlas Signature V17 — Neon Matrix plus two alternative palettes. */
 html{
  --pa-bg:#0B1220;--pa-panel:#182539;--pa-line:#30425A;--pa-accent:#70D5F5;--pa-second:#EFC36B;--pa-fg:#F3F6FB;--pa-muted:#B7C4D5;--pa-sub:#111B2C;--pa-hover:#21334B;--pa-active:#145574;--pa-active-deep:#183D56;--pa-user:#194B67;
@@ -142,7 +142,11 @@ header .pa-v7-palette{flex:1 1 100%}
 @media(prefers-reduced-motion:reduce){.pa-v8-transition,.pa-v8-cursor-ring{animation:none!important}.pa-v8-cursor-ring{display:none!important}}
 html[data-pa-motion=off] .pa-v8-transition{animation:none!important}
 html[data-pa-motion=off] .pa-v8-cursor-ring{display:none!important}
-</style></head><body><div id="pa-signature-loader" class="pa-signature-loader" aria-hidden="true"></div><header><a class="brand" href="../../index.html"><img src="../../favicon.png" width="38" height="38" alt=""><span>PhysAtlasPhysics<span class="pa-signature-tag" translate="no">PhysAtlas Signature</span></span></a><nav><a href="../../index.html">Ana site</a><a href="./index.html">Tüm konular</a></nav><div class="pa-signature-options" data-pa-signature translate="no"><button type="button" data-pa-setting="sound" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3zM15 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/></svg><span>Düğme sesi · Kapalı</span></button><button type="button" data-pa-setting="motion" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/><circle cx="12" cy="12" r="3"/></svg><span>Animasyon · Açık</span></button></div><div class="pa-v7-palette" data-pa-v7-palette role="group" aria-label="Renk teması" translate="no"><span class="pa-v7-palette-label">Renk teması</span><button type="button" data-pa-palette-choice="neon-matrix" aria-pressed="true"><i class="pa-v7-swatch pa-v7-swatch-neon" aria-hidden="true"></i><span>Neon Matrix</span></button><button type="button" data-pa-palette-choice="gece-ag" aria-pressed="false"><i class="pa-v7-swatch pa-v7-swatch-horizon" aria-hidden="true"></i><span>Atlas Horizon</span></button><button type="button" data-pa-palette-choice="solar-gold" aria-pressed="false"><i class="pa-v7-swatch pa-v7-swatch-solar" aria-hidden="true"></i><span>Solar Gold</span></button></div></header><main><nav class="languages" aria-label="Dil"><a lang="az" href="../../movzular/index.html">Azərbaycan dili</a><a lang="en" href="../../en/topics/index.html">English</a><a lang="ru" href="../../ru/topics/index.html">Русский</a><a lang="fr" href="../../fr/topics/index.html">Français</a><a lang="tr" href="./index.html" aria-current="page">Türkçe</a></nav><h1>Fizik konuları ve formülleri</h1><p class="intro">28 fizik konusu: mekanik, moleküler fizik, elektrik, manyetizma, optik, atom ve çekirdek fiziği. Formülleri, büyüklükleri ve birimleri öğrenin.</p><ul class="topics"><li class="topic"><a href="uniform-linear-motion/index.html">1. Düzgün doğrusal hareket</a><p>Sürat, yol, yer değiştirme, zaman, hareket denklemi, ortalama sürat ve bağıl hız.</p></li><li class="topic"><a href="uniformly-accelerated-motion/index.html">2. Düzgün ivmeli doğrusal hareket</a><p>Temel formüller ve büyüklükler: ivme, ilk hız, son hız, yol, izdüşüm, konum, frenleme süresi ve serbest düşme.</p></li><li class="topic"><a href="uniform-circular-motion/index.html">3. Düzgün çembersel hareket</a><p>Temel formüller ve büyüklüklerin bulunması: dönme açısı, periyot, frekans, açısal hız, çizgisel ve ortalama hız, merkezcil ivme ve aktarımlar.</p></li><li class="topic"><a href="newtons-laws/index.html">4. Newton yasaları</a><p>Kütle ve özkütle, Newton’un birinci, ikinci ve üçüncü yasaları, bileşke kuvvet ve özel durumlar, bağlı cisimler, sabit makara ve dinamik ile kinematik bağıntıları.</p></li><li class="topic"><a href="universal-gravitation/index.html">5. Evrensel çekim yasası. Yerçekimi kuvveti</a><p>Evrensel çekim, yerçekimi kuvveti, serbest düşme ivmesi ve kütle, yarıçap, yüksekliğe bağlı değişimi.</p></li><li class="topic"><a href="elasticity-and-friction/index.html">6. Elastik kuvvet. Ağırlık. Sürtünme</a><p>Hooke yasası, yay sabiti, elastik enerji, ağırlık ve yük katsayısı, sürtünme, durma mesafesi/süresi, eğik düzlem ve direnç.</p></li><li class="topic"><a href="statics/index.html">7. Statiğin temelleri</a><p>Denge türleri, kuvvet momenti, momentler kuralı, kaldıraç, sabit ve hareketli makaralar, eğik düzlem ve özel durumlar.</p></li><li class="topic"><a href="momentum/index.html">8. Momentum ve itme</a><p>Cismin momentumu, çembersel hareket, bağıl ve sistem momentumu, itme, kapalı sistem ve çarpışmalar.</p></li><li class="topic"><a href="energy/index.html">9. Enerji ve enerjinin korunumu</a><p>Kinetik enerji, yerçekimi ve yay potansiyel enerjisi, toplam mekanik enerji, enerjinin korunumu ve düşey atış.</p></li><li class="topic"><a href="work-power-efficiency/index.html">10. Mekanik iş, güç ve verim</a><p>Mekanik iş, güç, verim, grafikten iş, net kuvvetin, yerçekiminin, sürtünmenin, elastik, çekme, tepki ve merkezkaç kuvvetlerinin işi, kinetik enerji teoremi.</p></li><li class="topic"><a href="mechanical-oscillations-and-waves/index.html">11. Mekanik salınımlar ve dalgalar</a><p>Periyot, frekans, açısal frekans, faz, genlik, harmonik salınım, enerji, yaylı ve basit sarkaç, dalgalar, rezonans ve ses.</p></li><li class="topic"><a href="fluid-statics/index.html">12. Akışkan statiği ve dinamiği</a><p>Basınç ve basınç kuvveti, katılar, Pascal ilkesi, hidrostatik basınç, bileşik kaplar, hidrolik pres, süreklilik, atmosfer basıncı, kaldırma kuvveti ve sıvıda yüzen/hareket eden cisimler.</p></li><li class="topic"><a href="ideal-gas-laws/index.html">13. MKT. İdeal gaz yasaları</a><p>MKT, ortalama kinetik enerji, karekök ortalama kare sürat, sıcaklık ölçekleri, ideal gaz yasaları ve izosüreçler.</p></li><li class="topic"><a href="thermodynamics/index.html">14. Termodinamiğin temelleri</a><p>İç enerji, ısı, ısı dengesi, yanma, birinci yasa, gaz süreçleri ve ısı makineleri.</p></li><li class="topic"><a href="saturated-and-unsaturated-vapour/index.html">15. Doymuş ve doymamış buhar</a><p>Buharlaşma ve yoğuşma, doyma, kaynama, kritik sıcaklık, mutlak ve bağıl nem, psikrometre ve çiy noktası.</p></li><li class="topic"><a href="solids-and-liquids/index.html">16. Katıların ve sıvıların özellikleri</a><p>Yüzey gerilimi, ıslatma, Laplace basıncı, kılcallık, şekil değiştirme, gerilme, Hooke yasası, Young modülü ve erime ısısı.</p></li><li class="topic"><a href="electric-charge-and-field/index.html">17. Elektrik yükü. Elektrik alanı</a><p>Yük, korunumu, Coulomb yasası, alan, potansiyel, gerilim, iş ve parçacık hareketi.</p></li><li class="topic"><a href="capacitance/index.html">18. Elektriksel sığa</a><p>Kondansatör, paralel levhalar, seri-paralel bağlantılar, enerji, enerji yoğunluğu, sabit yük ve gerilim.</p></li><li class="topic"><a href="direct-current-ohms-law/index.html">19. Doğru akım yasaları</a><p>Akım, Ohm yasası, direnç, tam devre, elektrik işi, güç ve Joule–Lenz yasası.</p></li><li class="topic"><a href="electric-current-in-media/index.html">20. Farklı ortamlarda elektrik akımı</a><p>Metaller, elektrolitler, vakum, gazlar, yarı iletkenler ve plazmada akım; Faraday yasası ve p-n geçişi.</p></li><li class="topic"><a href="magnetic-field/index.html">21. Manyetik alan</a><p>Manyetik indüksiyon, Amper ve Lorentz kuvvetleri, geçirgenlik ve yüklü parçacık hareketi.</p></li><li class="topic"><a href="electromagnetic-induction/index.html">22. Elektromanyetik indüksiyon</a><p>Manyetik akı, Faraday ve Lenz yasaları, öz indüksiyon, indüktans ve hareket emk’si.</p></li><li class="topic"><a href="electromagnetic-oscillations-and-waves/index.html">23. Elektromanyetik salınımlar ve dalgalar</a><p>LC enerjisi, Thomson formülü, genlikler, rezonans, dalgalar ve radar.</p></li><li class="topic"><a href="alternating-current/index.html">24. Alternatif akım</a><p>Jeneratör, transformatör, etkin değerler, direnç, kapasitif ve endüktif reaktans, RLC rezonansı.</p></li><li class="topic"><a href="geometrical-optics/index.html">25. Geometrik optik</a><p>Yansıma, kırılma, tam iç yansıma, aynalar, mercekler ve optik güç.</p></li><li class="topic"><a href="wave-optics/index.html">26. Dalga optiği</a><p>Dispersiyon, girişim, kırınım ve polarizasyon.</p></li><li class="topic"><a href="light-quanta/index.html">27. Işık kuantumları</a><p>Foton enerjisi ve momentumu, fotoelektrik olay, Einstein denklemi ve eşik.</p></li><li class="topic"><a href="atomic-and-nuclear-physics/index.html">28. Atom ve nükleer fizik</a><p>Çekirdek yapısı, bağlanma enerjisi, enerji düzeyleri, radyoaktivite ve soğurulan doz.</p></li></ul></main><footer>© 2026 PhysAtlasPhysics · <a href="../../index.html">Ana site</a></footer><script id="pa-signature-script">/* One tiny optional UI enhancement; no timers, no network, no whole-page observer. */
+</style><style id="pa-v18-cartoon-link-style">
+.pa-v18-cartoon-link{display:flex;align-items:center;gap:12px;min-height:48px;max-width:100%;box-sizing:border-box;padding:10px 13px;margin:12px 0 14px;border:1px solid var(--pa-line,#366427);border-radius:12px;background:var(--pa-panel,#142011);color:var(--pa-accent,#39ff14)!important;text-decoration:none!important;white-space:normal;overflow-wrap:anywhere;font:650 15px/1.4 system-ui,sans-serif}
+.pa-v18-cartoon-link svg{flex:none}.pa-v18-cartoon-link span{min-width:0;flex:1}.pa-v18-cartoon-link strong{display:block;color:var(--pa-fg,#f2f7f4);font-size:14px}.pa-v18-cartoon-link small{display:block;color:var(--pa-muted,#b9c8b5);font-weight:450;font-size:12px}.pa-v18-cartoon-link:focus-visible{outline:2px solid var(--pa-accent,#39ff14);outline-offset:2px}
+@media(hover:hover){.pa-v18-cartoon-link:hover{border-color:var(--pa-accent);background:var(--pa-hover,#1d3018)}}.pa-v18-cartoon-link b{font-size:17px;font-weight:600;flex:none}
+</style></head><body><div id="pa-signature-loader" class="pa-signature-loader" aria-hidden="true"></div><header><a class="brand" href="../../index.html"><img src="../../favicon.png" width="38" height="38" alt=""><span>PhysAtlasPhysics<span class="pa-signature-tag" translate="no">PhysAtlas Signature</span></span></a><nav><a href="../../index.html">Ana site</a><a href="./index.html">Tüm konular</a></nav><div class="pa-signature-options" data-pa-signature translate="no"><button type="button" data-pa-setting="sound" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3zM15 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/></svg><span>Düğme sesi · Kapalı</span></button></div><div class="pa-v7-palette" data-pa-v7-palette role="group" aria-label="Renk teması" translate="no"><span class="pa-v7-palette-label">Renk teması</span><button type="button" data-pa-palette-choice="neon-matrix" aria-pressed="true"><i class="pa-v7-swatch pa-v7-swatch-neon" aria-hidden="true"></i><span>Neon Matrix</span></button><button type="button" data-pa-palette-choice="gece-ag" aria-pressed="false"><i class="pa-v7-swatch pa-v7-swatch-horizon" aria-hidden="true"></i><span>Atlas Horizon</span></button><button type="button" data-pa-palette-choice="solar-gold" aria-pressed="false"><i class="pa-v7-swatch pa-v7-swatch-solar" aria-hidden="true"></i><span>Solar Gold</span></button><button type="button" data-pa-palette-choice="atlas-pearl" aria-pressed="false"><i class="pa-v7-swatch pa-v7-swatch-pearl" aria-hidden="true"></i><span>Atlas Pearl</span></button></div></header><main><nav class="languages" aria-label="Dil"><a lang="az" href="../../movzular/index.html">Azərbaycan dili</a><a lang="en" href="../../en/topics/index.html">English</a><a lang="ru" href="../../ru/topics/index.html">Русский</a><a lang="fr" href="../../fr/topics/index.html">Français</a><a lang="tr" href="./index.html" aria-current="page">Türkçe</a></nav><h1>Fizik konuları ve formülleri</h1><a class="pa-v18-cartoon-link" translate="no" href="../../videos/index.html?lang=tr"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="4" width="19" height="16" rx="4"/><path d="m10 8 6 4-6 4z"/></svg><span><strong>Çizgi filmleri izle</strong><small>Atlas ile fiziği keşfet</small></span><b aria-hidden="true">→</b></a><p class="intro">28 fizik konusu: mekanik, moleküler fizik, elektrik, manyetizma, optik, atom ve çekirdek fiziği. Formülleri, büyüklükleri ve birimleri öğrenin.</p><ul class="topics"><li class="topic"><a href="uniform-linear-motion/index.html">1. Düzgün doğrusal hareket</a><p>Sürat, yol, yer değiştirme, zaman, hareket denklemi, ortalama sürat ve bağıl hız.</p></li><li class="topic"><a href="uniformly-accelerated-motion/index.html">2. Düzgün ivmeli doğrusal hareket</a><p>Temel formüller ve büyüklükler: ivme, ilk hız, son hız, yol, izdüşüm, konum, frenleme süresi ve serbest düşme.</p></li><li class="topic"><a href="uniform-circular-motion/index.html">3. Düzgün çembersel hareket</a><p>Temel formüller ve büyüklüklerin bulunması: dönme açısı, periyot, frekans, açısal hız, çizgisel ve ortalama hız, merkezcil ivme ve aktarımlar.</p></li><li class="topic"><a href="newtons-laws/index.html">4. Newton yasaları</a><p>Kütle ve özkütle, Newton’un birinci, ikinci ve üçüncü yasaları, bileşke kuvvet ve özel durumlar, bağlı cisimler, sabit makara ve dinamik ile kinematik bağıntıları.</p></li><li class="topic"><a href="universal-gravitation/index.html">5. Evrensel çekim yasası. Yerçekimi kuvveti</a><p>Evrensel çekim, yerçekimi kuvveti, serbest düşme ivmesi ve kütle, yarıçap, yüksekliğe bağlı değişimi.</p></li><li class="topic"><a href="elasticity-and-friction/index.html">6. Elastik kuvvet. Ağırlık. Sürtünme</a><p>Hooke yasası, yay sabiti, elastik enerji, ağırlık ve yük katsayısı, sürtünme, durma mesafesi/süresi, eğik düzlem ve direnç.</p></li><li class="topic"><a href="statics/index.html">7. Statiğin temelleri</a><p>Denge türleri, kuvvet momenti, momentler kuralı, kaldıraç, sabit ve hareketli makaralar, eğik düzlem ve özel durumlar.</p></li><li class="topic"><a href="momentum/index.html">8. Momentum ve itme</a><p>Cismin momentumu, çembersel hareket, bağıl ve sistem momentumu, itme, kapalı sistem ve çarpışmalar.</p></li><li class="topic"><a href="energy/index.html">9. Enerji ve enerjinin korunumu</a><p>Kinetik enerji, yerçekimi ve yay potansiyel enerjisi, toplam mekanik enerji, enerjinin korunumu ve düşey atış.</p></li><li class="topic"><a href="work-power-efficiency/index.html">10. Mekanik iş, güç ve verim</a><p>Mekanik iş, güç, verim, grafikten iş, net kuvvetin, yerçekiminin, sürtünmenin, elastik, çekme, tepki ve merkezkaç kuvvetlerinin işi, kinetik enerji teoremi.</p></li><li class="topic"><a href="mechanical-oscillations-and-waves/index.html">11. Mekanik salınımlar ve dalgalar</a><p>Periyot, frekans, açısal frekans, faz, genlik, harmonik salınım, enerji, yaylı ve basit sarkaç, dalgalar, rezonans ve ses.</p></li><li class="topic"><a href="fluid-statics/index.html">12. Akışkan statiği ve dinamiği</a><p>Basınç ve basınç kuvveti, katılar, Pascal ilkesi, hidrostatik basınç, bileşik kaplar, hidrolik pres, süreklilik, atmosfer basıncı, kaldırma kuvveti ve sıvıda yüzen/hareket eden cisimler.</p></li><li class="topic"><a href="ideal-gas-laws/index.html">13. MKT. İdeal gaz yasaları</a><p>MKT, ortalama kinetik enerji, karekök ortalama kare sürat, sıcaklık ölçekleri, ideal gaz yasaları ve izosüreçler.</p></li><li class="topic"><a href="thermodynamics/index.html">14. Termodinamiğin temelleri</a><p>İç enerji, ısı, ısı dengesi, yanma, birinci yasa, gaz süreçleri ve ısı makineleri.</p></li><li class="topic"><a href="saturated-and-unsaturated-vapour/index.html">15. Doymuş ve doymamış buhar</a><p>Buharlaşma ve yoğuşma, doyma, kaynama, kritik sıcaklık, mutlak ve bağıl nem, psikrometre ve çiy noktası.</p></li><li class="topic"><a href="solids-and-liquids/index.html">16. Katıların ve sıvıların özellikleri</a><p>Yüzey gerilimi, ıslatma, Laplace basıncı, kılcallık, şekil değiştirme, gerilme, Hooke yasası, Young modülü ve erime ısısı.</p></li><li class="topic"><a href="electric-charge-and-field/index.html">17. Elektrik yükü. Elektrik alanı</a><p>Yük, korunumu, Coulomb yasası, alan, potansiyel, gerilim, iş ve parçacık hareketi.</p></li><li class="topic"><a href="capacitance/index.html">18. Elektriksel sığa</a><p>Kondansatör, paralel levhalar, seri-paralel bağlantılar, enerji, enerji yoğunluğu, sabit yük ve gerilim.</p></li><li class="topic"><a href="direct-current-ohms-law/index.html">19. Doğru akım yasaları</a><p>Akım, Ohm yasası, direnç, tam devre, elektrik işi, güç ve Joule–Lenz yasası.</p></li><li class="topic"><a href="electric-current-in-media/index.html">20. Farklı ortamlarda elektrik akımı</a><p>Metaller, elektrolitler, vakum, gazlar, yarı iletkenler ve plazmada akım; Faraday yasası ve p-n geçişi.</p></li><li class="topic"><a href="magnetic-field/index.html">21. Manyetik alan</a><p>Manyetik indüksiyon, Amper ve Lorentz kuvvetleri, geçirgenlik ve yüklü parçacık hareketi.</p></li><li class="topic"><a href="electromagnetic-induction/index.html">22. Elektromanyetik indüksiyon</a><p>Manyetik akı, Faraday ve Lenz yasaları, öz indüksiyon, indüktans ve hareket emk’si.</p></li><li class="topic"><a href="electromagnetic-oscillations-and-waves/index.html">23. Elektromanyetik salınımlar ve dalgalar</a><p>LC enerjisi, Thomson formülü, genlikler, rezonans, dalgalar ve radar.</p></li><li class="topic"><a href="alternating-current/index.html">24. Alternatif akım</a><p>Jeneratör, transformatör, etkin değerler, direnç, kapasitif ve endüktif reaktans, RLC rezonansı.</p></li><li class="topic"><a href="geometrical-optics/index.html">25. Geometrik optik</a><p>Yansıma, kırılma, tam iç yansıma, aynalar, mercekler ve optik güç.</p></li><li class="topic"><a href="wave-optics/index.html">26. Dalga optiği</a><p>Dispersiyon, girişim, kırınım ve polarizasyon.</p></li><li class="topic"><a href="light-quanta/index.html">27. Işık kuantumları</a><p>Foton enerjisi ve momentumu, fotoelektrik olay, Einstein denklemi ve eşik.</p></li><li class="topic"><a href="atomic-and-nuclear-physics/index.html">28. Atom ve nükleer fizik</a><p>Çekirdek yapısı, bağlanma enerjisi, enerji düzeyleri, radyoaktivite ve soğurulan doz.</p></li></ul></main><footer>© 2026 PhysAtlasPhysics · <a href="../../index.html">Ana site</a></footer><script id="pa-signature-script">/* One tiny optional UI enhancement; no timers, no network, no whole-page observer. */
 (function(){
  'use strict';
  const root=document.documentElement;
@@ -156,12 +160,12 @@ html[data-pa-motion=off] .pa-v8-cursor-ring{display:none!important}
  const reduced=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null;
  function read(k){try{return localStorage.getItem(k)}catch(_){return null}}
  function write(k,v){try{localStorage.setItem(k,v)}catch(_){}}
- let sound=read('paSignatureSound')==='on';
- let motion=read('paSignatureMotion')!=='off';
+ let sound=read('paSignatureSound')!=='off';
+ 
  const controls=Array.from(document.querySelectorAll('[data-pa-signature]'));
  let audio=null,lastTone=0;
  function text(){return labels[root.lang]||labels.az}
- function canMove(){return motion&&!(reduced&&reduced.matches)}
+ function canMove(){return !(reduced&&reduced.matches)}
  function sync(){
   root.dataset.paMotion=canMove()?'on':'off';
   if(typeof window.paSyncWaveAnimation==='function')window.paSyncWaveAnimation();
@@ -179,14 +183,14 @@ html[data-pa-motion=off] .pa-v8-cursor-ring{display:none!important}
  }
  function tone(){
   if(!sound)return;
-  const now=performance.now();if(now-lastTone<120)return;lastTone=now;
+  const now=performance.now();if(now-lastTone<90)return;lastTone=now;
   try{
    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
    if(!audio)audio=new AC();
    const play=()=>{
     const t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();
     o.type='sine';o.frequency.setValueAtTime(660,t);o.frequency.exponentialRampToValueAtTime(480,t+.05);
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.022,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.075);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.11,t+.009);g.gain.exponentialRampToValueAtTime(.0001,t+.075);
     o.connect(g);g.connect(audio.destination);o.onended=()=>{o.disconnect();g.disconnect()};o.start(t);o.stop(t+.08);
    };
    if(audio.state==='suspended')audio.resume().then(play).catch(()=>{});else if(audio.state==='running')play();
@@ -195,7 +199,7 @@ html[data-pa-motion=off] .pa-v8-cursor-ring{display:none!important}
  controls.forEach(group=>group.addEventListener('click',e=>{
    const b=e.target.closest('button[data-pa-setting]');if(!b||b.disabled)return;
    if(b.dataset.paSetting==='sound'){sound=!sound;write('paSignatureSound',sound?'on':'off');if(sound)tone()}
-   else{motion=!motion;write('paSignatureMotion',motion?'on':'off')}
+   
    sync();
  }));
  document.addEventListener('click',e=>{
@@ -207,46 +211,28 @@ html[data-pa-motion=off] .pa-v8-cursor-ring{display:none!important}
  // Only observe the root language attribute, not the thousands of formula nodes.
  if(window.MutationObserver)new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['lang']});
  if(reduced){if(reduced.addEventListener)reduced.addEventListener('change',sync);else if(reduced.addListener)reduced.addListener(sync)}
- window.addEventListener('storage',e=>{if(e.key==='paSignatureSound'||e.key==='paSignatureMotion'){sound=read('paSignatureSound')==='on';motion=read('paSignatureMotion')!=='off';sync()}});
+ window.addEventListener('storage',e=>{if(e.key==='paSignatureSound'){sound=read('paSignatureSound')!=='off';sync()}});
  sync();
  const loader=document.getElementById('pa-signature-loader');
  if(loader)loader.remove();
 })();
 </script>
 <script id="pa-v7-script">(()=>{'use strict';
- const root=document.documentElement,groups=[...document.querySelectorAll('[data-pa-v7-palette]')];
- const names={az:'Rəng üslubu',en:'Color theme',ru:'Цветовая тема',tr:'Renk teması',fr:'Thème de couleur'};
- const valid=t=>['neon-matrix','solar-gold','gece-ag'].includes(t)?t:'neon-matrix';
- let active=valid(root.dataset.paPalette);
- const syncLabels=()=>{
-  const label=names[root.lang]||names.az;
-  for(const g of groups){g.setAttribute('aria-label',label);g.querySelector('.pa-v7-palette-label').textContent=label;
-   for(const b of g.querySelectorAll('button[data-pa-palette-choice]'))b.setAttribute('aria-pressed',String(b.dataset.paPaletteChoice===active));}
- };
- function apply(t,persist=true){
-  active=valid(t);root.dataset.paPalette=active;
-  if(document.body.hasAttribute('data-tema'))document.body.setAttribute('data-tema',active);
-  if(persist){
-   try{localStorage.setItem('physatlas.palette.v17',active)}catch(_){}
-   try{const url=new URL(location.href);if(url.searchParams.has('theme')&&url.searchParams.get('theme')!==active){url.searchParams.set('theme',active);history.replaceState(history.state,'',url.href)}}catch(_){}
-  }
-  syncLabels();
- }
- window.paApplySignaturePalette=apply;
- for(const g of groups)g.addEventListener('click',e=>{const b=e.target.closest('button[data-pa-palette-choice]');if(b)apply(b.dataset.paPaletteChoice)});
- if(window.MutationObserver)new MutationObserver(syncLabels).observe(root,{attributes:true,attributeFilter:['lang']});
- window.addEventListener('storage',e=>{if(e.key==='physatlas.palette.v17')apply(e.newValue,false)});
- // Local file testing: file storage is sometimes isolated by document, so
- // propagate the selected palette to local site links without modifying SEO markup.
- document.addEventListener('click',e=>{
-  if(location.protocol!=='file:')return;
-  const a=e.target.closest?.('a[href]');if(!a||a.hasAttribute('download'))return;
-  try{const url=new URL(a.href,location.href);if(url.protocol!=='file:'||!(/\.html$/i.test(url.pathname)||url.pathname.endsWith('/')))return;
-   url.searchParams.set('theme',active);a.href=url.href;
-  }catch(_){}
- },true);
- // Honor the early selection even if an older saved theme existed.
- apply(active,false);
+const root=document.documentElement,key='physatlas.palette.v17';
+const valid=t=>['neon-matrix','gece-ag','solar-gold','atlas-pearl'].includes(t)?t:'neon-matrix';
+const names={az:'Rəng üslubu',en:'Color theme',ru:'Цветовая тема',tr:'Renk teması',fr:'Thème de couleur'};
+const groups=[...document.querySelectorAll('[data-pa-v7-palette]')];
+let active=valid(root.dataset.paPalette);
+function sync(){for(const g of groups){const label=names[root.lang]||names.az;g.setAttribute('aria-label',label);g.querySelector('.pa-v7-palette-label').textContent=label;for(const b of g.querySelectorAll('[data-pa-palette-choice]'))b.setAttribute('aria-pressed',String(b.dataset.paPaletteChoice===active))}}
+function urlSync(){try{const u=new URL(location.href);if(u.searchParams.has('theme')||u.searchParams.has('pearl')){u.searchParams.set('theme',active);u.searchParams.delete('pearl');history.replaceState(history.state,'',u.href)}}catch(_){}}
+function apply(t,persist=true){active=valid(t);root.dataset.paPalette=active;if(document.body.hasAttribute('data-tema'))document.body.dataset.tema=active;if(persist){try{localStorage.setItem(key,active);localStorage.removeItem('pa20-mobile-pearl')}catch(_){}}urlSync();sync()}
+window.paApplySignaturePalette=apply;
+for(const g of groups)g.addEventListener('click',e=>{const b=e.target.closest('[data-pa-palette-choice]');if(b)apply(b.dataset.paPaletteChoice)});
+new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['lang']});
+window.addEventListener('storage',e=>{if(e.key===key&&e.newValue)apply(e.newValue,false)});
+window.addEventListener('pageshow',e=>{if(e.persisted)try{const s=localStorage.getItem(key);if(s)apply(s,false)}catch(_){}});
+function propagate(e){const a=e.target.closest?.('a[href]');if(!a||a.hasAttribute('download'))return;const raw=a.getAttribute('href');if(!raw||raw.startsWith('#'))return;try{const u=new URL(a.href,location.href);const local=location.protocol==='file:'?u.protocol==='file:':u.origin===location.origin;if(!local||!(/\.html$/i.test(u.pathname)||u.pathname.endsWith('/')))return;u.searchParams.set('theme',active);u.searchParams.delete('pearl');a.href=u.href}catch(_){}}
+document.addEventListener('click',propagate,true);document.addEventListener('auxclick',propagate,true);apply(active,false);
 })();
 </script><script id="pa-v8-script">(()=>{"use strict";const TEXT={"slogan":{"az":"Fizikanı oxuma. Yaşa.","en":"Don’t just study physics. Experience it.","ru":"Не просто изучай физику. Проживи её.","tr":"Fiziği sadece okuma. Yaşa.","fr":"Ne fais pas qu’étudier la physique. Vis-la."}},NOTES={},LESSONS={},MAIN=false;
 const root=document.documentElement;
@@ -288,4 +274,134 @@ if(!document.getElementById('pa-cookie-banner')){
  detail.hidden=!!pref();toggle.addEventListener('click',()=>{detail.hidden=!detail.hidden;});panel.append(toggle,detail);document.body.append(panel);
  window.addEventListener('storage',e=>{if(e.key===KEY)detail.hidden=!!pref();});
 }
-start();})();</script></body></html>
+start();})();</script><style id="pa-v21-style">/* PhysAtlas Signature V21 – local, multilingual typography and high-contrast controls. */
+@font-face{font-family:"Atlas Sans";src:url("../../fonts/AtlasSans-Regular.woff") format("woff");font-weight:400 500;font-style:normal;font-display:swap}
+@font-face{font-family:"Atlas Sans";src:url("../../fonts/AtlasSans-Bold.woff") format("woff");font-weight:600 900;font-style:normal;font-display:swap}
+:root{--pa21-font:"Atlas Sans","Noto Sans","Segoe UI",Arial,sans-serif}
+html body,html body :is(button,input,select,textarea,summary,h1,h2,h3,h4,p,a,label,small,strong,.formula-label,.pa20-brand,.pa-signature-tag,.pa20-rowtext,.pa20-badge){font-family:var(--pa21-font)!important}
+html body :is(.dustur-dustur,.dustur-setir,.dustur-setir:before,.pa-mobile-formulas,.pa-mobile-eq-group,.pa-unit-si,.vahid-qiymet){font-family:var(--pa21-font)!important;font-variant-numeric:lining-nums tabular-nums;letter-spacing:0}
+html body button:active:not(:disabled),html body a.pa-v12-tile:active{filter:none;outline:1px solid var(--pa-accent);outline-offset:1px;box-shadow:0 0 9px var(--pa-v13-halo-hover)}
+.pa21-frac{position:relative;display:inline-grid;grid-template-columns:minmax(0,auto);grid-template-rows:auto auto;vertical-align:middle;text-align:center;justify-items:stretch;align-items:center;min-width:0;max-width:100%;margin:0 .13em;line-height:1.12;white-space:normal;overflow-wrap:normal;font-size:.9em;font-weight:inherit}
+.pa21-frac>.pa21-num,.pa21-frac>.pa21-den{display:block;padding:.15em .24em;min-width:0;text-align:center}
+.pa21-frac>.pa21-num{border-bottom:1.6px solid currentColor}
+.pa21-frac>.pa21-slash{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pa21-frac .pa21-frac{font-size:.93em}
+@media(max-width:760px){.pa21-frac>.pa21-num,.pa21-frac>.pa21-den{padding:.12em .2em}.pa21-frac{margin:0 .09em}}
+/* Deliberately no new continuously animated glows. Honor reduced-motion preference. */
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto!important}
+ *,*::after,*::before{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}
+</style><style id="pa-v22-unified-style">
+ html[data-pa-palette="atlas-pearl"]{
+ color-scheme:light;--pa-bg:#f5faf7;--pa-panel:#ffffff;--pa-line:#b6d6c5;--pa-accent:#08794b;--pa-second:#176e49;--pa-fg:#17332a;--pa-muted:#446659;--pa-sub:#f1f8f4;--pa-hover:#e3f4e9;--pa-active:#d3efde;--pa-active-deep:#e2f5e9;--pa-user:#d8f0e2;
+ --pa-v13-light:#08794b;--pa-v13-edge:#38a66f;--pa-v13-fade:#dbf3e5;--pa-v13-base:#fff;--pa-v13-solid:#c9f3d9;--pa-v13-ink:#123c29;--pa-v13-halo:rgba(13,153,79,.17);--pa-v13-halo-hover:rgba(13,153,79,.28);--pa-v13-inset:rgba(13,153,79,.12);
+ }
+ html[data-pa-palette="atlas-pearl"] body :is(.pa-v12-tile,.pa-v12-launch,.pa-assistant-link,.physics-calc>summary,.pa-qr-button,#novbeti-btn:not(:disabled),.pa-v18-cartoon-link,.pa20-cta){
+ color:var(--pa-accent);border-color:var(--pa-v13-edge);box-shadow:inset 0 0 0 1px var(--pa-v13-inset),0 0 8px var(--pa-v13-halo)!important;
+ }
+ html[data-pa-palette="atlas-pearl"] body .pa-v12-tile:is([data-v12-open="calc"],[data-v12-open="topics"],#pa-v12-assistant){background:linear-gradient(120deg,#e7f8ed,#fff)!important;color:var(--pa-fg)!important}
+ html[data-pa-palette="atlas-pearl"] body :is(.pa-v12-tile,.pa-v12-launch,.pa-assistant-link) svg{color:var(--pa-accent)}
+ html[data-pa-palette="atlas-pearl"] body :is(.pa-v12-tile,.pa-v12-launch,.pa-assistant-link) :is(strong,span:not(.pa-v12-arrow)){color:var(--pa-fg)}
+ html[data-pa-palette="atlas-pearl"] body :is(.pa-v12-tile,.pa-v12-launch,.pa-assistant-link,.pa20-cta):active{box-shadow:0 0 12px var(--pa-v13-halo-hover)!important}
+ html[data-pa-palette="atlas-pearl"] body .send{color:white}
+ html[data-pa-palette="atlas-pearl"] body .pa-v6-formula-target .sag-teref{color:var(--pa-second)}
+ html[data-pa-palette="atlas-pearl"] body .pa-v12-result span{color:var(--pa-accent)}
+
+
+ html[data-pa-palette="atlas-pearl"] body :is(.kecid-btn:not(:disabled),.movzu-btn.aktiv,.pa-v7-palette button[aria-pressed="true"],.dil-btn.aktiv-dil){color:var(--pa-accent)}
+ html[data-pa-palette="atlas-pearl"] body :is(.pa-v12-tile,.pa-v12-launch,.pa-assistant-link){text-shadow:none}
+ html[data-pa-palette="atlas-pearl"] body :is(.pa20-no,.pa20-arrow,.pa20-brand svg){color:var(--pa-accent)}
+ html[data-pa-palette="atlas-pearl"] body #pa20-view .pa20-row:hover{border-color:var(--pa-v13-edge)}
+
+
+ html[data-pa-palette="atlas-pearl"] body :is(.calc-result,.badge,.pa-star[aria-pressed=true],.kopyala-btn.kopyalandi,.dustur-kart:hover::before){color:var(--pa-accent)}
+ html[data-pa-palette="atlas-pearl"] body .badge{background:var(--pa-hover)}
+ html[data-pa-palette="atlas-pearl"] body .pa-v12-tile,.pa20-row{word-break:normal}
+ html[data-pa-palette="atlas-pearl"] body .kecid-btn:hover:not(:disabled){color:var(--pa-fg)}
+
+.pa-v7-swatch-pearl{background:linear-gradient(135deg,#fff 0 45%,#08794b 46%);border-color:#b6d6c5}
+html[data-pa-palette="atlas-pearl"] body .actions a:first-child{color:white}
+html[data-pa-palette="atlas-pearl"] body .pa-v12-tile,.pa20-row{word-break:normal}
+html[data-pa-palette="atlas-pearl"] svg [stroke="#67c9f5"],html[data-pa-palette="atlas-pearl"] svg [stroke="#38bdf8"]{stroke:var(--pa-accent)}
+html[data-pa-palette="atlas-pearl"] svg [fill="#67c9f5"],html[data-pa-palette="atlas-pearl"] svg [fill="#38bdf8"]{fill:var(--pa-accent)}
+/* PhysAtlas V22 – display typography, flag language menu and a persistent phone dock. */
+@font-face{font-family:"Atlas Display";src:url("../../fonts/AtlasDisplay-Bold.woff") format("woff");font-weight:600 900;font-style:normal;font-display:swap}
+:root{--pa22-display:"Atlas Display","Atlas Sans","Noto Sans","Segoe UI",sans-serif}
+html body :is(h1,h2,.brand,.pa20-brand,.pa-brand strong,.giris-basliq,.platforma-vurgu>strong,.platforma-stat strong,.pa-v8-slogan,.sideTitle,.pa22-language-current strong,.pa20-cta,.pa-v12-tile,.daxil-ol-btn,.pa20-rowtext){font-family:var(--pa22-display)!important;font-weight:700;letter-spacing:-.018em}
+html body :is(h1,h2,.pa-v8-slogan){text-wrap:balance}
+html body :is(.eyebrow,.pa-signature-tag,.pa-v6-kicker,.pa22-language-kicker){letter-spacing:.09em;font-weight:700}
+.pa22-flag{display:inline-block;width:24px;height:16px;flex:none;vertical-align:middle;border-radius:3px;box-shadow:0 0 0 1px #0002;overflow:hidden}
+.pa-lang-flag .pa22-flag{width:24px;height:16px}
+nav.languages a{display:inline-flex;align-items:center;gap:7px}
+.pa22-original-select{display:none!important}
+.pa22-language{position:relative;min-width:0;text-align:start;color:var(--pa-fg,var(--fg));z-index:12}
+.pa22-language>summary{list-style:none;display:flex;flex-direction:column;gap:3px;align-items:flex-start;padding:7px 11px;border:1px solid var(--pa-v13-edge,var(--pa-line,var(--edge)));border-radius:12px;background:var(--pa-panel,var(--panel));color:var(--pa-fg,var(--fg));box-shadow:0 0 9px var(--pa-v13-halo,transparent);cursor:pointer;min-height:44px;box-sizing:border-box}
+.pa22-language>summary::-webkit-details-marker{display:none}
+.pa22-language>summary:focus-visible{outline:2px solid var(--pa-accent,var(--accent));outline-offset:3px}
+.pa22-language-kicker{font:700 10px/1.2 var(--pa21-font,system-ui);color:var(--pa-accent,var(--accent));text-transform:uppercase}
+.pa22-language-current{width:100%;display:flex;align-items:center;gap:7px;font-size:13px;line-height:1.3}
+.pa22-language-current strong{flex:1;min-width:0;overflow-wrap:anywhere}
+.pa22-chevron{width:16px;height:16px;flex:none;color:var(--pa-accent,var(--accent))}
+.pa22-language[open] .pa22-chevron{transform:rotate(180deg)}
+.pa22-language-options{position:absolute;top:calc(100% + 7px);right:0;width:max(100%,210px);max-width:calc(100vw - 24px);max-height:54dvh;overflow:auto;padding:6px;background:var(--pa-sub,var(--sub));border:1px solid var(--pa-v13-edge,var(--pa-line,var(--edge)));border-radius:14px;box-sizing:border-box;box-shadow:0 12px 28px #0003;z-index:20}
+.pa22-language-options button{display:flex;align-items:center;gap:10px;text-align:start;width:100%;box-sizing:border-box;min-height:45px;padding:8px 10px;margin:2px 0;border:1px solid transparent;border-radius:9px;background:var(--pa-panel,var(--panel));color:var(--pa-fg,var(--fg));font:600 13px/1.3 var(--pa21-font,system-ui);cursor:pointer}
+.pa22-language-options button span{flex:1;min-width:0}
+.pa22-language-options button b{color:var(--pa-muted,var(--muted));font-size:10px;letter-spacing:.08em}
+.pa22-language-options button[aria-pressed=true]{border-color:var(--pa-accent,var(--accent));background:var(--pa-active-deep,var(--hero));color:var(--pa-accent,var(--accent))}
+.pa22-language-options button:focus-visible{outline:2px solid var(--pa-accent,var(--accent));outline-offset:1px}
+#pa22-page-nav{display:none}
+@media(max-width:760px){
+ body.pa22-has-nav{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box}
+ body #pa20-nav,body #pa22-page-nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;z-index:1100!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;width:100%;max-width:none!important;margin:0!important;padding:5px 5px calc(5px + env(safe-area-inset-bottom,0px))!important;background:var(--pa-sub,var(--sub,#0d140c));border:0;border-top:1px solid var(--pa-line,var(--edge,#366427));box-sizing:border-box;box-shadow:0 -3px 12px #0002}
+ body :is(#pa20-nav button,#pa22-page-nav a){min-width:0;min-height:53px;box-sizing:border-box;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--pa-muted,var(--muted));display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;font:650 10px/1.15 var(--pa21-font,system-ui);padding:6px 1px;text-decoration:none;overflow-wrap:anywhere;cursor:pointer}
+ body :is(#pa20-nav button,#pa22-page-nav a) svg{width:23px;height:23px;flex:none}
+ body :is(#pa20-nav button,#pa22-page-nav a)[aria-current=page]{color:var(--pa-accent,var(--accent));background:var(--pa-active-deep,var(--hero));border-color:var(--pa-v13-edge,var(--pa-line,var(--edge)));box-shadow:0 0 8px var(--pa-v13-halo,transparent)}
+ body :is(#pa20-nav button,#pa22-page-nav a)[aria-current=page]::after{content:"";height:2px;width:20px;border-radius:2px;background:var(--pa-accent,var(--accent))}
+ body :is(#pa20-nav button,#pa22-page-nav a):focus-visible{outline:2px solid var(--pa-accent,var(--accent));outline-offset:2px}
+ #giris-sehifesi{padding-bottom:calc(94px + env(safe-area-inset-bottom,0px))!important}
+ #esas-tetbiq.pa20-mobile #pa20-header{display:grid!important;grid-template-columns:minmax(0,1fr) 44px;gap:6px;padding:7px 12px;align-items:center}
+ #pa20-header .pa20-brand{grid-row:1;grid-column:1}
+ #pa20-header .pa21-header-actions{display:contents}
+ #pa20-header .pa21-header-actions>button{grid-row:1;grid-column:2;justify-self:end}
+ #pa20-header .pa22-language{grid-row:2;grid-column:1/-1;width:100%}
+ #pa20-header .pa22-language>summary{min-height:44px;flex-direction:row;align-items:center;gap:12px;padding:7px 10px;border-color:var(--pa-accent)}
+ #pa20-header .pa22-language-current{flex:1;min-width:0}
+ #pa20-header .pa22-language-kicker{flex:none;font-size:10px}
+ #pa20-header .pa22-language-options{width:100%}
+ #pa20-header .pa22-language-options button{min-height:44px}
+ #pa-v12-search.pa22-search-docked[open]{position:fixed!important;inset:8px 8px calc(74px + env(safe-area-inset-bottom,0px))!important;margin:0!important;width:auto!important;height:auto!important;max-height:none!important;z-index:1090!important;overscroll-behavior:contain}
+ #pa-v12-search.pa22-search-docked #pa-v12-results{max-height:none;overflow:visible}
+ .top-actions .pa22-language{min-width:130px;max-width:100%}
+}
+@media(min-width:761px){body #pa20-nav,body #pa22-page-nav{display:none!important}}
+@media(max-width:760px){
+ #pa20-header .pa22-language>summary{box-shadow:0 0 11px var(--pa-v13-halo-hover),inset 0 0 0 1px var(--pa-v13-inset)}
+ #pa20-header .pa22-language-kicker{font-size:11px}
+ #pa20-header .pa22-language-current{font-size:14px}
+}
+
+/* First visit: ask for a language once, respecting the shared theme. */
+body.pa22-welcome-open{overflow:hidden!important}
+#pa22-first-language{position:fixed;inset:0;z-index:1095;background:var(--pa-bg,#080d08);color:var(--pa-fg,#f4faf4);display:grid;place-items:center;overflow:auto;padding:24px;box-sizing:border-box;overscroll-behavior:contain}
+.pa22-welcome-card{width:min(100%,460px);box-sizing:border-box;border:1px solid var(--pa-line,#355b2c);border-radius:24px;padding:28px;background:var(--pa-panel,#10190e);box-shadow:0 14px 56px #0003,0 0 32px var(--pa-v13-halo,transparent)}
+.pa22-welcome-brand{display:flex;align-items:center;gap:11px;margin-bottom:30px;font:700 clamp(17px,4.5vw,23px)/1.2 var(--pa22-display)}
+.pa22-welcome-brand svg{width:38px;height:38px;color:var(--pa-accent);flex:none}
+.pa22-welcome-kicker{font:700 10px/1.3 system-ui;letter-spacing:.16em;color:var(--pa-accent);margin-bottom:9px}
+#pa22-welcome-title{font-size:clamp(25px,6vw,34px);margin:0;line-height:1.17;color:var(--pa-fg);text-align:left}
+#pa22-welcome-title span{display:block;font-size:15px;font-weight:600;color:var(--pa-muted);margin-top:5px;letter-spacing:0}
+.pa22-welcome-note{font-size:13px;color:var(--pa-muted);margin:12px 0 22px}
+.pa22-welcome-options{display:grid;gap:9px}
+.pa22-welcome-options button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:56px;padding:12px;border:1px solid var(--pa-line);border-radius:13px;background:var(--pa-sub,var(--pa-bg));color:var(--pa-fg);font-family:var(--pa22-display);cursor:pointer;box-sizing:border-box;transition:border-color .16s,box-shadow .16s}
+.pa22-welcome-options button strong{flex:1;font-size:15px;line-height:1.25}
+.pa22-welcome-options button>span{font:700 11px/1 system-ui;color:var(--pa-muted)}
+.pa22-welcome-options button>svg:last-child{width:18px;height:18px;color:var(--pa-accent)}
+.pa22-welcome-options .pa22-flag{width:32px;height:22px}
+.pa22-welcome-options button:hover,.pa22-welcome-options button:focus-visible{border-color:var(--pa-accent);outline:1px solid var(--pa-accent);box-shadow:0 0 12px var(--pa-v13-halo-hover,var(--pa-v13-halo))}
+@media(max-width:760px){
+ #pa22-first-language{inset:0 0 calc(67px + env(safe-area-inset-bottom,0px));padding:16px}
+ .pa22-welcome-card{padding:22px 18px;border-radius:20px}
+ .pa22-welcome-brand{margin-bottom:23px}
+}
+@media(max-height:650px){#pa22-first-language{place-items:start center}.pa22-welcome-card{padding-top:16px;padding-bottom:16px}.pa22-welcome-brand{margin-bottom:16px}.pa22-welcome-options button{min-height:46px;padding:8px 12px}}
+</style><script src="../../atlas-language.js"></script><script src="../../atlas-page-nav.js" data-pa-root="../../" data-pa-active="topics"></script></body></html>
