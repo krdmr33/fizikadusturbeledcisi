@@ -17,14 +17,15 @@ let chosen=null;
 window.pa22RememberLanguage=code=>{if(!Object.hasOwn(langs,code))return;chosen=code;try{localStorage.setItem(preference,code);localStorage.setItem('physatlas.language.v1',code)}catch(_){}};
 window.pa22SavedLanguage=()=>{try{const code=localStorage.getItem(preference);return Object.hasOwn(langs,code)?code:chosen}catch(_){return chosen}};
 document.addEventListener('click',e=>{const b=e.target.closest?.('.dil-btn[data-dil],nav.languages a[lang]');if(b)window.pa22RememberLanguage(b.dataset.dil||b.lang)},true);
+// One shared outside-click handler; removed menus are not retained by closures.
+document.addEventListener('click',e=>{for(const menu of document.querySelectorAll('.pa22-language[open]'))if(!menu.contains(e.target))menu.open=false;});
 window.pa22LanguageMenu=function(initial,onChange){
  const menu=document.createElement('details');menu.className='pa22-language';
  const summary=document.createElement('summary'),list=document.createElement('div');list.className='pa22-language-options';menu.append(summary,list);
  let current=langs[initial]?initial:'az';
  const buttons=Object.entries(langs).map(([code,name])=>{const b=document.createElement('button');b.type='button';b.lang=code;b.innerHTML=flag(code)+'<span>'+name+'</span><b>'+code.toUpperCase()+'</b>';b.addEventListener('click',()=>{menu.open=false;window.pa22RememberLanguage(code);onChange(code);sync(code);summary.focus({preventScroll:true})});list.append(b);return [code,b]});
  function sync(l){current=langs[l]?l:'az';summary.innerHTML='<span class="pa22-language-kicker">'+titles[current]+'</span><span class="pa22-language-current">'+flag(current)+'<strong>'+langs[current]+'</strong><svg class="pa22-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span>';summary.setAttribute('aria-label',titles[current]+': '+langs[current]);for(const [key,b] of buttons)b.setAttribute('aria-pressed',String(key===current))}
- function outside(e){if(menu.open&&!menu.contains(e.target))menu.open=false}
- document.addEventListener('click',outside);menu.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;summary.focus()}});
+ menu.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;summary.focus()}});
  sync(current);menu.pa22Sync=sync;return menu
 };
 window.pa22UpgradeLanguages=function(){
