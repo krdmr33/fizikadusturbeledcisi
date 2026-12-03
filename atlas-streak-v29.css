@@ -65,3 +65,11 @@ html[data-pa-motion=off] .pa29-streak-toast,html[data-pa-motion=off] .pa29-strea
 }
 @media(prefers-reduced-motion:reduce){.pa29-streak-toast,.pa29-streak-toast.pa29-streak-leaving{animation:none!important;transform:translateX(-50%)}}
 html[data-pa-motion=off] .pa29-streak-toast,html[data-pa-motion=off] .pa29-streak-toast.pa29-streak-leaving{animation:none!important;transform:translateX(-50%)}
+
+/* Desktop counterpart of the mobile streak shortcut, in the existing sidebar. */
+.pa29-streak-desktop{display:none!important}
+@media(min-width:761px){
+ #sol-panel .pa29-streak-desktop{display:inline-flex!important;align-items:center;gap:8px;min-height:38px;max-width:100%;padding:6px 12px;margin:0 0 10px;border:1px solid var(--pa-line);border-radius:12px;background:var(--pa-panel);color:var(--pa-fg);font:700 13px/1.2 system-ui,sans-serif;cursor:pointer}
+ #sol-panel .pa29-streak-desktop .pa29-streak-icon{width:22px;height:22px;flex:0 0 22px;color:var(--pa-accent)}
+ #sol-panel .pa29-streak-desktop:focus-visible{outline:2px solid var(--pa-accent);outline-offset:2px}
+}

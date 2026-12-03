@@ -7,7 +7,7 @@ const KEY="physatlas.streak.v1",REQUEST="physatlas.streak.topics.v1";
 const root=document.documentElement;
 const source=document.currentScript?.src;
 if(source&&!document.querySelector('link[data-pa29-streak-style]')){
- const style=document.createElement("link");style.rel="stylesheet";style.href=new URL("atlas-streak-v29.css?v=292",source).href;style.setAttribute("data-pa29-streak-style","");document.head.append(style);
+ const style=document.createElement("link");style.rel="stylesheet";style.href=new URL("atlas-streak-v29.css?v=295",source).href;style.setAttribute("data-pa29-streak-style","");document.head.append(style);
 }
 const labels={
 az:["Atlas Streak","Ardıcıl ziyarət","gün","Ən uzun seriya","Ümumi ziyarət günləri","Bildirişlər açıqdır","Bildirişlər bağlıdır","Bu məlumat yalnız bu brauzerdə saxlanılır.","Bildirişləri söndür və ya aktiv et","gün ardıcıl"],
@@ -78,7 +78,7 @@ function show(){
  displayTimer=setTimeout(()=>{if(toast===box){box.classList.add("pa29-streak-leaving");removeTimer=setTimeout(()=>{if(toast===box)dismiss()},300)}},2400);
  refresh();
 }
-let stats=null,modalStats=null,headerBadge=null,modal=null,modalClose=null;
+let stats=null,modalStats=null,headerBadges=[],modal=null,modalClose=null;
 function count(s){return s.last===today()||s.last===today()-1?s.current:0}
 function updateStats(stats,s,w){
  if(!stats)return;
@@ -90,7 +90,7 @@ function updateStats(stats,s,w){
 function refresh(){
  const s=read(),w=words();
  updateStats(stats,s,w);updateStats(modalStats,s,w);
- if(headerBadge){
+ for(const headerBadge of headerBadges){
   headerBadge.value.textContent=number(count(s))+" "+local()[2];
   headerBadge.button.setAttribute("aria-label",w[0]+": "+number(count(s))+" "+w[2]);
   headerBadge.button.title=w[0];
@@ -128,13 +128,20 @@ function openStats(){
  if(!modal.open){modal.showModal();modalClose.focus({preventScroll:true})}
 }
 function addHeaderBadge(){
- if(headerBadge)return;
- const actions=document.querySelector("#pa20-header .pa21-header-actions");
- if(!actions)return;
- const btn=element("button","pa29-streak-button"),value=element("span","pa29-streak-button-value");
- btn.type="button";btn.setAttribute("aria-haspopup","dialog");btn.setAttribute("translate","no");
- btn.append(icon(),value);btn.addEventListener("click",openStats);
- actions.append(btn);headerBadge={button:btn,value};refresh();
+ if(headerBadges.length)return;
+ const targets=[
+  [document.querySelector("#pa20-header .pa21-header-actions"),false],
+  [document.querySelector("#sol-panel .sol-ust-setir"),true]
+ ];
+ for(const [actions,desktop] of targets){
+  if(!actions)continue;
+  const btn=element("button","pa29-streak-button"+(desktop?" pa29-streak-desktop":"")),value=element("span","pa29-streak-button-value");
+  btn.type="button";btn.setAttribute("aria-haspopup","dialog");btn.setAttribute("translate","no");
+  btn.append(icon(),value);btn.addEventListener("click",openStats);
+  if(desktop)actions.after(btn);else actions.append(btn);
+  headerBadges.push({button:btn,value});
+ }
+ refresh();
 }
 function requestOnNextPage(){try{sessionStorage.setItem(REQUEST,String(today()))}catch(_){}}
 function takeRequest(){try{const t=sessionStorage.getItem(REQUEST);sessionStorage.removeItem(REQUEST);return t===String(today())}catch(_){return false}}
@@ -144,7 +151,7 @@ function init(){
  if(main){
   addStats();addHeaderBadge();
   const obs=new MutationObserver(()=>refresh());obs.observe(root,{attributes:true,attributeFilter:["lang"]});
-  if(takeRequest())setTimeout(show,180);
+  if(takeRequest()||new URLSearchParams(location.search).get("nav")==="topics")setTimeout(show,180);
  }
  // Use delegated events, not replacements of the site's existing navigation code.
  document.addEventListener("click",e=>{
