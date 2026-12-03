@@ -7,7 +7,7 @@ const KEY="physatlas.streak.v1",REQUEST="physatlas.streak.topics.v1";
 const root=document.documentElement;
 const source=document.currentScript?.src;
 if(source&&!document.querySelector('link[data-pa29-streak-style]')){
- const style=document.createElement("link");style.rel="stylesheet";style.href=new URL("atlas-streak-v29.css",source).href;style.setAttribute("data-pa29-streak-style","");document.head.append(style);
+ const style=document.createElement("link");style.rel="stylesheet";style.href=new URL("atlas-streak-v29.css?v=292",source).href;style.setAttribute("data-pa29-streak-style","");document.head.append(style);
 }
 const labels={
 az:["Atlas Streak","Ardıcıl ziyarət","gün","Ən uzun seriya","Ümumi ziyarət günləri","Bildirişlər açıqdır","Bildirişlər bağlıdır","Bu məlumat yalnız bu brauzerdə saxlanılır.","Bildirişləri söndür və ya aktiv et","gün ardıcıl"],
@@ -16,6 +16,14 @@ ru:["Atlas Streak","Дни подряд","дн.","Лучшая серия","Вс
 tr:["Atlas Streak","Ardışık ziyaret","gün","En uzun seri","Toplam ziyaret günü","Bildirimler açık","Bildirimler kapalı","Veriler yalnızca bu tarayıcıda saklanır.","Bildirimleri aç veya kapat","gün üst üste"],
 fr:["Atlas Streak","Visites consécutives","jours","Plus longue série","Total des jours de visite","Notifications activées","Notifications désactivées","Données conservées uniquement dans ce navigateur.","Activer ou désactiver les notifications","jours de suite"]
 };
+const extra={
+ az:["Bugünkü ziyarət qeydə alındı","Bağla","gün"],
+ en:["Today's visit recorded","Close","d"],
+ ru:["Сегодняшнее посещение учтено","Закрыть","дн."],
+ tr:["Bugünkü ziyaret kaydedildi","Kapat","gün"],
+ fr:["Visite du jour enregistrée","Fermer","j"]
+};
+const local=()=>extra[(root.lang||"az").split("-")[0]]||extra.az;
 const words=()=>labels[(root.lang||"az").split("-")[0]]||labels.az;
 const today=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)};
 const blank=()=>({last:null,current:0,best:0,total:0,shown:null,enabled:true});
@@ -62,33 +70,71 @@ function show(){
  box.setAttribute("role","status");box.setAttribute("aria-live","polite");box.setAttribute("translate","no");
  const info=element("div","pa29-streak-copy");
  info.append(element("span","pa29-streak-kicker",w[0]),element("strong","pa29-streak-count",number(s.current)+" "+w[9]),element("span","pa29-streak-sub",w[1]));
- box.append(icon(),info);toast=box;
+ const mark=element("div","pa29-toast-mark");mark.append(icon());
+ // The banner is a PhysAtlas-designed notification, not a system notification.
+ info.children[2].textContent=local()[0];box.append(mark,info);toast=box;
  // Native dialogs occupy the top layer, so mount within an open topics dialog when needed.
  const dialog=document.querySelector("dialog[open]");(dialog||document.body).append(box);
  displayTimer=setTimeout(()=>{if(toast===box){box.classList.add("pa29-streak-leaving");removeTimer=setTimeout(()=>{if(toast===box)dismiss()},300)}},2400);
  refresh();
 }
-let stats=null;
-function refresh(){
+let stats=null,modalStats=null,headerBadge=null,modal=null,modalClose=null;
+function count(s){return s.last===today()||s.last===today()-1?s.current:0}
+function updateStats(stats,s,w){
  if(!stats)return;
- const s=read(),w=words();
- stats.title.textContent=w[0];stats.caption.textContent=w[1];stats.current.textContent=number(s.last===today()||s.last===today()-1?s.current:0)+" "+w[2];
+ stats.title.textContent=w[0];stats.caption.textContent=w[1];stats.current.textContent=number(count(s))+" "+w[2];
  stats.bestLabel.textContent=w[3];stats.best.textContent=number(s.best);
  stats.totalLabel.textContent=w[4];stats.total.textContent=number(s.total);
  stats.toggle.textContent=w[s.enabled?5:6];stats.toggle.setAttribute("aria-pressed",String(s.enabled));stats.toggle.setAttribute("aria-label",w[8]);stats.note.textContent=w[7];
 }
-function addStats(){
- const about=document.getElementById("platforma-haqqinda");if(!about||stats)return;
- const sec=element("section","pa29-streak-card");sec.setAttribute("translate","no");sec.setAttribute("aria-labelledby","pa29-streak-title");
+function refresh(){
+ const s=read(),w=words();
+ updateStats(stats,s,w);updateStats(modalStats,s,w);
+ if(headerBadge){
+  headerBadge.value.textContent=number(count(s))+" "+local()[2];
+  headerBadge.button.setAttribute("aria-label",w[0]+": "+number(count(s))+" "+w[2]);
+  headerBadge.button.title=w[0];
+ }
+ if(modalClose){modalClose.setAttribute("aria-label",local()[1]);modalClose.title=local()[1]}
+}
+function buildStats(id){
+ const sec=element("section","pa29-streak-card");sec.setAttribute("translate","no");sec.setAttribute("aria-labelledby",id);
  const head=element("div","pa29-streak-head"),col=element("div","pa29-streak-copy");
- const title=element("h2","pa29-streak-heading");title.id="pa29-streak-title";const caption=element("span","pa29-streak-kicker"),current=element("strong","pa29-streak-count");col.append(title,caption,current);head.append(icon(),col);
+ const title=element("h2","pa29-streak-heading");title.id=id;const caption=element("span","pa29-streak-kicker"),current=element("strong","pa29-streak-count");col.append(title,caption,current);head.append(icon(),col);
  const metrics=element("div","pa29-streak-metrics"),a=element("div","pa29-streak-metric"),b=element("div","pa29-streak-metric");
  const best=element("strong"),bestLabel=element("span"),total=element("strong"),totalLabel=element("span");
  a.append(best,bestLabel);b.append(total,totalLabel);metrics.append(a,b);
  const toggle=element("button","pa29-streak-toggle");toggle.type="button";toggle.addEventListener("click",()=>{const state=read();state.enabled=!state.enabled;write(state);if(!state.enabled)dismiss();refresh()});
  const note=element("p","pa29-streak-note");sec.append(head,metrics,toggle,note);
- const anchor=about.querySelector(".platforma-stat")||about.firstElementChild;if(anchor)anchor.after(sec);else about.append(sec);
- stats={title,caption,current,best,bestLabel,total,totalLabel,toggle,note};refresh();
+ return {sec,title,caption,current,best,bestLabel,total,totalLabel,toggle,note};
+}
+function addStats(){
+ const about=document.getElementById("platforma-haqqinda");if(!about||stats)return;
+ stats=buildStats("pa29-streak-title");
+ const anchor=about.querySelector(".platforma-stat")||about.firstElementChild;if(anchor)anchor.after(stats.sec);else about.append(stats.sec);
+ refresh();
+}
+function openStats(){
+ if(!modal){
+  modal=element("dialog","pa29-streak-dialog");modal.setAttribute("aria-labelledby","pa29-dialog-title");
+  modalStats=buildStats("pa29-dialog-title");
+  modalClose=element("button","pa29-dialog-close","×");modalClose.type="button";
+  modalClose.addEventListener("click",()=>modal.close());
+  modal.append(modalClose,modalStats.sec);
+  modal.addEventListener("click",e=>{if(e.target===modal)modal.close()});
+  document.body.append(modal);
+ }
+ visit();refresh();
+ if(!modal.open){modal.showModal();modalClose.focus({preventScroll:true})}
+}
+function addHeaderBadge(){
+ if(headerBadge)return;
+ const actions=document.querySelector("#pa20-header .pa21-header-actions");
+ if(!actions)return;
+ const btn=element("button","pa29-streak-button"),value=element("span","pa29-streak-button-value");
+ btn.type="button";btn.setAttribute("aria-haspopup","dialog");btn.setAttribute("translate","no");
+ btn.append(icon(),value);btn.addEventListener("click",openStats);
+ actions.append(btn);headerBadge={button:btn,value};refresh();
 }
 function requestOnNextPage(){try{sessionStorage.setItem(REQUEST,String(today()))}catch(_){}}
 function takeRequest(){try{const t=sessionStorage.getItem(REQUEST);sessionStorage.removeItem(REQUEST);return t===String(today())}catch(_){return false}}
@@ -96,7 +142,7 @@ function init(){
  visit();
  const main=!!document.getElementById("platforma-haqqinda");
  if(main){
-  addStats();
+  addStats();addHeaderBadge();
   const obs=new MutationObserver(()=>refresh());obs.observe(root,{attributes:true,attributeFilter:["lang"]});
   if(takeRequest())setTimeout(show,180);
  }
@@ -111,6 +157,7 @@ function init(){
  },true);
  window.addEventListener("storage",e=>{if(e.key===KEY){if(!read().enabled)dismiss();refresh()}});
  window.addEventListener("pageshow",()=>{visit();refresh()});
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden){visit();refresh()}});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();

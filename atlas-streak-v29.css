@@ -25,3 +25,43 @@
 @media(max-width:760px){.pa29-streak-toast{right:10px;left:10px;width:auto;max-width:none;top:calc(10px + env(safe-area-inset-top,0px));padding:10px 14px}.pa29-streak-icon{width:48px;height:48px;flex-basis:48px}}
 @media(prefers-reduced-motion:reduce){.pa29-streak-toast,.pa29-streak-toast.pa29-streak-leaving{animation:none!important}}
 html[data-pa-motion=off] .pa29-streak-toast,html[data-pa-motion=off] .pa29-streak-toast.pa29-streak-leaving{animation:none!important}
+
+/* V29.2 — PhysAtlas notification banner and compact visit indicator. */
+.pa29-streak-toast{
+ top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;right:auto;
+ width:min(392px,calc(100vw - 20px));max-width:none;
+ padding:11px 15px 11px 11px;gap:12px;border-radius:22px;
+ background:var(--pa29-card);border:1px solid var(--pa29-border);
+ box-shadow:0 10px 30px #0004,0 2px 8px #0003;
+ animation:pa292-notification-in .4s cubic-bezier(.16,1,.3,1) both;
+}
+.pa29-streak-toast.pa29-streak-leaving{animation:pa292-notification-out .28s cubic-bezier(.4,0,.7,.4) both}
+.pa29-toast-mark{flex:none;width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:var(--pa-sub,#182b16);border:1px solid var(--pa29-border)}
+.pa29-toast-mark .pa29-streak-icon{width:36px;height:36px}
+.pa29-streak-toast .pa29-streak-copy{gap:2px;flex:1}
+.pa29-streak-toast .pa29-streak-kicker{font-size:10px;letter-spacing:.075em}
+.pa29-streak-toast .pa29-streak-count{font-size:18px;font-weight:750}
+.pa29-streak-toast .pa29-streak-sub{font-size:12px}
+@keyframes pa292-notification-in{
+ from{opacity:0;transform:translate(-50%,calc(-100% - 20px)) scale(.96)}
+ to{opacity:1;transform:translate(-50%,0) scale(1)}
+}
+@keyframes pa292-notification-out{
+ from{opacity:1;transform:translate(-50%,0)}
+ to{opacity:0;transform:translate(-50%,calc(-100% - 20px))}
+}
+.pa29-streak-dialog{box-sizing:border-box;width:min(400px,calc(100% - 28px));max-height:calc(100vh - 32px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--pa-line,#3a6630);border-radius:22px;background:var(--pa-panel,#142211);color:var(--pa-fg,#f2f8f1);padding:36px 14px 14px;margin:auto;box-shadow:0 12px 40px #0006}
+.pa29-streak-dialog::backdrop{background:rgba(0,0,0,.46)}
+.pa29-streak-dialog .pa29-streak-card{margin:0;border:0;background:transparent;padding:10px}
+.pa29-dialog-close{position:absolute;right:10px;top:8px;border:1px solid var(--pa-line,#3a6630);background:var(--pa-sub,#142211);color:var(--pa-fg,#f2f8f1);border-radius:12px;width:44px;height:44px;display:grid;place-items:center;font:500 26px/1 system-ui;cursor:pointer}
+@media(max-width:760px){
+ #esas-tetbiq.pa20-mobile #pa20-header{grid-template-columns:minmax(0,1fr) auto 44px!important}
+ #pa20-header .pa20-brand{min-width:0;gap:5px}
+ #pa20-header .pa20-brand span{overflow-wrap:anywhere;min-width:0}
+ #pa20-header .pa21-header-actions>button:not(.pa29-streak-button){grid-row:1;grid-column:3}
+ #pa20-header .pa21-header-actions>button.pa29-streak-button{grid-row:1;grid-column:2;justify-self:end;display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:126px;min-height:44px;padding:5px 7px;font:750 12px/1.1 system-ui,sans-serif;white-space:nowrap;border-radius:12px;border-color:var(--pa-line);color:var(--pa-fg);background:var(--pa-panel)}
+ #pa20-header .pa29-streak-button .pa29-streak-icon{width:22px;height:22px;flex:0 0 22px}
+ #pa20-header .pa29-streak-button-value{font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere}
+}
+@media(prefers-reduced-motion:reduce){.pa29-streak-toast,.pa29-streak-toast.pa29-streak-leaving{animation:none!important;transform:translateX(-50%)}}
+html[data-pa-motion=off] .pa29-streak-toast,html[data-pa-motion=off] .pa29-streak-toast.pa29-streak-leaving{animation:none!important;transform:translateX(-50%)}
