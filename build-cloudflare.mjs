@@ -1,7 +1,8 @@
 // Create an isolated, deploy-ready copy of the tracked website.
 // Run from any directory: node build-cloudflare.mjs
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, copyFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, copyFileSync, rmSync, statSync, writeFileSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname, join, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -11,6 +12,38 @@ const extensions = new Set(['.html', '.css', '.js', '.png', '.jpg', '.jpeg', '.w
 const files = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' })
   .split('\0')
   .filter(file => file && !file.split('/').some(part => part.startsWith('.') || ['node_modules', 'dist', 'src', 'scripts', 'tests', 'functions', 'workers'].includes(part)) && extensions.has(extname(file).toLowerCase()));
+// The generated topic pages share the same palette runtime. Set one
+// deployment-wide default without duplicating edits across 149 HTML files.
+// Explicit URL themes and saved browser preferences retain their priority.
+function applyDefaultPalette(html, file) {
+  const hashes = [];
+  html = html.replace(/<html\b[^>]*>/i, tag =>
+    tag.replace('data-pa-palette="neon-matrix"', 'data-pa-palette="atlas-pearl"'));
+  html = html.replace(/<body\b[^>]*>/i, tag =>
+    tag.replace('data-tema="neon-matrix"', 'data-tema="atlas-pearl"'));
+  html = html
+    .replaceAll('data-pa-palette-choice="neon-matrix" aria-pressed="true"', 'data-pa-palette-choice="neon-matrix" aria-pressed="false"')
+    .replaceAll('data-pa-palette-choice="atlas-pearl" aria-pressed="false"', 'data-pa-palette-choice="atlas-pearl" aria-pressed="true"')
+    .replace('<option value="atlas-pearl">', '<option value="atlas-pearl" selected>');
+  html = html.replace(/(<script\b[^>]*>)([\s\S]*?)(<\/script>)/gi, (all, start, code, end) => {
+    const next = code
+      .replace(/(if\(!a\(([a-z])\)\)\2=)"neon-matrix"/g, '$1"atlas-pearl"')
+      .replaceAll('includes(e)?e:"neon-matrix"', 'includes(e)?e:"atlas-pearl"')
+      .replaceAll('includes(e))e="neon-matrix"', 'includes(e))e="atlas-pearl"')
+      .replaceAll('dataset.paPalette||"neon-matrix"', 'dataset.paPalette||"atlas-pearl"');
+    if (next === code) return all;
+    const hash = text => 'sha256-' + createHash('sha256').update(text).digest('base64');
+    hashes.push([hash(code), hash(next)]);
+    return start + next + end;
+  });
+  // Retain the existing CSP restrictions and update only edited inline hashes.
+  const hasCsp = /<meta\b[^>]*http-equiv=["']Content-Security-Policy["']/i.test(html);
+  for (const [before, after] of hashes) {
+    if (hasCsp && !html.includes(before)) throw new Error('Missing inline script CSP hash in ' + file);
+    html = html.replaceAll(before, after);
+  }
+  return html;
+}
 const redirects = [];
 if (!files.includes('index.html') || !files.includes('404.html') || !files.includes('assistant.html')) {
   throw new Error('Missing required PhysAtlas pages');
@@ -32,7 +65,11 @@ mkdirSync(dist, { recursive: true });
 for (const file of files) {
   const output = join(dist, file);
   mkdirSync(dirname(output), { recursive: true });
-  copyFileSync(join(root, file), output);
+  if (file.endsWith(".html")) {
+    writeFileSync(output, applyDefaultPalette(readFileSync(join(root, file), "utf8"), file));
+  } else {
+    copyFileSync(join(root, file), output);
+  }
 }
 writeFileSync(join(dist, '_redirects'), redirects.join('\n') + '\n');
 console.log('Prepared ' + files.length + ' original files and ' + redirects.length + ' directory rules in dist.');

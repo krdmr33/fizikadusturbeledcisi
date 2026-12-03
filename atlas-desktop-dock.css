@@ -169,3 +169,25 @@ outline-offset:2px}
  @media(max-width:1200px){#esas-tetbiq.aktiv-tetbiq[data-pa20-mode=custom] #pa20-view{padding-right:212px;padding-left:24px}}
  @media(max-width:980px){#esas-tetbiq.aktiv-tetbiq[data-pa20-mode=custom] #pa20-view{padding-right:20px;padding-left:22px}#pa20-view .pa20-list{grid-template-columns:1fr}}
 }
+
+/* V29.6: the bottom dock owns topic browsing; the left rail is for shortcuts.
+   Keep the topic nodes in the DOM as the existing navigation/search data source. */
+.pa296-desktop-heading{display:none}
+@media(min-width:761px){
+ #esas-tetbiq #sol-panel{overflow-y:auto;overflow-x:hidden;box-sizing:border-box}
+ #sol-panel .sol-ust-setir .sol-basliq:not(.pa296-desktop-heading){display:none}
+ #sol-panel .sol-ust-setir .pa296-desktop-heading{display:block}
+ #sol-panel .movzu-siyahi-qutu{
+  display:flex;flex-direction:column;flex:1 0 auto;min-height:auto;
+  overflow:visible;margin-top:4px;padding-bottom:0
+ }
+ #sol-panel .movzu-siyahi-qutu>:is(.axtaris-qutu,.axtaris-bos),
+ #sol-panel .pa-topic-scroll>:is(.movzu-btn,.vahidler-ayirici,#vahidler-btn){display:none!important}
+ #sol-panel .pa-topic-scroll{
+  display:flex;flex-direction:column;flex:1 0 auto;min-height:auto;
+  overflow:visible;padding:0
+ }
+ #sol-panel .pa-topic-scroll>.pa-partners-menu{margin:4px 0 8px}
+ #sol-panel .pa-topic-scroll>.giris-qayit-btn{margin:0 0 16px}
+ #sol-panel .pa-topic-scroll>.sidebar-contact-card{order:2;margin-top:auto;margin-bottom:0;flex-shrink:0}
+}
