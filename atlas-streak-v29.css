@@ -73,3 +73,56 @@ html[data-pa-motion=off] .pa29-streak-toast,html[data-pa-motion=off] .pa29-strea
  #sol-panel .pa29-streak-desktop .pa29-streak-icon{width:22px;height:22px;flex:0 0 22px;color:var(--pa-accent)}
  #sol-panel .pa29-streak-desktop:focus-visible{outline:2px solid var(--pa-accent);outline-offset:2px}
 }
+
+/* V30 — optional, localized status catalog and artwork. */
+.pa29-streak-toast{width:min(406px,calc(100vw - 20px));padding:11px 10px 11px 11px;gap:10px;align-items:center}
+.pa30-toast-close{flex:0 0 36px;width:36px;height:36px;display:grid;place-items:center;padding:0!important;border:1px solid var(--pa29-border)!important;background:var(--pa29-card)!important;color:var(--pa29-fg)!important;border-radius:10px!important;cursor:pointer;pointer-events:auto;font:500 23px/1 system-ui,sans-serif}
+.pa30-toast-close:focus-visible,.pa30-catalog-summary:focus-visible,.pa30-catalog-select:focus-visible{outline:2px solid var(--pa29-accent);outline-offset:2px}
+.pa30-status-toast .pa29-toast-mark{width:64px;height:64px;border:0;background:transparent;align-self:center}
+.pa30-badge-mark{display:block;flex:none;width:64px;height:64px}
+.pa30-badge-mark svg{width:100%;height:100%;display:block}
+.pa30-toast-status{font-size:14px;line-height:1.25;color:var(--pa29-fg);font-weight:800;overflow-wrap:anywhere}
+
+.pa30-final-toast{background:#0b0e18!important;border-color:#b38b48!important;--pa29-fg:#f7ebca;--pa29-muted:#dfd0ad;--pa29-accent:#e6bb61;--pa29-border:#916b31;--pa29-card:#141925}
+.pa30-final-toast .pa30-toast-status{color:#f8d988}
+.pa30-earned-title{font-size:14px!important;margin:2px 0 -7px!important;color:var(--pa29-fg)!important}
+.pa30-earned{display:grid;gap:8px;min-width:0}
+.pa30-badge-entry,.pa30-earned-badge{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;border:1px solid var(--pa29-border);border-radius:12px;background:var(--pa-sub,var(--pa29-card));padding:8px}
+.pa30-earned-badge{padding:12px}
+.pa30-earned-badge .pa30-badge-mark{width:82px;height:82px}
+.pa30-badge-copy{display:grid;gap:3px;min-width:0}
+.pa30-badge-name{font-size:14px;line-height:1.25;color:var(--pa29-fg);overflow-wrap:anywhere;font-weight:800}
+.pa30-badge-day{font-size:12px;color:var(--pa29-muted);line-height:1.3;overflow-wrap:anywhere}
+.pa30-badge-day{font-variant-numeric:tabular-nums}
+.pa30-badge-special{font-size:11px;color:#f0bd64}
+.pa30-final-badge{background:#0b0e18!important;border-color:#a97d38!important;--pa29-fg:#f4d38a;--pa29-muted:#d9c9ad}
+.pa30-earned-badge.pa30-final-badge{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding:15px}
+.pa30-earned-badge.pa30-final-badge .pa30-badge-mark{width:150px;height:150px;max-width:100%}
+.pa30-earned-badge.pa30-final-badge .pa30-badge-name{font-weight:900;font-size:24px}
+.pa30-final-subtitle{font-size:12px;letter-spacing:.055em;color:#d9c9ad}
+.pa30-final-memory{margin:0!important;font-size:12px;color:#f0e7d8}
+.pa30-catalog{min-width:0;border:1px solid var(--pa29-border);border-radius:12px;padding:0 10px}
+.pa30-catalog-summary{cursor:pointer;font-weight:750;font-size:14px;padding:12px 0;color:var(--pa29-fg);overflow-wrap:anywhere}
+.pa30-catalog-desc{margin:0!important;color:var(--pa29-muted);font-size:12px;line-height:1.5}
+.pa30-catalog-control{display:grid;gap:5px;margin:8px 0 10px;color:var(--pa29-muted);font-size:12px}
+.pa30-catalog-select{box-sizing:border-box;max-width:100%;width:100%;min-height:38px;padding:7px 8px;border:1px solid var(--pa29-border);border-radius:9px;background:var(--pa29-card);color:var(--pa29-fg);font:inherit}
+.pa30-catalog-list{display:grid;gap:7px;padding:1px 0 10px;min-width:0}
+.pa30-catalog-list .pa30-badge-mark{width:56px;height:56px}
+.pa29-streak-dialog{width:min(460px,calc(100% - 28px));max-height:min(740px,calc(100dvh - 32px))}
+@media(min-width:761px){
+ .pa29-streak-toast{width:min(480px,calc(100vw - 28px));padding:16px;gap:14px;border-radius:24px}
+ .pa29-streak-toast .pa29-streak-kicker{font-size:12px}
+ .pa29-streak-toast .pa29-streak-count{font-size:23px}
+ .pa29-streak-toast .pa29-streak-sub{font-size:13px}
+ .pa29-streak-toast .pa29-toast-mark{width:60px;height:60px}
+ .pa30-status-toast .pa29-toast-mark,.pa30-status-toast .pa30-badge-mark{width:82px;height:82px}
+ .pa30-toast-status{font-size:17px}
+
+ .pa30-toast-close{width:40px;height:40px;flex-basis:40px}
+}
+@media(max-width:360px){
+ .pa29-streak-toast{gap:7px;padding:10px 8px}
+ .pa30-status-toast .pa29-toast-mark,.pa30-status-toast .pa30-badge-mark{width:52px;height:52px}
+ .pa30-toast-close{flex-basis:32px;width:32px;height:32px}
+ .pa30-badge-entry .pa30-badge-mark{width:44px;height:44px}
+}
