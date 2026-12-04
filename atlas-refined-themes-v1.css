@@ -51,3 +51,82 @@ html[data-pa-palette] #esas-tetbiq[data-pa20-mode="home"] .ust-basliq .pa-main-l
 html[data-pa-palette] #pa20-view > h1{color:var(--pa-accent)!important}
 html[data-pa-palette] #pa20-view .pa20-cta{border-color:var(--pa-accent)!important}
 @media(max-width:760px){html[data-pa-palette] #pa20-header .pa20-brand span{white-space:nowrap;font-size:clamp(10px,3.25vw,15px);letter-spacing:-.055em}html[data-pa-palette] #pa20-header .pa20-brand{gap:4px}}
+
+/* V3: one visual language across the full site; keep all existing navigation and layout. */
+html[data-pa-palette] .pa-v8-slogan{border-radius:14px!important;border:1px solid var(--pa-line)!important;border-inline-start:3px solid var(--pa-accent)!important;background:var(--pa-panel)!important;color:var(--pa-fg)!important}
+html[data-pa-palette] #sol-panel .pa-assistant-link{
+  display:grid!important;grid-template-columns:20px minmax(0,1fr);grid-template-rows:auto auto;
+  column-gap:8px;row-gap:3px;align-content:center;align-items:center;
+  box-sizing:border-box;width:100%;min-width:0;height:auto!important;min-height:64px!important;max-height:none!important;
+  padding:10px 12px!important;flex:0 0 auto!important;white-space:normal!important;
+  border-radius:13px!important;overflow:visible;line-height:1.3!important
+}
+html[data-pa-palette] #sol-panel .pa-assistant-link>span:first-child{grid-column:1;grid-row:1 / span 2;align-self:center;line-height:1}
+html[data-pa-palette] #sol-panel .pa-assistant-link .pa-assistant-label{grid-column:2;grid-row:1;min-width:0;white-space:normal!important;overflow-wrap:anywhere;line-height:1.3!important;color:var(--pa-fg)!important}
+html[data-pa-palette] #sol-panel .pa-assistant-link .pa-assistant-sub{grid-column:2;grid-row:2;position:static!important;display:block!important;width:auto!important;min-width:0;margin:0!important;padding:0!important;white-space:normal!important;overflow-wrap:anywhere;line-height:1.35!important;color:var(--pa-muted)!important}
+html[data-pa-palette]{
+  --pa-feature-surface:color-mix(in srgb,var(--pa-hero) 17%,var(--pa-panel));
+  --pa-feature-edge:color-mix(in srgb,var(--pa-hero) 42%,var(--pa-line));
+}
+html[data-pa-palette] body #pa20-view > h1,
+html[data-pa-palette] body .movzu-mezmun.gorunen:not(#platforma-haqqinda) > h1{
+  box-sizing:border-box;background:var(--pa-hero)!important;color:var(--pa-hero-ink)!important;
+  border:1px solid var(--pa-feature-edge)!important;border-radius:16px!important;
+  padding:16px 18px!important;text-shadow:none!important;overflow-wrap:anywhere;
+}
+html[data-pa-palette] body #pa20-view .pa20-row{
+  background:linear-gradient(110deg,var(--pa-feature-surface),var(--pa-panel) 72%)!important;
+  border-color:var(--pa-feature-edge)!important
+}
+html[data-pa-palette] body #pa20-view .pa20-no{
+  background:var(--pa-hero)!important;color:var(--pa-hero-ink)!important
+}
+html[data-pa-palette] body #pa20-view .pa20-card,
+html[data-pa-palette] body .dustur-kart{
+  border-color:var(--pa-feature-edge)!important;
+  background:linear-gradient(135deg,var(--pa-feature-surface),var(--pa-panel) 45%)!important
+}
+html[data-pa-palette] body #pa20-view .pa20-cta{
+  background:var(--pa-hero)!important;color:var(--pa-hero-ink)!important;border-color:var(--pa-feature-edge)!important
+}
+html[data-pa-palette] body :is(#pa20-nav,#pa22-page-nav) [aria-current="page"]{
+  background:var(--pa-hero)!important;color:var(--pa-hero-ink)!important;border-color:var(--pa-feature-edge)!important
+}
+html[data-pa-palette] body #sol-panel .movzu-btn.aktiv{
+  background:var(--pa-feature-surface)!important;color:var(--pa-fg)!important;border-color:var(--pa-accent)!important
+}
+html[data-pa-palette] body :is(.physics-calc,.unit-extra){
+  --pc-surface:var(--pa-feature-surface)!important;--pc-alternate:var(--pa-sub)!important;
+  --pc-field:var(--pa-panel)!important;--pc-heading:var(--pa-hover)!important;
+  --pc-result:var(--pa-active-deep)!important;--pc-line:var(--pa-feature-edge)!important;
+  --pc-accent:var(--pa-accent)!important;--pc-text:var(--pa-fg)!important;--pc-muted:var(--pa-muted)!important;
+  --pa26-button:var(--pa-hero)!important;--pa26-ink:var(--pa-hero-ink)!important
+}
+html[data-pa-palette] body .unit-extra h2{color:var(--pa-accent)!important}
+html[data-pa-palette][data-pa-page="assistant"]{
+  --bg:var(--pa-bg)!important;--panel:var(--pa-sub)!important;--panel2:var(--pa-panel)!important;
+  --line:var(--pa-line)!important;--fg:var(--pa-fg)!important;--muted:var(--pa-muted)!important;
+  --blue:var(--pa-accent)!important;--gold:var(--pa-second)!important
+}
+html[data-pa-palette][data-pa-page="assistant"] body .chathead{
+  background:var(--pa-feature-surface)!important;border-color:var(--pa-feature-edge)!important
+}
+html[data-pa-palette][data-pa-page="assistant"] body .sidebar{
+  background:linear-gradient(150deg,var(--pa-feature-surface),var(--pa-sub) 70%)!important;border-color:var(--pa-feature-edge)!important
+}
+html[data-pa-palette][data-pa-page="assistant"] body .sideTitle{color:var(--pa-accent)!important}
+html[data-pa-palette][data-pa-page="assistant"] body .compose{border-color:var(--pa-feature-edge)!important}
+html[data-pa-palette][data-pa-page="standalone"] body .hero{
+  background:linear-gradient(125deg,var(--pa-feature-surface),var(--pa-panel) 80%)!important;
+  border-color:var(--pa-feature-edge)!important
+}
+html[data-pa-palette][data-pa-page="standalone"] body .hero h1{color:var(--pa-accent)!important}
+html[data-pa-palette][data-pa-page="standalone"] body :is(.scientist,.question,.stats > div,.library,.scenario-card){border-color:var(--pa-feature-edge)!important}
+html[data-pa-palette][data-pa-page="standalone"] body :is(.scientist .portrait,.stats > div){background:var(--pa-feature-surface)!important}
+html[data-pa-palette][data-pa-page="standalone"] body > header{border-bottom-color:var(--pa-feature-edge)!important;background:var(--pa-feature-surface)!important}
+html[data-pa-palette] body .pa-select-menu{background:var(--pa-panel)!important;border-color:var(--pa-feature-edge)!important;color:var(--pa-fg)!important}
+html[data-pa-palette] body .pa-select-option[aria-selected="true"]{background:var(--pa-active-deep)!important;color:var(--pa-fg)!important}
+@media(max-width:760px){
+  html[data-pa-palette] body #pa20-view > h1,html[data-pa-palette] body .movzu-mezmun.gorunen:not(#platforma-haqqinda) > h1{padding:12px 14px!important;border-radius:13px!important}
+  html[data-pa-palette] #sol-panel .pa-assistant-link{min-height:60px!important}
+}
