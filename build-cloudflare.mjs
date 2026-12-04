@@ -42,6 +42,18 @@ function applyDefaultPalette(html, file) {
     if (hasCsp && !html.includes(before)) throw new Error('Missing inline script CSP hash in ' + file);
     html = html.replaceAll(before, after);
   }
+  // Install the shared account UI on every published HTML page, without rewriting topic sources.
+  html = html.replace(/(http-equiv="Content-Security-Policy" content=")([^"]+)(")/i, (all, start, value, end) => {
+    const policy = value.replace(/&#x27;/g, "'").replace(/&quot;/g, '"');
+    const directives = policy.split(';').map(part => {
+      if (part.trim().startsWith('img-src ')) return part + ' https://lh3.googleusercontent.com';
+      if (part.trim().startsWith('connect-src ') && !part.includes("'self'")) return part + " 'self'";
+      return part;
+    });
+    return start + directives.join(';').replace(/'/g, '&#x27;').replace(/"/g, '&quot;') + end;
+  });
+  html = html.replace('atlas-ai-v31.js?v=35','atlas-ai-v31.js?v=36');
+  html = html.replace('</body>','<link rel="stylesheet" href="/atlas-account-v36.css?v=36">\n<script src="/atlas-account-v36.js?v=36" defer></script>\n</body>');
   return html;
 }
 const redirects = [];

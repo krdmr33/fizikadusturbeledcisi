@@ -9,7 +9,7 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/atlas-ai"],
+    "run_worker_first": ["/api/atlas-ai", "/api/account/*"],
     "html_handling": "none",
     "not_found_handling": "404-page"
   }

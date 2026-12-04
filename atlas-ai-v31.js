@@ -9,11 +9,11 @@ ru:{plan:"БЕСПЛАТНЫЙ ТАРИФ",local:"Локальный помощ�
 fr:{plan:"OFFRE GRATUITE",local:"Assistant local",ready:"IA cloud disponible",ai:"IA cloud · Gemma 4",enable:"Activer le mode automatique",auto:"Mode automatique",disable:"Mode local",intro:"Atlas cherche d’abord une réponse locale. Seules les questions sans réponse locale et jusqu’à deux échanges cloud récents sont transmis à Cloudflare. Ne saisis pas de données personnelles.",active:"10 000 neurones par jour sont partagés par tout le site. La recherche Web n’est pas encore disponible.",quota:"Limite quotidienne gratuite atteinte",reset:"L’IA sera réinitialisée à 04 h, heure de Bakou. L’assistant local reste disponible.",rate:"Trop de requêtes",rateDesc:"Réessaie dans une minute. L’assistant local reste disponible.",error:"IA cloud temporairement indisponible",errorDesc:"L’assistant local répond. Réessaie dans un instant.",private:"Retire les données personnelles",privateDesc:"Rien n’a été envoyé à l’IA cloud. Retire les données personnelles et réessaie.",retry:"Réessayer",close:"Fermer",localReply:"Réponse locale",aiReply:"Réponse IA · Gemma 4",safetyReply:"Réponse de sécurité",footer:"Vérifie les réponses. Le chat reste sur cet appareil ; en mode automatique, seules les questions sans réponse locale et le contexte cloud court sont transmis à Cloudflare.",side:"Formules, problèmes et explications de physique. Assistant local et IA cloud facultative.",disclaimer:"L’IA peut se tromper. Vérifie les formules et résultats dans ton manuel."}
 };
 const fair={
- az:["Hamı üçün ədalətli AI istifadəsi","Gündəlik pulsuz AI limiti bütün istifadəçilərə ortaqdır. Əsas fizika suallarını qısa və aydın yaz; sadə salamlaşma və hesablamalar üçün yerli rejim də var.","AI-ni yenidən yoxla"],
- en:["Fair AI access for everyone","The free daily AI quota is shared by everyone. Keep essential physics questions clear and concise; use local mode for greetings and simple calculations.","Retry cloud AI"],
- tr:["Herkes için adil AI kullanımı","Günlük ücretsiz AI limiti tüm kullanıcılar için ortaktır. Fizik sorularını kısa ve açık yaz; selamlaşma ve basit hesaplamalar için yerel modu kullanabilirsin.","Bulut AI'ı yeniden dene"],
- ru:["Доступ к ИИ для всех","Дневной бесплатный лимит общий для всех пользователей. Задавай важные вопросы по физике кратко и ясно; для приветствий и простых расчётов есть локальный режим.","Повторить ИИ"],
- fr:["Un accès équitable à l’IA","Le quota gratuit quotidien est partagé entre tous. Pose des questions de physique claires et courtes ; le mode local sert aussi aux salutations et aux calculs simples.","Réessayer l’IA"]
+ az:["Hamı üçün ədalətli AI istifadəsi","Fizika suallarını qısa və aydın yaz, şəxsi məlumat paylaşma. Sadə sualları yerli Atlas cavablandırır; avtomatik rejim yalnız lazım olduqda bulud AI-dən istifadə edir. Gündəlik pulsuz limit hamıya ortaqdır. Cavabları yoxla.","AI-ni yenidən yoxla"],
+ en:["Fair AI access for everyone","Ask clear, concise physics questions; do not share personal data. Local Atlas answers simple questions first; automatic mode uses cloud AI only when needed. The daily free quota is shared. Verify answers.","Retry cloud AI"],
+ tr:["Herkes için adil AI kullanımı","Fizik sorularını kısa ve açık yaz; kişisel bilgi paylaşma. Yerel Atlas önce basit soruları yanıtlar; otomatik mod yalnızca gerektiğinde bulut AI kullanır. Günlük ücretsiz limit ortaktır. Yanıtları kontrol et.","Bulut AI'ı yeniden dene"],
+ ru:["Доступ к ИИ для всех","Задавай вопросы по физике кратко и ясно, не делись личными данными. Atlas сначала отвечает локально; автоматический режим обращается к облачному ИИ только при необходимости. Бесплатный лимит общий. Проверяй ответы.","Повторить ИИ"],
+ fr:["Un accès équitable à l’IA","Pose des questions de physique claires et courtes, sans données personnelles. Atlas répond d’abord localement ; le mode automatique utilise le cloud si nécessaire. Le quota gratuit quotidien est partagé. Vérifie les réponses.","Réessayer l’IA"]
 };
 const memoryCopy={
  az:["Atlas Memory","Yoxlanmış bilik","Yadda saxlanmış AI cavabı · yoxla","Yoxlanmış mövzu","Cihaz yaddaşında","AI cavablarını bu cihazda saxla","Yalnız seçilmiş müstəqil fizika sualları 30 gün bu cihazda saxlanır. AI cavabları tam yoxlanmış deyil. Söndürmək yaddaşı silir."],
@@ -38,7 +38,7 @@ function clearFailure(){lastDiag="";lastFailed=""}
 
 let enabled=false, lang="az", state="ready", until=0, busy=false, history=[], active=null, toastTimer=null, restoreTimer=null;
 let toastKey="",currentModel="Gemma 4",fairShown=false,fairTimer=null;
-try{enabled=sessionStorage.getItem("pa31-cloud-opt-in")==="yes";const saved=Number(sessionStorage.getItem("pa31-quota-reset")||0);if(saved>Date.now()){state="quota";until=saved;toastKey="quota:"+saved}fairShown=sessionStorage.getItem("pa32-fair-seen")==="yes"}catch{}
+try{enabled=sessionStorage.getItem("pa31-cloud-opt-in")==="yes";const saved=Number(sessionStorage.getItem("pa31-quota-reset")||0);if(saved>Date.now()){state="quota";until=saved;toastKey="quota:"+saved}/* Notice is shown once on each page entry, not once per browser session. */}catch{}
 function words(){return copy[lang]||copy.az}
 function modelName(value){return value==="GLM 4.7 Flash"?value:"Gemma 4"}
 function aiName(value=currentModel){return words().ai.replace("Gemma 4",modelName(value))}
@@ -60,12 +60,12 @@ function render(){
 }
 function hideFair(){const n=$("pa32-fair-toast");if(n)n.hidden=true;clearTimeout(fairTimer)}
 function showFair(){
- if(fairShown||!enabled||state==="quota")return;
+ if(fairShown)return;
  const n=$("pa32-fair-toast");if(!n)return;
- fairShown=true;try{sessionStorage.setItem("pa32-fair-seen","yes")}catch{}
+ fairShown=true;
  setText("pa32-fair-title",fair[lang][0]);setText("pa32-fair-detail",fair[lang][1]);
  const close=$("pa32-fair-close");if(close)close.setAttribute("aria-label",words().close);
- n.hidden=false;clearTimeout(fairTimer);fairTimer=setTimeout(hideFair,11000);
+ n.hidden=false;clearTimeout(fairTimer);fairTimer=setTimeout(hideFair,15000);
 }
 function notify(title,detail,key){
  hideFair();
@@ -85,7 +85,7 @@ function cooldown(next, ms, resetAt){
  else notify(c.error,c.errorDesc+(lastDiag?" · "+lastDiag:""));
 }
 function clear(){clearFailure();history=[];if(active)active.abort();active=null;busy=false;render()}
-function sync(next){if(copy[next]&&next!==lang){clear();lang=next;hideFair()}render()}
+function sync(next){if(copy[next]&&next!==lang){clear();lang=next;const n=$("pa32-fair-toast");if(n&&!n.hidden){fairShown=false;showFair()}}render()}
 function init(){
  const toggle=$("pa31-ai-toggle"),close=$("pa31-toast-close"),fairClose=$("pa32-fair-close"),retry=$("pa32-ai-retry"),memoryToggle=$("pa34-memory-toggle");
  if(memoryToggle)memoryToggle.addEventListener("change",()=>{knowledge()?.setEnabled(memoryToggle.checked);renderMemory()});
@@ -98,7 +98,7 @@ function init(){
  if(fairClose)fairClose.addEventListener("click",hideFair);
  if(retry)retry.addEventListener("click",()=>{if(enabled&&lastFailed&&!busy&&state!=="quota"&&state!=="rate"){const q=lastFailed;state="ready";until=0;clearTimeout(restoreTimer);render();if(retryHandler)retryHandler(q)}});
  if(close)close.addEventListener("click",()=>{const n=$("pa31-toast");if(n)n.hidden=true;clearTimeout(toastTimer)});
- document.addEventListener("visibilitychange",render);render();if(enabled)showFair();if(until>Date.now())restoreTimer=setTimeout(render,Math.max(100,until-Date.now()+50));
+ document.addEventListener("visibilitychange",render);render();showFair();if(typeof window.addEventListener==="function")window.addEventListener("pageshow",e=>{if(e.persisted){fairShown=false;showFair()}});if(until>Date.now())restoreTimer=setTimeout(render,Math.max(100,until-Date.now()+50));
 }
 function lookup(question,language){return knowledge()?.find(question,language)||null}
 function canUseCloud(){return enabled&&until<=Date.now()}

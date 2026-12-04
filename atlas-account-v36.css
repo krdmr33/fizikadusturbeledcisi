@@ -1,0 +1,13 @@
+#pa-account{position:fixed;top:max(9px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:1080;font:500 14px/1.45 system-ui,sans-serif;color:var(--pa-fg,var(--fg,#dcebe3));}
+#pa-account-trigger{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--pa-line,#547568);border-radius:50%;background:var(--pa-panel,var(--panel,#14241c));color:var(--pa-accent,#57ce92);padding:0;cursor:pointer;box-shadow:0 3px 12px #0003;}
+#pa-account-trigger svg,#pa-account-trigger img{width:32px;height:32px;border-radius:50%;object-fit:cover;}
+#pa-account-panel{position:absolute;right:0;top:52px;width:min(310px,calc(100vw - 24px));box-sizing:border-box;padding:17px;background:var(--pa-panel,var(--panel,#14241c));color:var(--pa-fg,var(--fg,#e5f5ea));border:1px solid var(--pa-line,#547568);border-radius:18px;box-shadow:0 14px 44px #0005;text-align:left;overflow-wrap:anywhere;}
+#pa-account-panel[hidden]{display:none!important}
+#pa-account-panel h2{font-size:18px;margin:0 0 8px;color:inherit;text-align:left}
+#pa-account-panel p{font-size:13px;margin:7px 0 14px;color:var(--pa-muted,var(--muted,#94ab9d))}
+#pa-account-panel button,#pa-account-panel a{box-sizing:border-box;display:block;width:100%;padding:11px;border-radius:10px;border:1px solid var(--pa-line,#547568);background:var(--pa-sub,#edf7ef);color:var(--pa-fg,#17332a);font:650 14px system-ui;text-align:center;cursor:pointer;text-decoration:none}
+#pa-account-panel button:disabled{opacity:.65;cursor:default}
+#pa-account[hidden],#pa-account img[hidden],#pa-account svg[hidden]{display:none!important}
+body.pa22-welcome-open #pa-account{display:none}
+body:has(#pa-account) :is(.top-actions,.pa21-header-actions){margin-right:53px}
+@media(max-width:760px){body:has(#pa-account) #pa20-header{padding-right:66px!important}body:has(#pa-account) #giris-sehifesi .pa-brand{max-width:calc(100% - 50px)}body:has(#pa-account) header .top{padding-right:54px!important}body:has(#pa-account) .top-actions{margin-right:0}}

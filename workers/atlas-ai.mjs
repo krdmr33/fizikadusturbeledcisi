@@ -1,3 +1,4 @@
+import {account} from "./atlas-account.mjs";
 // Same-origin, text-only educational AI. No credentials or chat logs.
 const MODELS = [{id:"@cf/google/gemma-4-26b-a4b-it",name:"Gemma 4"},{id:"@cf/zai-org/glm-4.7-flash",name:"GLM 4.7 Flash"}];
 const LANGS = {az:"Azerbaijani",en:"English",ru:"Russian",tr:"Turkish",fr:"French"};
@@ -84,6 +85,7 @@ async function infer(env,messages){
 export default {
  async fetch(request, env) {
   const url=new URL(request.url);
+  if(url.pathname.startsWith("/api/account/"))return account(request,env);
   if(url.pathname!=="/api/atlas-ai")return env.ASSETS.fetch(request);
   const {allowed,backup}=access(request,url);
   const json=(value,status=200)=>Response.json(value,{status,headers:responseHeaders(backup)});
