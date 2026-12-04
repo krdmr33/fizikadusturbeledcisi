@@ -1,0 +1,5 @@
+
+.pa29-streak-toast,#pa31-toast,#pa32-fair-toast{touch-action:none;animation:none!important}
+@media(prefers-reduced-motion:no-preference){
+.pa29-streak-toast:not(.pa37-dragging),#pa31-toast:not(.pa37-dragging),#pa32-fair-toast:not(.pa37-dragging){transition:translate .32s cubic-bezier(.22,1,.36,1),opacity .25s ease}
+}
