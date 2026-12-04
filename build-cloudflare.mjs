@@ -106,6 +106,23 @@ function applyDefaultPalette(html, file) {
     html = html.replace(/(<section id="platforma-haqqinda" class="movzu-mezmun gorunen">\s*<h1>[\s\S]*?<\/h1>)/, '$1' + daily);
     html = html.replace(/<\/head>/i, '<link rel="stylesheet" href="/atlas-daily-link-v45.css"><script src="/atlas-daily-link-v45.js" defer></script>\n</head>');
   }
+  // Refined theme layer: preserve stored theme IDs and existing navigation.
+  const brandSvg = '<svg class="pa-brand-svg" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6"><ellipse cx="24" cy="24" rx="21" ry="9"/><ellipse cx="24" cy="24" rx="21" ry="9" transform="rotate(60 24 24)"/><ellipse cx="24" cy="24" rx="21" ry="9" transform="rotate(120 24 24)"/><circle cx="24" cy="24" r="3" fill="currentColor"/></svg>';
+  html = html.replace(/<header\b[^>]*>[\s\S]*?<\/header>/gi, header => header.replace(/<img\b[^>]*\bsrc=["'][^"']*favicon\.png(?:\?[^"']*)?["'][^>]*>/gi, brandSvg));
+  html = html.replace(/<span>Neon Matrix<\/span>/g, '<span>Atlas Green</span>').replace(/(<option\b[^>]*value="neon-matrix"[^>]*>)Neon Matrix<\/option>/g, '$1Atlas Green</option>');
+  if (file === 'index.html') {
+    const entryStart = '<div class="pa-v12-entry" translate="no">';
+    const entryEnd = '<div class="giris-kartlar">';
+    const start = html.indexOf(entryStart), end = html.indexOf(entryEnd,start);
+    if (start < 0 || end < 0) throw new Error('Missing entry hero anchors');
+    const wave = '<svg class="pa-refresh-wave" aria-hidden="true" viewBox="0 0 1000 70" preserveAspectRatio="none"><path fill="currentColor" d="M0 26C165 65 325 68 500 30S835 5 1000 42V70H0Z"/></svg>';
+    html = html.slice(0,start) + '<div class="pa-refresh-hero">' + html.slice(start,end) + wave + '</div>' + html.slice(end);
+  }
+  if (file === 'scientists/index.html') {
+    html = html.replace(/<body>/i, '<body class="pa-scientists-page">');
+    if (!html.includes('atlas-page-nav.js')) html = html.replace(/<\/body>/i, '<script src="/atlas-page-nav.js" data-pa-root="/" data-pa-active="atlas"></script></body>');
+  }
+  html = html.replace(/<\/head>/i, '<link rel="stylesheet" href="/atlas-refined-themes-v1.css">\n</head>');
   // V41: content-version local scripts/styles and their preloads consistently.
   // This prevents stale navigation code after deployment and allows unchanged assets to be reused.
   html = html.replace(/<(?:script|link)\b[^>]*>/gi, tag => {
