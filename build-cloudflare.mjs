@@ -68,6 +68,7 @@ function applyDefaultPalette(html, file) {
     const hints = [...preloads].slice(0, 6).map(src => '<link rel="preload" as="script" href="' + src + '">').join('\n');
     html = html.replace('</head>', hints + '\n</head>');
   }
+  html = html.replace(/<\/head>/i, '<link rel="stylesheet" href="/atlas-toast-v38.css?v=38">\n<script src="/atlas-toast-v38.js?v=38" defer></script>\n</head>');
   return html;
 }
 const redirects = [];
