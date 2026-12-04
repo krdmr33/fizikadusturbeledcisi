@@ -146,7 +146,7 @@ function applyDefaultPalette(html, file) {
 }
 const assetVersions = new Map(files.filter(file => /\.(?:js|css)$/i.test(file)).map(file => [file, createHash('sha256').update(readFileSync(join(root,file))).digest('hex').slice(0,12)]));
 const redirects = [];
-if (!files.includes('index.html') || !files.includes('404.html') || !files.includes('assistant.html') || !files.includes('atlas-release.json')) {
+if (!files.includes('index.html') || !files.includes('404.html') || !files.includes('assistant.html') || !files.includes('atlas-release.json') || !files.includes('atlas-refined-themes-v1.css') || !files.includes('atlas-page-nav.js')) {
   throw new Error('Missing required PhysAtlas pages');
 }
 if (files.length > 20000) throw new Error('Cloudflare Free asset count limit exceeded');
