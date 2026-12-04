@@ -17,7 +17,7 @@ html[data-pa-palette] :is(.pa-sig-mark,.pa-brand-svg){color:var(--pa-accent);bac
 .pa-brand-svg{width:34px;height:34px;display:inline-block;vertical-align:middle}
 html[data-pa-palette] .pa-sig-mark ellipse{stroke:currentColor}
 html[data-pa-palette] .pa-sig-mark circle{fill:currentColor;stroke:currentColor}
-html[data-pa-palette] :is(.pa22-language>summary,header .pa-select-trigger,header #language){min-height:48px!important;padding:10px 14px!important;box-sizing:border-box;font-size:14px}
+html[data-pa-palette] :is(.pa22-language>summary,header .pa-select-trigger,header #language:not(.pa-select-native)){min-height:48px!important;padding:10px 14px!important;box-sizing:border-box;font-size:14px}
 html[data-pa-palette] #giris-sehifesi .dil-btn{min-height:48px!important}
 html[data-pa-palette] .pa-assistant-link{min-height:54px!important;padding-block:12px!important;font-size:14px;box-sizing:border-box}
 html[data-pa-palette] :is(.pa-v7-swatch-neon){background:linear-gradient(135deg,#071a12 0 48%,#2ec866 49%)!important}
@@ -28,3 +28,9 @@ html[data-pa-palette] :is(.pa-v7-swatch-solar){background:linear-gradient(135deg
 /* The same five-tab navigation on the standalone scientists page. */
 body.pa-scientists-page #pa22-page-nav{display:none}
 @media(max-width:760px){html body.pa-scientists-page #pa22-page-nav{position:fixed;inset:auto 0 0!important;z-index:1100;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin:0;padding:5px 5px calc(5px + env(safe-area-inset-bottom,0px));background:var(--pa-sub);border-top:1px solid var(--pa-line);box-shadow:0 -3px 12px #0002;width:100%;box-sizing:border-box}body.pa-scientists-page #pa22-page-nav a{min-width:0;min-height:53px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;border:1px solid transparent;border-radius:10px;color:var(--pa-muted);font:650 10px/1.15 system-ui,sans-serif;text-decoration:none;text-align:center;overflow-wrap:anywhere;padding:6px 1px}body.pa-scientists-page #pa22-page-nav a svg{width:23px;height:23px;flex:none}body.pa-scientists-page #pa22-page-nav a[aria-current=page]{background:var(--pa-active-deep);color:var(--pa-accent);border-color:var(--pa-v13-edge)}body.pa-scientists-page #pa22-page-nav a[aria-current=page]::after{content:"";width:20px;height:2px;border-radius:2px;background:currentColor}body.pa-scientists-page{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}}
+
+/* Keep the avatar lane clear and avoid low-contrast Pearl headings. */
+html[data-pa-palette="atlas-pearl"] #giris-sehifesi :is(.pa-intro-brand strong,.giris-kart h3,.giris-kart p){color:var(--pa-fg)!important;text-shadow:none!important}
+html[data-pa-palette] .pa-refresh-hero .pa-v12-launch{background:var(--pa-panel)!important;color:var(--pa-fg)!important;border-color:var(--pa-line)!important}
+html[data-pa-palette] .pa-refresh-hero .pa-v12-launch :is(strong,small){color:var(--pa-fg)!important}
+html[data-pa-palette] .pa-refresh-hero .pa-v12-chip{background:var(--pa-panel)!important;color:var(--pa-fg)!important;border-color:var(--pa-line)!important}
