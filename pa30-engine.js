@@ -54,6 +54,14 @@ const PA30 = (() => {
     if(!s||/[=+*/\d]/u.test(raw))return null;
     if(!informal.test(s))s=s.replace(/^(?:ae|ay|ala|qaqa|qaqas|qardas|dostum|bro|brat|kanka|abi|hey|ey) +(?=\S)/u,'').replace(/ +(?:qaqa|qardas|dostum|bro|kanka|abi)$/u,'');
     const short=words(s);
+    const askIntro={
+      az:/^(?:salam )?(?:senden |sene )?(?:fizikaya aid |fizikadan |fizika ile bagli )?(?:bir )?sual (?:sorusmaq|vermek) isteyirem$/u,
+      en:/^(?:(?:hello|hi|hey) )?(?:i (?:have|want to ask|would like to ask) (?:you )?(?:a )?(?:physics question|question about physics|question))$/u,
+      tr:/^(?:merhaba |selam )?(?:sana )?(?:fizikle ilgili |fizik hakkinda )?(?:bir )?soru sormak istiyorum$/u,
+      ru:/^(?:привет )?(?:я )?(?:хочу задать|можно задать|у меня) (?:тебе )?вопрос(?: по физике)?$/u,
+      fr:/^(?:bonjour |salut )?(?:je (?:veux|voudrais) (?:te )?poser une question|j ai une question)(?: (?:de|sur la) physique)?$/u
+    };
+    if(askIntro[lang]?.test(s))return group("Salam! Əlbəttə, buyur — fizika sualını yaz, birlikdə baxaq.","Of course! Write your physics question and let's work through it.","Конечно! Напиши свой вопрос по физике, разберёмся вместе.","Tabii! Fizik sorunu yaz, birlikte bakalım.","Bien sûr ! Écris ta question de physique, nous allons l’examiner.")[lang];
     if(/(?:kutle|mass|masse|масс)/u.test(s)&&/(?:ceki|weight|poids|вес|agirlik)/u.test(s)&&comparison.test(s))return basicCompare[lang];
     if(/^(?:(?:what is|define|explain|что такое|qu est ce que) )?(?:gerginlik|gerginliyi|voltaj|voltage|напряжение|gerilim|gerilimi|tension)(?: (?:nedir|nedi|nece tapim|nece tapilir|formula|dusturu|formulu|nasil bulunur|как найти|formule))?$/u.test(s))return group('Gərginlik iki nöqtə arasındakı elektrik potensialları fərqidir. U = A/q (elektrik sahəsinin gördüyü iş / yük), omik müqavimət üçün U = IR. SI vahidi voltdur (V).','Voltage is the potential difference between two points. U = W/q (work done by the electric field per charge); across an ohmic resistor, U = IR. SI unit: volt (V).','Напряжение — разность электрических потенциалов. U = A/q (работа поля на единицу заряда); для омического сопротивления U = IR. Единица — вольт (В).','Gerilim iki nokta arasındaki elektrik potansiyel farkıdır. U = W/q (elektrik alanının birim yük başına işi), omik dirençte U = IR. Birim volt (V).','La tension est la différence de potentiel électrique entre deux points. U = W/q (travail du champ par charge), et pour une résistance ohmique U = RI. Unité : volt (V).')[lang];
     for(const c of concepts)if(c.q.test(s))return c.a[lang];

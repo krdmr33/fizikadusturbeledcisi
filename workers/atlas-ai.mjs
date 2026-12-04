@@ -1,5 +1,5 @@
 // Same-origin, text-only educational AI. No credentials or chat logs.
-const MODEL = "@cf/google/gemma-4-26b-a4b-it";
+const MODELS = [{id:"@cf/google/gemma-4-26b-a4b-it",name:"Gemma 4"},{id:"@cf/zai-org/glm-4.7-flash",name:"GLM 4.7 Flash"}];
 const LANGS = {az:"Azerbaijani",en:"English",ru:"Russian",tr:"Turkish",fr:"French"};
 const MAX_BODY = 10000;
 let quotaUntil = 0;
@@ -28,10 +28,46 @@ async function limitedBody(request) {
  const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length}
  return JSON.parse(new TextDecoder().decode(bytes));
 }
+function errorInfo(error){
+ const codes=[error?.code,...(Array.isArray(error?.errors)?error.errors.map(x=>x?.code):[])].filter(x=>x!==undefined).map(String);
+ const msg=[error?.message,...(Array.isArray(error?.errors)?error.errors.map(x=>x?.message):[]),typeof error==="string"?error:""].filter(Boolean).join(" ");
+ const code=codes.find(x=>/^\d{4}$/.test(x))||msg.match(/\b(?:30|50)\d{2}\b/)?.[0]||"";
+ return {code,msg,status:Number(error?.status??error?.statusCode??0)};
+}
 function isQuota(error){
- const code=String(error?.code??error?.errors?.[0]?.code??"");
- const msg=String(error?.message??error);
+ const {code,msg}=errorInfo(error);
  return code==="3036" || /\b3036\b|daily free allocation|daily (?:neuron|neurons) (?:limit|quota)/i.test(msg);
+}
+function canFailover(error){
+ if(isQuota(error))return false;
+ const {code,msg,status}=errorInfo(error);
+ if(["3023","5018","3041","5035","5016","5007","5004","3003","3006"].includes(code)||[400,401,403,413].includes(status))return false;
+ return ["3040","3007","3008"].includes(code)||[408,429,500,502,503,504].includes(status)||/capacity|temporar|unavailable|timeout|internal|network|empty inference/i.test(msg);
+}
+let primaryPauseUntil=0;
+async function infer(env,messages){
+ // Honor the account quota on both models, and never retry a quota rejection.
+ // Only switch on transient capacity, timeout or empty-output failures.
+ const order=Date.now()<primaryPauseUntil?[MODELS[1],MODELS[0]]:MODELS;
+ const started=Date.now();
+ let lastError;
+ for(let idx=0;idx<order.length;idx++){
+  const model=order[idx];
+  try{
+   const result=await env.AI.run(model.id,{messages,max_completion_tokens:1600,chat_template_kwargs:{enable_thinking:false},temperature:0.3,stream:false,store:false},{rejectIfBusy:true});
+   if(result?.errors?.length||result?.success===false)throw result;
+   const raw=result?.choices?.[0]?.message?.content??result?.response??result?.result?.response;
+   let answer=typeof raw==="string"?raw.replace(/<think>[\s\S]*?<\/think>/gi,"").replace(/\*\*/g,"").trim().slice(0,5500):"";
+   if(!answer||/<think>/i.test(answer))throw Error("empty inference");
+   if(model===MODELS[0])primaryPauseUntil=0;
+   return {result,answer,model:model.name};
+  }catch(error){
+   lastError=error;
+   if(isQuota(error)||!canFailover(error)||Date.now()-started>25000||idx===order.length-1)throw error;
+   if(model===MODELS[0])primaryPauseUntil=Date.now()+60000;
+  }
+ }
+ throw lastError;
 }
 export default {
  async fetch(request, env) {
@@ -60,12 +96,7 @@ export default {
     }
    }
    messages.push({role:"user",content:question});
-   const result=await env.AI.run(MODEL,{messages,max_completion_tokens:1600,chat_template_kwargs:{enable_thinking:false},temperature:0.3,stream:false,store:false});
-   if(result?.errors?.length || result?.success===false)throw result;
-   const raw=result?.choices?.[0]?.message?.content??result?.response??result?.result?.response;
-   if(typeof raw!=="string"||!raw.trim())return json({error:"unavailable"},503);
-   let answer=raw.replace(/<think>[\s\S]*?<\/think>/gi,"").replace(/\*\*/g,"").trim().slice(0,5500);
-   if(!answer||/<think>/i.test(answer))return json({error:"unavailable"},503);
+   let {result,answer,model}=await infer(env,messages);
    if(dangerous.test(answer)||privateData.test(answer))return json({answer:safety[lang],mode:"safety"});
    const truncated=result?.choices?.[0]?.finish_reason==="length" || result?.choices?.[0]?.finish_reason==="max_tokens";
    if(truncated){
@@ -73,9 +104,11 @@ export default {
     if(last>30)answer=answer.slice(0,last+1);
     answer+="\n\n"+({az:"Cavab uzunluq limitinə çatdı. Qalan hissəni daha qısa sualla soruşa bilərsən.",en:"The response reached its length limit. Ask a shorter follow-up for the rest.",tr:"Yanıt uzunluk sınırına ulaştı. Devamı için daha kısa bir soru sor.",ru:"Достигнут предел длины ответа. Для продолжения задай более короткий вопрос.",fr:"La réponse a atteint sa limite de longueur. Pose une question plus courte pour la suite."})[lang];
    }
-   return json({answer,mode:"ai",truncated});
+   return json({answer,mode:"ai",model,truncated});
   }catch(error){
    if(isQuota(error)){quotaUntil=utcReset();return json({error:"quota",resetAt:quotaUntil},429)}
+   const {code,status}=errorInfo(error);
+   console.warn("Atlas AI availability",{code:code||"unknown",status:Number.isFinite(status)?status:0});
    return json({error:"unavailable"},503);
   }
  }

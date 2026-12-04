@@ -8,11 +8,20 @@ tr:{plan:"ÜCRETSİZ PLAN",local:"Yerel asistan",ready:"Bulut yapay zekâ hazır
 ru:{plan:"БЕСПЛАТНЫЙ ТАРИФ",local:"Локальный помощник",ready:"Облачный ИИ доступен",ai:"Облачный ИИ · Gemma 4",enable:"Включить ИИ",disable:"Локальный режим",intro:"При включении вопрос и до двух недавних коротких диалогов в режиме ИИ отправляются в Cloudflare. Не вводите личные данные.",active:"10 000 нейронов в день — общий лимит сайта. Поиск в интернете пока недоступен.",quota:"Дневной бесплатный лимит ИИ исчерпан",reset:"Лимит обновится в 04:00 по Баку. Локальный помощник продолжает работать.",rate:"Слишком много запросов",rateDesc:"Попробуйте через минуту. Локальный помощник доступен.",error:"Облачный ИИ временно недоступен",errorDesc:"Отвечает локальный помощник. Попробуйте чуть позже.",private:"Удалите личные данные",privateDesc:"Данные не переданы облачному ИИ. Удалите личные данные и повторите.",retry:"Повторить",close:"Закрыть",localReply:"Локальный ответ",aiReply:"Ответ ИИ · Gemma 4",safetyReply:"Ответ безопасности",footer:"Проверяйте ответы. Чат хранится на устройстве; в облачном режиме вопросы и короткий контекст передаются Cloudflare.",side:"Формулы, задачи и объяснения по физике. Локальный помощник и облачный ИИ по выбору.",disclaimer:"ИИ может ошибаться. Сверяйте формулы и результаты с учебником."},
 fr:{plan:"OFFRE GRATUITE",local:"Assistant local",ready:"IA cloud disponible",ai:"IA cloud · Gemma 4",enable:"Activer l’IA",disable:"Mode local",intro:"Une fois activée, ta question et jusqu’à deux échanges courts récents en mode IA sont envoyés à Cloudflare. Ne saisis pas de données personnelles.",active:"10 000 neurones par jour sont partagés par tout le site. La recherche Web n’est pas encore disponible.",quota:"Limite quotidienne gratuite atteinte",reset:"L’IA sera réinitialisée à 04 h, heure de Bakou. L’assistant local reste disponible.",rate:"Trop de requêtes",rateDesc:"Réessaie dans une minute. L’assistant local reste disponible.",error:"IA cloud temporairement indisponible",errorDesc:"L’assistant local répond. Réessaie dans un instant.",private:"Retire les données personnelles",privateDesc:"Rien n’a été envoyé à l’IA cloud. Retire les données personnelles et réessaie.",retry:"Réessayer",close:"Fermer",localReply:"Réponse locale",aiReply:"Réponse IA · Gemma 4",safetyReply:"Réponse de sécurité",footer:"Vérifie les réponses. Le chat reste sur ton appareil ; en mode cloud, question et contexte court sont transmis à Cloudflare.",side:"Formules, problèmes et explications de physique. Assistant local et IA cloud facultative.",disclaimer:"L’IA peut se tromper. Vérifie les formules et résultats dans ton manuel."}
 };
+const fair={
+ az:["Hamı üçün ədalətli AI istifadəsi","Gündəlik pulsuz AI limiti bütün istifadəçilərə ortaqdır. Əsas fizika suallarını qısa və aydın yaz; sadə salamlaşma və hesablamalar üçün yerli rejim də var.","AI-ni yenidən yoxla"],
+ en:["Fair AI access for everyone","The free daily AI quota is shared by everyone. Keep essential physics questions clear and concise; use local mode for greetings and simple calculations.","Retry cloud AI"],
+ tr:["Herkes için adil AI kullanımı","Günlük ücretsiz AI limiti tüm kullanıcılar için ortaktır. Fizik sorularını kısa ve açık yaz; selamlaşma ve basit hesaplamalar için yerel modu kullanabilirsin.","Bulut AI'ı yeniden dene"],
+ ru:["Доступ к ИИ для всех","Дневной бесплатный лимит общий для всех пользователей. Задавай важные вопросы по физике кратко и ясно; для приветствий и простых расчётов есть локальный режим.","Повторить ИИ"],
+ fr:["Un accès équitable à l’IA","Le quota gratuit quotidien est partagé entre tous. Pose des questions de physique claires et courtes ; le mode local sert aussi aux salutations et aux calculs simples.","Réessayer l’IA"]
+};
 const $=id=>document.getElementById(id);
 let enabled=false, lang="az", state="ready", until=0, busy=false, history=[], active=null, toastTimer=null, restoreTimer=null;
-let toastKey="";
-try{enabled=sessionStorage.getItem("pa31-cloud-opt-in")==="yes";const saved=Number(sessionStorage.getItem("pa31-quota-reset")||0);if(saved>Date.now()){state="quota";until=saved;toastKey="quota:"+saved}}catch{}
+let toastKey="",currentModel="Gemma 4",fairShown=false,fairTimer=null;
+try{enabled=sessionStorage.getItem("pa31-cloud-opt-in")==="yes";const saved=Number(sessionStorage.getItem("pa31-quota-reset")||0);if(saved>Date.now()){state="quota";until=saved;toastKey="quota:"+saved}fairShown=sessionStorage.getItem("pa32-fair-seen")==="yes"}catch{}
 function words(){return copy[lang]||copy.az}
+function modelName(value){return value==="GLM 4.7 Flash"?value:"Gemma 4"}
+function aiName(value=currentModel){return words().ai.replace("Gemma 4",modelName(value))}
 function setText(id,txt){const n=$(id);if(n)n.textContent=txt}
 function render(){
  const c=words(), root=$("pa31-ai-mode");if(!root)return;
@@ -20,13 +29,24 @@ function render(){
  const blocked=state==="quota"||state==="rate"||state==="error";
  root.dataset.mode=state==="quota"?"quota":blocked?"fallback":enabled?"ai":"local";
  setText("pa31-plan",c.plan);
- setText("pa31-mode-name",blocked?c.local:enabled?c.ai:c.local+" · "+c.ready);
+ setText("pa31-mode-name",blocked?c.local:enabled?aiName():c.local+" · "+c.ready);
  const msg=state==="quota"?c.quota+" — "+c.reset:state==="rate"?c.rateDesc:state==="error"?c.errorDesc:enabled?c.active+" "+c.intro:c.intro+" "+c.active;
  setText("pa31-mode-detail",msg);
  const toggle=$("pa31-ai-toggle");if(toggle){toggle.textContent=enabled?c.disable:c.enable;toggle.disabled=busy;toggle.setAttribute("aria-pressed",String(enabled))}
- setText("status",blocked||!enabled?c.local:c.ai);setText("footer",c.footer);setText("sideText",c.side);setText("disclaimer",c.disclaimer);
+ const retry=$("pa32-ai-retry");if(retry){retry.hidden=!(enabled&&state==="error"&&!busy);retry.textContent=fair[lang][2]}
+ setText("status",blocked||!enabled?c.local:aiName());setText("footer",c.footer);setText("sideText",c.side);setText("disclaimer",c.disclaimer);
+}
+function hideFair(){const n=$("pa32-fair-toast");if(n)n.hidden=true;clearTimeout(fairTimer)}
+function showFair(){
+ if(fairShown||!enabled||state==="quota")return;
+ const n=$("pa32-fair-toast");if(!n)return;
+ fairShown=true;try{sessionStorage.setItem("pa32-fair-seen","yes")}catch{}
+ setText("pa32-fair-title",fair[lang][0]);setText("pa32-fair-detail",fair[lang][1]);
+ const close=$("pa32-fair-close");if(close)close.setAttribute("aria-label",words().close);
+ n.hidden=false;clearTimeout(fairTimer);fairTimer=setTimeout(hideFair,11000);
 }
 function notify(title,detail,key){
+ hideFair();
  if(key&&toastKey===key)return;
  if(key)toastKey=key;
  const node=$("pa31-toast");if(!node)return;
@@ -43,17 +63,19 @@ function cooldown(next, ms, resetAt){
  else notify(c.error,c.errorDesc);
 }
 function clear(){history=[];if(active)active.abort();active=null;busy=false;render()}
-function sync(next){if(copy[next]&&next!==lang){clear();lang=next}render()}
+function sync(next){if(copy[next]&&next!==lang){clear();lang=next;hideFair()}render()}
 function init(){
- const toggle=$("pa31-ai-toggle"),close=$("pa31-toast-close");
+ const toggle=$("pa31-ai-toggle"),close=$("pa31-toast-close"),fairClose=$("pa32-fair-close"),retry=$("pa32-ai-retry");
  if(toggle)toggle.addEventListener("click",()=>{
   if(busy)return;
-  enabled=!enabled;history=[];
+  enabled=!enabled;history=[];if(!enabled){hideFair();currentModel="Gemma 4"}
   try{sessionStorage.setItem("pa31-cloud-opt-in",enabled?"yes":"no")}catch{}
-  render();
+  render();if(enabled)showFair();
  });
+ if(fairClose)fairClose.addEventListener("click",hideFair);
+ if(retry)retry.addEventListener("click",()=>{if(enabled&&state==="error"&&!busy){state="ready";until=0;clearTimeout(restoreTimer);render()}});
  if(close)close.addEventListener("click",()=>{const n=$("pa31-toast");if(n)n.hidden=true;clearTimeout(toastTimer)});
- document.addEventListener("visibilitychange",render);render();if(until>Date.now())restoreTimer=setTimeout(render,Math.max(100,until-Date.now()+50));
+ document.addEventListener("visibilitychange",render);render();if(enabled)showFair();if(until>Date.now())restoreTimer=setTimeout(render,Math.max(100,until-Date.now()+50));
 }
 async function ask(question, language){
  sync(language);const c=words();
@@ -63,24 +85,25 @@ async function ask(question, language){
   notify(c.private,c.privateDesc);return {answer:c.privateDesc,mode:"safety"};
  }
  const controller=new AbortController(); active=controller; busy=true;render();
- const timeout=setTimeout(()=>controller.abort("timeout"),35000);
+ const timeout=setTimeout(()=>controller.abort("timeout"),50000);
  try{
   const response=await fetch("/api/atlas-ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question,lang,history}),signal:controller.signal,cache:"no-store"});
   const result=await response.json();
   if(controller!==active)return null;
   if(response.ok&&typeof result.answer==="string"&&["ai","safety"].includes(result.mode)){
    state="ready";until=0;toastKey="";
+   if(result.mode==="ai"){currentModel=modelName(result.model)}
    if(result.mode==="ai"&&!result.truncated){history.push({q:question.slice(0,600),a:result.answer.slice(0,800)});history=history.slice(-2)}
    return result;
   }
   if(result.error==="quota"&&Number.isFinite(result.resetAt)&&result.resetAt>Date.now())cooldown("quota",0,result.resetAt);
   else if(result.error==="rate")cooldown("rate",60000);
   else if(result.error==="private"){notify(c.private,c.privateDesc);return {answer:c.privateDesc,mode:"safety"}}
-  else cooldown("error",30000);
+  else cooldown("error",15000);
   return null;
- }catch(error){if(controller===active)cooldown("error",30000);return null}
+ }catch(error){if(controller===active)cooldown("error",15000);return null}
  finally{clearTimeout(timeout);if(controller===active){active=null;busy=false;render()}}
 }
-window.PA31AI={init,sync,ask,clear,label(mode){const c=words();return mode==="ai"?c.aiReply:mode==="safety"?c.safetyReply:c.localReply}};
+window.PA31AI={init,sync,ask,clear,label(mode,model){const c=words();return mode==="ai"?c.aiReply.replace("Gemma 4",modelName(model||currentModel)):mode==="safety"?c.safetyReply:c.localReply}};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
