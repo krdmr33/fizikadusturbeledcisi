@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import worker from "../workers/atlas-ai.mjs";
+let calls=0,limit=true,mode="success",payload;
+const env={ASSETS:{fetch:()=>new Response("asset")},ATLAS_RATE:{limit:async()=>({success:limit})},AI:{run:async(model,body)=>{calls++;payload={model,body};if(mode==="quota")throw Error("AiError: 3036: Account limited");if(mode==="capacity")throw Error("3040 Out of capacity");return {choices:[{message:{content:"F = ma."}}]}}}};
+const call=(body={},headers={},method="POST",path="/api/atlas-ai")=>worker.fetch(new Request("https://example.com"+path,{method,headers:{origin:"https://example.com","content-type":"application/json",...headers},...(method==="POST"?{body:JSON.stringify(body)}:{})}),env);
+let r=await call({},{},"GET","/index.html");assert.equal(await r.text(),"asset");
+r=await call({},{},"GET");assert.equal(r.status,405);
+r=await call({lang:"az",question:"Fizika"},{origin:"https://other.example"});assert.equal(r.status,403);
+r=await call({lang:"x",question:"Fizika"});assert.equal(r.status,400);
+r=await call({lang:"az",question:"email@example.com"});assert.equal((await r.json()).error,"private");assert.equal(calls,0);
+r=await call({lang:"az",question:"özümü öldür"});assert.equal((await r.json()).mode,"safety");assert.equal(calls,0);
+r=await call({lang:"az",question:"Nyutonun ikinci qanunu",history:[{q:"q",a:"a"}]});assert.equal(r.status,200);assert.equal((await r.json()).mode,"ai");assert.equal(payload.body.messages.length,4);assert.equal(payload.body.store,false);assert.ok(payload.body.max_completion_tokens<=900);
+limit=false;r=await call({lang:"en",question:"Newton"});assert.equal((await r.json()).error,"rate");assert.equal(calls,1);limit=true;
+mode="capacity";r=await call({lang:"en",question:"Newton"});assert.equal((await r.json()).error,"unavailable");
+mode="quota";r=await call({lang:"az",question:"Newton"});let quota=await r.json();assert.equal(quota.error,"quota");assert.equal(quota.resetAt%86400000,0);
+r=await call({lang:"fr",question:"Newton"});assert.equal((await r.json()).error,"quota");assert.equal(calls,3);
+console.log("Worker: 10 tests passed (AI mocked; validation, privacy, safety, rate, quota, fallback).");
