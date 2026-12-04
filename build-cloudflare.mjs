@@ -53,7 +53,8 @@ function applyDefaultPalette(html, file) {
     return start + directives.join(';').replace(/'/g, '&#x27;').replace(/"/g, '&quot;') + end;
   });
   html = html.replace('atlas-ai-v31.js?v=35','atlas-ai-v31.js?v=36');
-  html = html.replace('</body>','<link rel="stylesheet" href="/atlas-account-v36.css?v=36">\n<script src="/atlas-account-v36.js?v=36" defer></script>\n</body>');
+  // Load account styles before first paint and version the assets to invalidate stale caches.
+  html = html.replace(/<\/head>/i, '<link rel="stylesheet" href="/atlas-account-v36.css?v=363">\n<script src="/atlas-account-v36.js?v=363" defer></script>\n</head>');
   return html;
 }
 const redirects = [];
