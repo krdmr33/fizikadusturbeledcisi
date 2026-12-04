@@ -5,6 +5,13 @@
 const LANGS=["az","en","tr","ru","fr"];
 // Each entry: a stable identifier, exact equivalent questions, reviewed answers in five languages.
 const rows=[
+["doppler",["Doppler effekti nədir?|Doppler effekti izah et|Doppler effekti haqqında məlumat ver","What is Doppler effect?|What is the Doppler effect?|Explain Doppler effect","Doppler etkisi nedir?|Doppler etkisi açıkla","Что такое эффект Доплера?|Объясни эффект Доплера","Qu'est-ce que l'effet Doppler ?|Explique effet Doppler"],[
+"Doppler effekti mənbə ilə müşahidəçinin nisbi hərəkəti nəticəsində müşahidə edilən tezliyin dəyişməsidir. Məsələn, yaxınlaşan təcili yardım maşınının sireninin tonu yüksəlir, uzaqlaşanda alçalır. Səsdə hərəkət edən mənbə dalğa uzunluğunu dəyişə bilər; yalnız müşahidəçi hərəkət edirsə, mühitdəki dalğa uzunluğu dəyişmir, amma müşahidə olunan tezlik dəyişir.",
+"The Doppler effect is the change in observed frequency due to relative motion of source and observer. An approaching siren sounds higher in pitch and a receding one lower. For sound, a moving source can change wavelength in the medium; motion of the observer alone changes the received frequency, not the wavelength in the medium.",
+"Doppler etkisi kaynak ile gözlemcinin bağıl hareketi nedeniyle gözlenen frekansın değişmesidir. Yaklaşan sirenin sesi daha tiz, uzaklaşanın daha pes duyulur. Seste hareketli kaynak ortamdaki dalga boyunu değiştirebilir; yalnız gözlemci hareket ederse ortamdaki dalga boyu değişmez, alınan frekans değişir.",
+"Эффект Доплера — изменение наблюдаемой частоты из-за относительного движения источника и наблюдателя. Приближающаяся сирена звучит выше, удаляющаяся — ниже. Для звука движущийся источник может менять длину волны в среде; движение только наблюдателя меняет принимаемую частоту, но не длину волны в среде.",
+"L'effet Doppler est la variation de la fréquence observée due au mouvement relatif de la source et de l'observateur. Une sirène qui approche paraît plus aiguë, puis plus grave lorsqu'elle s'éloigne. Pour le son, une source mobile peut modifier la longueur d'onde dans le milieu ; le mouvement de l'observateur seul modifie la fréquence reçue, pas la longueur d'onde dans le milieu."
+]],
 ["moon",[
 "Ay niyə Yer ətrafında orbitdə qalır?|Ay niyə Yerə düşmür?|Ay niyə yerin ətrafında fırlanır?|Ay niyə Yer ətrafında orbitdə qalır? Qısa izah et.|Ay niyə Yer ətrafında orbitdə qalır? 3 cümlə ilə izah et.",
 "Why does the Moon stay in orbit around Earth?|Why doesn't the Moon fall to Earth?",
@@ -163,7 +170,6 @@ for(const [id,questions,answers] of rows){
 // Only named, standalone conceptual queries, not free-form user conversations.
 // These extra topics may grow with future reviewed editions of the catalog.
 const topics=[
-["doppler",["Doppler effekti","Doppler effect","Doppler etkisi","эффект Доплера","effet Doppler"]],
 ["photoelectric",["fotoeffekt","photoelectric effect","fotoelektrik olay","фотоэффект","effet photoélectrique"]],
 ["archimedes",["Arximed qüvvəsi","buoyant force","kaldırma kuvveti","архимедова сила","poussée d'Archimède"]],
 ["bernoulli",["Bernulli qanunu","Bernoulli's principle","Bernoulli ilkesi","закон Бернулли","principe de Bernoulli"]],
@@ -230,5 +236,6 @@ function remember(question,lang,result){
 }
 function clear(){inMemory=Object.create(null);try{localStorage.removeItem(KEY)}catch{}}
 function setEnabled(value){enabled=!!value;try{localStorage.setItem(PREF,enabled?"yes":"no")}catch{}if(!enabled)clear()}
+if(enabled){const clean=pull();try{localStorage.setItem(KEY,JSON.stringify(clean))}catch{}}
 window.PA34Knowledge=Object.freeze({find,candidate,remember,clear,setEnabled,isEnabled:()=>enabled,count:()=>enabled?Object.keys(pull()).length:0,reviewedCount:rows.length});
 })();
