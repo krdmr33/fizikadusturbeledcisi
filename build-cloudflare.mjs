@@ -123,6 +123,19 @@ function applyDefaultPalette(html, file) {
     if (!html.includes('atlas-page-nav.js')) html = html.replace(/<\/body>/i, '<script src="/atlas-page-nav.js" data-pa-root="/" data-pa-active="atlas"></script></body>');
   }
   html = html.replace(/<\/head>/i, '<link rel="stylesheet" href="/atlas-refined-themes-v1.css">\n</head>');
+  // Resolve deep-linked navigation before revealing the entry or the wrong dock tab.
+  // The existing navigation and language handlers still run in their original order.
+  if (file === 'index.html') {
+    const routeBoot = '(()=>{const p=new URLSearchParams(location.search);if(!["home","topics","search","atlas","more"].includes(p.get("nav"))&&!p.get("topic")&&!["vahidler","cihazlar"].includes(p.get("assistSection"))&&p.get("assistantFeedback")!=="1")return;const root=document.documentElement;root.classList.add("pa-route-pending");const reveal=()=>root.classList.remove("pa-route-pending");const ready=()=>setTimeout(reveal,0);if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready,{once:true});else ready();window.addEventListener("pageshow",reveal,{once:true});setTimeout(reveal,12000)})();';
+    const routeCss = 'html.pa-route-pending :is(#giris-sehifesi,#esas-tetbiq,#pa20-nav){visibility:hidden!important;opacity:0!important;pointer-events:none!important}';
+    const routeHash = 'sha256-' + createHash('sha256').update(routeBoot).digest('base64');
+    if (hasCsp) {
+      const before = html;
+      html = html.replace(/(http-equiv="Content-Security-Policy" content="[^"]*?script-src )/i, '$1&#x27;' + routeHash + '&#x27; ');
+      if (before === html) throw new Error('Missing route boot CSP directive');
+    }
+    html = html.replace(/<\/head>/i, '<style id="pa-route-first-paint">' + routeCss + '</style><script id="pa-route-boot">' + routeBoot + '</script>\n</head>');
+  }
   // V41: content-version local scripts/styles and their preloads consistently.
   // This prevents stale navigation code after deployment and allows unchanged assets to be reused.
   html = html.replace(/<(?:script|link)\b[^>]*>/gi, tag => {
