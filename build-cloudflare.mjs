@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const dist = join(root, 'dist');
+const releaseVersion = JSON.parse(readFileSync(join(root, 'atlas-release.json'), 'utf8')).version;
+if (typeof releaseVersion !== 'string' || !/^[a-zA-Z0-9._-]{1,80}$/.test(releaseVersion)) throw new Error('Invalid Atlas release version');
 const extensions = new Set(['.html', '.css', '.js', '.png', '.jpg', '.jpeg', '.webp', '.svg', '.ico', '.gif', '.woff', '.woff2', '.ttf', '.otf', '.mp4', '.webm', '.vtt', '.txt', '.xml', '.pdf']);
 const files = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' })
   .split('\0')
@@ -121,6 +123,8 @@ function applyDefaultPalette(html, file) {
       return attr + '=' + quote + clean + '?' + query.toString() + suffix + quote;
     });
   });
+  // Bind the installed version to the exact manifest deployed with this build.
+  html = html.replace(/(<script\b[^>]*\bsrc=["'][^"']*\/atlas-update-v[0-9]+\.js(?:\?[^"']*)?["'][^>]*\bdata-release=["'])[^"']+(["'])/gi, (_, before, after) => before + releaseVersion + after);
   return html;
 }
 const assetVersions = new Map(files.filter(file => /\.(?:js|css)$/i.test(file)).map(file => [file, createHash('sha256').update(readFileSync(join(root,file))).digest('hex').slice(0,12)]));
