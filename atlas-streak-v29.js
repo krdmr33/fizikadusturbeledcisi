@@ -7,7 +7,7 @@ const KEY="physatlas.streak.v1",REQUEST="physatlas.streak.topics.v1";
 const root=document.documentElement;
 const source=document.currentScript?.src;
 if(source&&!document.querySelector('link[data-pa29-streak-style]')){
- const style=document.createElement("link");style.rel="stylesheet";style.href=new URL("atlas-streak-v29.css?v=30",source).href;style.setAttribute("data-pa29-streak-style","");document.head.append(style);
+ const style=document.createElement("link");style.rel="stylesheet";style.href=new URL("atlas-streak-v29.css?v=301",source).href;style.setAttribute("data-pa29-streak-style","");document.head.append(style);
 }
 const labels={
 az:["Atlas Streak","Ardıcıl ziyarət","gün","Ən uzun seriya","Ümumi ziyarət günləri","Bildirişlər açıqdır","Bildirişlər bağlıdır","Bu məlumat yalnız bu brauzerdə saxlanılır.","Bildirişləri söndür və ya aktiv et","gün ardıcıl"],
@@ -567,28 +567,35 @@ function badgeEntry(rank,cls){
  item.append(badgeMark(rank),copy);return item;
 }
 const PAGE_SIZE=20;
+function catalogRange(page){
+ const from=page*PAGE_SIZE+1,to=Math.min(badges.length,(page+1)*PAGE_SIZE);
+ return number(badgeDay(from))+"–"+number(badgeDay(to))+" "+words()[2];
+}
 function buildCatalog(){
  const details=element("details","pa30-catalog"),summary=element("summary","pa30-catalog-summary");
- const desc=element("p","pa30-catalog-desc"),row=element("div","pa30-catalog-control"),label=element("label"),select=element("select","pa30-catalog-select"),list=element("div","pa30-catalog-list");
- const id="pa30-catalog-"+(++badgeUID);select.id=id;label.htmlFor=id;list.setAttribute("role","list");
- row.append(label,select);details.append(summary,desc,row,list);
- const c={details,summary,desc,label,select,list,locale:null,page:-1};
- details.addEventListener("toggle",()=>{if(details.open)updateCatalog(c)});
- select.addEventListener("change",()=>updateCatalog(c));
+ const desc=element("p","pa30-catalog-desc"),row=element("div","pa30-catalog-control"),label=element("span","pa30-range-label");
+ const picker=element("details","pa30-range-picker"),trigger=element("summary","pa30-range-trigger"),range=element("span","pa30-range-value"),chevron=element("span","pa30-range-chevron","⌄");
+ chevron.setAttribute("aria-hidden","true");trigger.append(range,chevron);
+ const grid=element("div","pa30-range-grid"),list=element("div","pa30-catalog-list");list.setAttribute("role","list");grid.setAttribute("role","group");
+ picker.append(trigger,grid);row.append(label,picker);details.append(summary,desc,row,list);
+ const c={details,summary,desc,label,picker,trigger,range,grid,list,locale:null,page:-1,selected:0,buttons:[]};
+ details.addEventListener("toggle",()=>{if(details.open)updateCatalog(c);else picker.open=false});
  return c;
 }
 function updateCatalog(c){
- if(!c)return;const w=bw(),l=lang();
+ if(!c)return;const w=bw(),l=lang(),page=c.selected;
  c.summary.textContent=w[3];c.desc.textContent=w[9];c.label.textContent=w[8];
- const page=Number(c.select.value)||0,changed=c.locale!==l;
- if(changed){
-  c.select.replaceChildren();
+ c.range.textContent=catalogRange(page);c.grid.setAttribute("aria-label",w[8]);
+ if(c.locale!==l){
+  c.grid.replaceChildren();c.buttons=[];
   for(let i=0;i<Math.ceil(badges.length/PAGE_SIZE);i++){
-   const from=i*PAGE_SIZE+1,to=Math.min(badges.length,(i+1)*PAGE_SIZE);
-   const o=element("option",null,number(badgeDay(from))+"–"+number(badgeDay(to))+" "+words()[2]);o.value=String(i);c.select.append(o);
+   const button=element("button","pa30-range-card",catalogRange(i));button.type="button";
+   button.addEventListener("click",()=>{c.selected=i;c.picker.open=false;updateCatalog(c);c.trigger.focus({preventScroll:true})});
+   c.grid.append(button);c.buttons.push(button);
   }
-  c.select.value=String(page);c.locale=l;c.page=-1;
+  c.locale=l;c.page=-1;
  }
+ for(let i=0;i<c.buttons.length;i++)c.buttons[i].setAttribute("aria-pressed",String(i===page));
  if(c.details.open&&c.page!==page){
   c.list.replaceChildren();
   for(let rank=page*PAGE_SIZE+1;rank<=Math.min(badges.length,(page+1)*PAGE_SIZE);rank++){
@@ -603,16 +610,32 @@ function dismiss(){
  clearTimeout(displayTimer);clearTimeout(removeTimer);
  if(toast){toast.remove();toast=null;}
 }
+const previewCopy={
+ az:["Bildirişi önizlə","Bildiriş önizləməsi"],
+ en:["Preview notification","Notification preview"],
+ ru:["Предпросмотр уведомления","Предпросмотр уведомления"],
+ tr:["Bildirimi önizle","Bildirim önizlemesi"],
+ fr:["Aperçu de la notification","Aperçu de la notification"]
+};
+const previewWords=()=>previewCopy[lang()]||previewCopy.az;
 function show(){
  if(!document.getElementById("platforma-haqqinda"))return;
  let s=visit(),now=today();
  if(!s.enabled||s.shown===now)return;
- s.shown=now;write(s);dismiss();
+ s.shown=now;write(s);renderNotification(s,false);refresh();
+}
+function previewNotification(){
+ // A manual preview is read-only, independent of the daily limit and opt-out.
+ renderNotification(read(),true);
+}
+function renderNotification(s,preview){
+ dismiss();
  const w=words(),box=element("aside","pa29-streak-toast");
  box.setAttribute("translate","no");
+ if(preview)box.setAttribute("data-pa30-preview","true");
  const info=element("div","pa29-streak-copy");
  info.setAttribute("role","status");info.setAttribute("aria-live","polite");
- info.append(element("span","pa29-streak-kicker",w[0]),element("strong","pa29-streak-count",number(s.current)+" "+w[9]),element("span","pa29-streak-sub",local()[0]));
+ info.append(element("span","pa29-streak-kicker",w[0]),element("strong","pa29-streak-count",number(preview?count(s):s.current)+" "+w[9]),element("span","pa29-streak-sub",preview?previewWords()[1]:local()[0]));
  const rank=badgeRank(s.total),mark=element("div","pa29-toast-mark");
  if(rank){
   box.classList.add("pa30-status-toast");box.setAttribute("data-badge-rank",String(rank));
@@ -625,7 +648,6 @@ function show(){
  // Native dialogs occupy the top layer, so mount within an open topics dialog when needed.
  const dialog=document.querySelector("dialog[open]");(dialog||document.body).append(box);
  displayTimer=setTimeout(()=>{if(toast===box){box.classList.add("pa29-streak-leaving");removeTimer=setTimeout(()=>{if(toast===box)dismiss()},300)}},3300);
- refresh();
 }
 let stats=null,modalStats=null,headerBadges=[],modal=null,modalClose=null;
 function count(s){return s.last===today()||s.last===today()-1?s.current:0}
@@ -634,7 +656,7 @@ function updateStats(stats,s,w){
  stats.title.textContent=w[0];stats.caption.textContent=w[1];stats.current.textContent=number(count(s))+" "+w[2];
  stats.bestLabel.textContent=w[3];stats.best.textContent=number(s.best);
  stats.totalLabel.textContent=w[4];stats.total.textContent=number(s.total);
- stats.toggle.textContent=w[s.enabled?5:6];stats.toggle.setAttribute("aria-pressed",String(s.enabled));stats.toggle.setAttribute("aria-label",w[8]);stats.note.textContent=w[7];
+ stats.toggle.textContent=w[s.enabled?5:6];stats.toggle.setAttribute("aria-pressed",String(s.enabled));stats.toggle.setAttribute("aria-label",w[8]);stats.note.textContent=w[7];stats.preview.textContent=previewWords()[0];
  const rank=badgeRank(s.total),key=rank+":"+lang(),b=bw();
  stats.earnedTitle.textContent=b[2];
  if(stats.earnedKey!==key){
@@ -671,9 +693,10 @@ function buildStats(id){
  const best=element("strong"),bestLabel=element("span"),total=element("strong"),totalLabel=element("span");
  a.append(best,bestLabel);b.append(total,totalLabel);metrics.append(a,b);
  const toggle=element("button","pa29-streak-toggle");toggle.type="button";toggle.addEventListener("click",()=>{const state=read();state.enabled=!state.enabled;write(state);if(!state.enabled)dismiss();refresh()});
+ const preview=element("button","pa29-streak-toggle pa30-preview-button");preview.type="button";preview.addEventListener("click",previewNotification);
  const note=element("p","pa29-streak-note"),earnedTitle=element("h3","pa30-earned-title"),earned=element("div","pa30-earned"),catalog=buildCatalog();
- sec.append(head,metrics,earnedTitle,earned,catalog.details,toggle,note);
- return {sec,title,caption,current,best,bestLabel,total,totalLabel,toggle,note,earnedTitle,earned,earnedKey:null,catalog};
+ sec.append(head,metrics,earnedTitle,earned,preview,catalog.details,toggle,note);
+ return {sec,title,caption,current,best,bestLabel,total,totalLabel,toggle,preview,note,earnedTitle,earned,earnedKey:null,catalog};
 }
 function addStats(){
  const about=document.getElementById("platforma-haqqinda");if(!about||stats)return;
@@ -688,6 +711,7 @@ function openStats(){
   modalClose=element("button","pa29-dialog-close","×");modalClose.type="button";
   modalClose.addEventListener("click",()=>modal.close());
   modal.append(modalClose,modalStats.sec);
+  modal.addEventListener("close",()=>{if(toast&&modal.contains(toast))dismiss()});
   modal.addEventListener("click",e=>{if(e.target===modal)modal.close()});
   document.body.append(modal);
  }
@@ -704,8 +728,17 @@ function addHeaderBadge(){
   if(!actions)continue;
   const btn=element("button","pa29-streak-button"+(desktop?" pa29-streak-desktop":"")),value=element("span","pa29-streak-button-value");
   btn.type="button";btn.setAttribute("aria-haspopup","dialog");btn.setAttribute("translate","no");
-  btn.append(icon(),value);btn.addEventListener("click",openStats);
-  if(desktop)actions.after(btn);else actions.append(btn);
+  if(desktop){
+   const emblem=element("span","pa30-shortcut-emblem"),crown=document.createElementNS(ns,"svg");
+   crown.setAttribute("viewBox","0 0 48 48");crown.setAttribute("aria-hidden","true");
+   const path=document.createElementNS(ns,"path");path.setAttribute("d","M24 2 43 13 43 35 24 46 5 35 5 13Z");path.setAttribute("fill","#121825");path.setAttribute("stroke","#e5bd69");path.setAttribute("stroke-width","1.5");crown.append(path);
+   const ring=document.createElementNS(ns,"circle");ring.setAttribute("cx","24");ring.setAttribute("cy","24");ring.setAttribute("r","17");ring.setAttribute("fill","none");ring.setAttribute("stroke","#d9ac50");ring.setAttribute("stroke-width",".65");crown.append(ring);
+   const crownMark=document.createElementNS(ns,"path");crownMark.setAttribute("d","M13 29 16 18 21 23 24 13 27 23 32 18 35 29Z M14 32h20v2H14Z");crownMark.setAttribute("fill","#e8c36e");crown.append(crownMark);emblem.append(crown);
+   const title=element("span","pa30-shortcut-title","Atlas Streak"),copy=element("span","pa30-shortcut-copy");copy.append(title,value);
+   const arrow=element("span","pa30-shortcut-arrow","›");arrow.setAttribute("aria-hidden","true");
+   btn.append(emblem,copy,arrow);actions.after(btn);
+  }else{btn.append(icon(),value);actions.append(btn)}
+  btn.addEventListener("click",openStats);
   headerBadges.push({button:btn,value});
  }
  refresh();
