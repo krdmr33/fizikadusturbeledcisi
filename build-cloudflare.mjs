@@ -109,6 +109,17 @@ function applyDefaultPalette(html, file) {
   // Scope the shared theme without affecting generic HTML element layout.
   const themePage = file === 'assistant.html' ? 'assistant' : ['scientists/index.html','daily/index.html','what-if/index.html'].includes(file) ? 'standalone' : 'main';
   html = html.replace(/<html\b/i, '<html data-pa-page="' + themePage + '"');
+  // Standalone pages also read their selected theme before first paint.
+  if (themePage === 'standalone') {
+    const earlyTheme = '(()=>{const root=document.documentElement,p=new URLSearchParams(location.search),valid=v=>["neon-matrix","gece-ag","solar-gold","atlas-pearl"].includes(v);let v=p.get("theme");try{if(!valid(v))v=localStorage.getItem("physatlas.palette.v17")}catch{}if(valid(v))root.dataset.paPalette=v})();';
+    const hash = 'sha256-' + createHash('sha256').update(earlyTheme).digest('base64');
+    if (hasCsp) {
+      const before = html;
+      html = html.replace(/(http-equiv="Content-Security-Policy" content="[^"]*?script-src )/i, '$1&#x27;' + hash + '&#x27; ');
+      if (before === html) throw new Error('Missing theme boot CSP directive in ' + file);
+    }
+    html = html.replace(/<\/head>/i, '<script id="pa-standalone-theme-boot">' + earlyTheme + '</script>\n</head>');
+  }
   // Refined theme layer: preserve stored theme IDs and existing navigation.
   const brandSvg = '<svg class="pa-brand-svg" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6"><ellipse cx="24" cy="24" rx="21" ry="9"/><ellipse cx="24" cy="24" rx="21" ry="9" transform="rotate(60 24 24)"/><ellipse cx="24" cy="24" rx="21" ry="9" transform="rotate(120 24 24)"/><circle cx="24" cy="24" r="3" fill="currentColor"/></svg>';
   html = html.replace(/<header\b[^>]*>[\s\S]*?<\/header>/gi, header => header.replace(/<img\b[^>]*\bsrc=["'][^"']*favicon\.png(?:\?[^"']*)?["'][^>]*>/gi, brandSvg));
@@ -129,7 +140,7 @@ function applyDefaultPalette(html, file) {
   // Resolve deep-linked navigation before revealing the entry or the wrong dock tab.
   // The existing navigation and language handlers still run in their original order.
   if (file === 'index.html') {
-    const routeBoot = '(()=>{const p=new URLSearchParams(location.search);if(!["home","topics","search","atlas","more"].includes(p.get("nav"))&&!p.get("topic")&&!["vahidler","cihazlar"].includes(p.get("assistSection"))&&p.get("assistantFeedback")!=="1")return;const root=document.documentElement;root.classList.add("pa-route-pending");const reveal=()=>root.classList.remove("pa-route-pending");const nav=["home","topics","search","atlas","more"].includes(p.get("nav"));if(nav){document.addEventListener("physatlas:initialnavready",reveal,{once:true})}else{const ready=()=>setTimeout(reveal,0);if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready,{once:true});else ready()}setTimeout(reveal,20000)})();';
+    const routeBoot = '(()=>{const p=new URLSearchParams(location.search);if(!["home","topics","search","atlas","more"].includes(p.get("nav"))&&!p.get("topic")&&!["vahidler","cihazlar"].includes(p.get("assistSection"))&&p.get("assistantFeedback")!=="1")return;const root=document.documentElement;root.classList.add("pa-route-pending");const reveal=()=>root.classList.remove("pa-route-pending");const nav=["home","topics","search","atlas","more"].includes(p.get("nav"));if(nav){document.addEventListener("physatlas:initialnavready",reveal,{once:true});document.addEventListener("DOMContentLoaded",()=>setTimeout(reveal,1500),{once:true})}else{const ready=()=>setTimeout(reveal,0);if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready,{once:true});else ready()}setTimeout(reveal,12000)})();';
     const routeCss = 'html.pa-route-pending body :is(#giris-sehifesi,#esas-tetbiq,nav#pa20-nav){visibility:hidden!important;opacity:0!important;pointer-events:none!important}';
     const routeHash = 'sha256-' + createHash('sha256').update(routeBoot).digest('base64');
     if (hasCsp) {
