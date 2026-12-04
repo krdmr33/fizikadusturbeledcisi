@@ -130,3 +130,44 @@ html[data-pa-palette] body .pa-select-option[aria-selected="true"]{background:va
   html[data-pa-palette] body #pa20-view > h1,html[data-pa-palette] body .movzu-mezmun.gorunen:not(#platforma-haqqinda) > h1{padding:12px 14px!important;border-radius:13px!important}
   html[data-pa-palette] #sol-panel .pa-assistant-link{min-height:60px!important}
 }
+
+/* V4: one continuous home hero, then the same smooth wave used on the entry screen. */
+html[data-pa-palette] #esas-tetbiq[data-pa20-mode="home"] .sag-panel{
+  --pa-home-gutter:22px
+}
+html[data-pa-palette] #esas-tetbiq[data-pa20-mode="home"] .sag-panel > .ust-basliq{
+  margin-bottom:0!important;border-radius:18px 18px 0 0!important;
+  border:0!important;padding:24px var(--pa-home-gutter) 16px!important;
+  background:var(--pa-hero)!important;box-shadow:none!important;max-width:none!important
+}
+html[data-pa-palette] #esas-tetbiq[data-pa20-mode="home"] .ust-basliq::after{content:none!important;display:none!important}
+html[data-pa-palette] #esas-tetbiq[data-pa20-mode="home"] #platforma-haqqinda{
+  --pa-home-wave-bottom:850px;position:relative;isolation:isolate;box-sizing:border-box;
+  border:0!important;border-radius:0 0 18px 18px!important;margin-top:0!important;
+  padding:16px var(--pa-home-gutter) 24px!important;max-width:none!important;
+  background:linear-gradient(to bottom,var(--pa-hero) 0,var(--pa-hero) var(--pa-home-wave-bottom),var(--pa-panel) var(--pa-home-wave-bottom),var(--pa-panel) 100%)!important;
+}
+html[data-pa-palette] #esas-tetbiq[data-pa20-mode="home"] #platforma-haqqinda > :is(h1,.qisa-izah:first-of-type){color:var(--pa-hero-ink)!important;text-shadow:none!important}
+html[data-pa-palette] #esas-tetbiq[data-pa20-mode="home"] #platforma-haqqinda > .qisa-izah:not(:last-child){color:var(--pa-fg)}
+html[data-pa-palette] #esas-tetbiq[data-pa20-mode="home"] #platforma-haqqinda > .pa-v8-slogan + .qisa-izah{color:var(--pa-hero-ink)!important}
+html[data-pa-palette] #esas-tetbiq[data-pa20-mode="home"] #platforma-haqqinda > :is(.pa-v12-hub,.pa-assistant-about,.pa26-resume,.pa-sig-illustration,.pa-video-coming-soon,.pa-v45-daily-link,.pa-whatif-link,.pa-assistant-link){
+  background:var(--pa-panel)!important;border-color:var(--pa-line)!important;color:var(--pa-fg)!important
+}
+html[data-pa-palette] #esas-tetbiq[data-pa20-mode="home"] #platforma-haqqinda .pa-v12-hub{border-radius:14px}
+html[data-pa-palette] #esas-tetbiq[data-pa20-mode="home"] #platforma-haqqinda .pa-v12-hub :is(h2,.pa-v12-popular>span){color:var(--pa-fg)!important}
+.pa-home-wave{display:none}
+html[data-pa-palette] #esas-tetbiq[data-pa20-mode="home"] #platforma-haqqinda > .pa-home-wave{
+  display:block;position:relative;box-sizing:border-box;pointer-events:none;line-height:0;
+  height:clamp(30px,5vw,58px);margin:22px calc(-1 * var(--pa-home-gutter)) 0;color:var(--pa-panel)
+}
+.pa-home-wave svg{display:block;width:100%;height:100%}
+html[data-pa-palette] .pa-whatif-icon svg{display:block;width:20px;height:20px;flex:none;color:inherit}
+.pa-whatif-card-title{display:flex;align-items:center;gap:9px}
+@media(max-width:760px){
+  html[data-pa-palette] #esas-tetbiq[data-pa20-mode="home"] .sag-panel{--pa-home-gutter:14px}
+  html[data-pa-palette] #esas-tetbiq[data-pa20-mode="home"] .sag-panel > .ust-basliq{padding:16px var(--pa-home-gutter) 12px!important}
+  html[data-pa-palette] #esas-tetbiq[data-pa20-mode="home"] #platforma-haqqinda{padding-top:12px!important}
+  html[data-pa-palette] #esas-tetbiq.pa20-mobile[data-pa20-mode="home"] #pa20-header{background:var(--pa-hero)!important;border-bottom-color:var(--pa-hero)!important}
+  html[data-pa-palette] #esas-tetbiq.pa20-mobile[data-pa20-mode="home"] #pa20-header .pa20-brand,html[data-pa-palette] #esas-tetbiq.pa20-mobile[data-pa20-mode="home"] #pa20-header .pa20-brand svg{color:var(--pa-hero-ink)!important}
+  html[data-pa-palette] #esas-tetbiq.pa20-mobile[data-pa20-mode="home"] .sag-panel{padding-top:0!important}
+}
