@@ -34,3 +34,20 @@ html[data-pa-palette="atlas-pearl"] #giris-sehifesi :is(.pa-intro-brand strong,.
 html[data-pa-palette] .pa-refresh-hero .pa-v12-launch{background:var(--pa-panel)!important;color:var(--pa-fg)!important;border-color:var(--pa-line)!important}
 html[data-pa-palette] .pa-refresh-hero .pa-v12-launch :is(strong,small){color:var(--pa-fg)!important}
 html[data-pa-palette] .pa-refresh-hero .pa-v12-chip{background:var(--pa-panel)!important;color:var(--pa-fg)!important;border-color:var(--pa-line)!important}
+
+/* Give the chosen palette a visible hero on the main page too, not only the entry. */
+html[data-pa-palette] #esas-tetbiq[data-pa20-mode="home"] .sag-panel > .ust-basliq{
+  position:relative;isolation:isolate;background:var(--pa-hero)!important;color:var(--pa-hero-ink)!important;
+  border:1px solid var(--pa-line);border-radius:18px;padding:24px 22px 54px!important;
+  overflow:hidden;
+}
+html[data-pa-palette] #esas-tetbiq[data-pa20-mode="home"] .ust-basliq::after{
+  content:"";position:absolute;inset:auto 0 0;height:28px;background:var(--pa-panel);
+  clip-path:polygon(0 45%,10% 66%,20% 80%,30% 75%,40% 55%,50% 28%,60% 15%,70% 20%,80% 40%,90% 62%,100% 40%,100% 100%,0 100%);pointer-events:none;z-index:-1;
+}
+html[data-pa-palette] #esas-tetbiq[data-pa20-mode="home"] .ust-basliq .sayt-adi :is(h2,p,.pa-brand strong,.pa-signature-tag,.pa-v7-palette-label){color:var(--pa-hero-ink)!important;text-shadow:none!important}
+html[data-pa-palette] #esas-tetbiq[data-pa20-mode="home"] .ust-basliq .pa-sig-mark{color:var(--pa-hero-ink)!important}
+html[data-pa-palette] #esas-tetbiq[data-pa20-mode="home"] .ust-basliq .pa-main-language{background:var(--pa-panel)!important;color:var(--pa-fg)!important}
+html[data-pa-palette] #pa20-view > h1{color:var(--pa-accent)!important}
+html[data-pa-palette] #pa20-view .pa20-cta{border-color:var(--pa-accent)!important}
+@media(max-width:760px){html[data-pa-palette] #pa20-header .pa20-brand span{white-space:nowrap;font-size:clamp(10px,3.25vw,15px);letter-spacing:-.055em}html[data-pa-palette] #pa20-header .pa20-brand{gap:4px}}
