@@ -6,7 +6,7 @@
     "credit": "http://www.newton.cam.ac.uk/art/portrait.html",
     "license": "Public domain",
     "licenseUrl": "",
-    "changes": "Converted to grayscale vector paths, cropped and tonal simplification."
+    "changes": "Converted to grayscale vector paths and tonal simplification; complete source framing preserved."
   },
   "einstein": {
     "file": "Albert Einstein by Mishkin, 1921.png",
@@ -15,7 +15,7 @@
     "credit": "Christies",
     "license": "Public domain",
     "licenseUrl": "",
-    "changes": "Converted to grayscale vector paths, cropped and tonal simplification."
+    "changes": "Converted to grayscale vector paths and tonal simplification; complete source framing preserved."
   },
   "tesla": {
     "file": "Tesla circa 1890.jpeg",
@@ -24,7 +24,7 @@
     "credit": "postcard Tesla Museum, document no. MNT, VI/V 10, via RadioGraphics",
     "license": "Public domain",
     "licenseUrl": "",
-    "changes": "Converted to grayscale vector paths, cropped and tonal simplification."
+    "changes": "Converted to grayscale vector paths and tonal simplification; complete source framing preserved."
   },
   "faraday": {
     "file": "SS-faraday.jpg",
@@ -33,7 +33,7 @@
     "credit": "Arthur Shuster & Arthur E.",
     "license": "Public domain",
     "licenseUrl": "",
-    "changes": "Converted to grayscale vector paths, cropped and tonal simplification."
+    "changes": "Converted to grayscale vector paths and tonal simplification; complete source framing preserved."
   },
   "maxwell": {
     "file": "James Clerk Maxwell profile.jpg",
@@ -42,7 +42,7 @@
     "credit": "Portrait of James Clerk Maxwell (1831-1879), Physicist",
     "license": "Public domain",
     "licenseUrl": "",
-    "changes": "Converted to grayscale vector paths, cropped and tonal simplification."
+    "changes": "Converted to grayscale vector paths and tonal simplification; complete source framing preserved."
   },
   "galileo": {
     "file": "Portrait of Galileo Galilei.jpg",
@@ -51,7 +51,7 @@
     "credit": "collections.rmg.co.uk",
     "license": "Public domain",
     "licenseUrl": "",
-    "changes": "Converted to grayscale vector paths, cropped and tonal simplification."
+    "changes": "Converted to grayscale vector paths and tonal simplification; complete source framing preserved."
   },
   "kepler": {
     "file": "JKepler.png",
@@ -60,7 +60,7 @@
     "credit": "",
     "license": "Public domain",
     "licenseUrl": "",
-    "changes": "Converted to grayscale vector paths, cropped and tonal simplification."
+    "changes": "Converted to grayscale vector paths and tonal simplification; complete source framing preserved."
   },
   "archimedes": {
     "file": "Archimedes.jpg",
@@ -69,7 +69,7 @@
     "credit": "see above",
     "license": "Public domain",
     "licenseUrl": "",
-    "changes": "Converted to grayscale vector paths, cropped and tonal simplification."
+    "changes": "Converted to grayscale vector paths and tonal simplification; complete source framing preserved."
   },
   "pascal": {
     "file": "Blaise Pascal 2.jpg",
@@ -78,7 +78,7 @@
     "credit": "Scan from the original work",
     "license": "Public domain",
     "licenseUrl": "",
-    "changes": "Converted to grayscale vector paths, cropped and tonal simplification."
+    "changes": "Converted to grayscale vector paths and tonal simplification; complete source framing preserved."
   },
   "bernoulli": {
     "file": "Daniel Bernoulli 001.jpg",
@@ -87,7 +87,7 @@
     "credit": "Here",
     "license": "Public domain",
     "licenseUrl": "",
-    "changes": "Converted to grayscale vector paths, cropped and tonal simplification."
+    "changes": "Converted to grayscale vector paths and tonal simplification; complete source framing preserved."
   },
   "ohm": {
     "file": "Georg Simon Ohm (1789-1854).jpg",
@@ -96,7 +96,7 @@
     "credit": "Bayerische Akademie der Wissenschaften\n\nhttps://www.facebook.com/badw.muenchen/photos/a.1504466919851549/2050320341932868/",
     "license": "Public domain",
     "licenseUrl": "",
-    "changes": "Converted to grayscale vector paths, cropped and tonal simplification."
+    "changes": "Converted to grayscale vector paths and tonal simplification; complete source framing preserved."
   },
   "volta": {
     "file": "Alessandro Volta 01.jpg",
@@ -105,7 +105,7 @@
     "credit": "https://commons.wikimedia.org/wiki/File:Alessandro_Volta.jpeg",
     "license": "Public domain",
     "licenseUrl": "",
-    "changes": "Converted to grayscale vector paths, cropped and tonal simplification."
+    "changes": "Converted to grayscale vector paths and tonal simplification; complete source framing preserved."
   },
   "ampere": {
     "file": "Andre-Marie Ampere.jpg",
@@ -114,7 +114,7 @@
     "credit": "http://www.ssplprints.com/image/102045/tonnelat-f-andre-marie-ampere-french-physicist-and-mathematician-c-1820",
     "license": "Public domain",
     "licenseUrl": "",
-    "changes": "Converted to grayscale vector paths, cropped and tonal simplification."
+    "changes": "Converted to grayscale vector paths and tonal simplification; complete source framing preserved."
   },
   "rutherford": {
     "file": "Prof. Ernest Rutherford, portrait LCCN2014683386.jpg",
@@ -123,7 +123,7 @@
     "credit": "Library of Congress\n\nCatalog: https://lccn.loc.gov/2014683386\nImage download: https://cdn.loc.gov/service/pnp/ggbain/03300/03392v.jpg\nOriginal url: https://www.loc.gov/pictures/item/2014683386/",
     "license": "Public domain",
     "licenseUrl": "",
-    "changes": "Converted to grayscale vector paths, cropped and tonal simplification."
+    "changes": "Converted to grayscale vector paths and tonal simplification; complete source framing preserved."
   },
   "bohr": {
     "file": "Niels Bohr.jpg",
@@ -132,7 +132,7 @@
     "credit": "Niels Bohr's Nobel Prize biography, from 1922",
     "license": "Public domain",
     "licenseUrl": "",
-    "changes": "Converted to grayscale vector paths, cropped and tonal simplification."
+    "changes": "Converted to grayscale vector paths and tonal simplification; complete source framing preserved."
   },
   "planck": {
     "file": "Max Planck (Nobel 1918).jpg",
@@ -141,7 +141,7 @@
     "credit": "http://nobelprize.org/nobel_prizes/physics/laureates/1918/planck-bio.html",
     "license": "Public domain",
     "licenseUrl": "",
-    "changes": "Converted to grayscale vector paths, cropped and tonal simplification."
+    "changes": "Converted to grayscale vector paths and tonal simplification; complete source framing preserved."
   },
   "curie": {
     "file": "Marie Curie c. 1920s.jpg",
@@ -150,7 +150,7 @@
     "credit": "cdn-images-1.medium.com",
     "license": "Public domain",
     "licenseUrl": "",
-    "changes": "Converted to grayscale vector paths, cropped and tonal simplification."
+    "changes": "Converted to grayscale vector paths and tonal simplification; complete source framing preserved."
   },
   "heisenberg": {
     "file": "Werner Heisenberg Portrait (3x4 cropped).jpg",
@@ -159,7 +159,7 @@
     "credit": "This image was provided to Wikimedia Commons by the German Federal Archive (Deutsches Bundesarchiv) as part of a cooperation project. The German Federal Archive guarantees an authentic representation only using the originals (negative and/or positive), resp. the digitalization of the originals as provided by the Digital Image Archive.",
     "license": "CC BY-SA 3.0 de",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
-    "changes": "Converted to grayscale vector paths, cropped and tonal simplification."
+    "changes": "Converted to grayscale vector paths and tonal simplification; complete source framing preserved."
   },
   "schrodinger": {
     "file": "Erwin Schrödinger (1933).jpg",
@@ -168,7 +168,7 @@
     "credit": "http://nobelprize.org/nobel_prizes/physics/laureates/1933/schrodinger-bio.html",
     "license": "Public domain",
     "licenseUrl": "",
-    "changes": "Converted to grayscale vector paths, cropped and tonal simplification."
+    "changes": "Converted to grayscale vector paths and tonal simplification; complete source framing preserved."
   },
   "hubble": {
     "file": "Hubble at 100-inch (19950424 cd3 07-CC).jpg",
@@ -177,7 +177,7 @@
     "credit": "Hubble at 100-inch",
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-    "changes": "Converted to grayscale vector paths, cropped and tonal simplification."
+    "changes": "Converted to grayscale vector paths and tonal simplification; complete source framing preserved."
   },
   "copernicus": {
     "file": "Nikolaus Kopernikus.jpg",
@@ -186,6 +186,6 @@
     "credit": "http://www.frombork.art.pl/Ang10.htm\nhttps://www.welt.de/img/kultur/mobile152954235/1212503297-ci102l-w1024/Kopernikus-Gemaelde-in-Krakau.jpg",
     "license": "Public domain",
     "licenseUrl": "",
-    "changes": "Converted to grayscale vector paths, cropped and tonal simplification."
+    "changes": "Converted to grayscale vector paths and tonal simplification; complete source framing preserved."
   }
 }
