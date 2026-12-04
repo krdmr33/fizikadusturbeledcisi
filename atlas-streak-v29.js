@@ -7,7 +7,7 @@ const KEY="physatlas.streak.v1",REQUEST="physatlas.streak.topics.v1";
 const root=document.documentElement;
 const source=document.currentScript?.src;
 if(source&&!document.querySelector('link[data-pa29-streak-style]')){
- const style=document.createElement("link");style.rel="stylesheet";style.href=new URL("atlas-streak-v29.css?v=301",source).href;style.setAttribute("data-pa29-streak-style","");document.head.append(style);
+ const style=document.createElement("link");style.rel="stylesheet";style.href=new URL("atlas-streak-v29.css?v=302",source).href;style.setAttribute("data-pa29-streak-style","");document.head.append(style);
 }
 const labels={
 az:["Atlas Streak","Ardıcıl ziyarət","gün","Ən uzun seriya","Ümumi ziyarət günləri","Bildirişlər açıqdır","Bildirişlər bağlıdır","Bu məlumat yalnız bu brauzerdə saxlanılır.","Bildirişləri söndür və ya aktiv et","gün ardıcıl"],
@@ -626,6 +626,7 @@ function show(){
 }
 function previewNotification(){
  // A manual preview is read-only, independent of the daily limit and opt-out.
+ if(modal?.open)modal.close();
  renderNotification(read(),true);
 }
 function renderNotification(s,preview){
@@ -675,13 +676,21 @@ function updateStats(stats,s,w){
  }
  updateCatalog(stats.catalog);
 }
+function updateHeaderEmblem(headerBadge,rank){
+ if(headerBadge.rank===rank)return;
+ headerBadge.emblem.replaceChildren(rank?badgeMark(rank):headerBadge.baseIcon);
+ headerBadge.rank=rank;
+ if(rank)headerBadge.button.setAttribute("data-atlas-status",badgeName(rank));
+ else headerBadge.button.removeAttribute("data-atlas-status");
+}
 function refresh(){
- const s=read(),w=words();
+ const s=read(),w=words(),rank=badgeRank(s.total);
  updateStats(stats,s,w);updateStats(modalStats,s,w);
  for(const headerBadge of headerBadges){
   headerBadge.value.textContent=number(count(s))+" "+local()[2];
-  headerBadge.button.setAttribute("aria-label",w[0]+": "+number(count(s))+" "+w[2]);
-  headerBadge.button.title=w[0];
+  updateHeaderEmblem(headerBadge,rank);
+  headerBadge.button.setAttribute("aria-label",w[0]+": "+number(count(s))+" "+w[2]+(rank?", "+badgeName(rank):""));
+  headerBadge.button.title=rank?w[0]+" · "+badgeName(rank):w[0];
  }
  if(modalClose){modalClose.setAttribute("aria-label",local()[1]);modalClose.title=local()[1]}
 }
@@ -728,8 +737,9 @@ function addHeaderBadge(){
   if(!actions)continue;
   const btn=element("button","pa29-streak-button"+(desktop?" pa29-streak-desktop":"")),value=element("span","pa29-streak-button-value");
   btn.type="button";btn.setAttribute("aria-haspopup","dialog");btn.setAttribute("translate","no");
+  const emblem=element("span",desktop?"pa30-shortcut-emblem":"pa30-mobile-emblem");emblem.setAttribute("aria-hidden","true");
   if(desktop){
-   const emblem=element("span","pa30-shortcut-emblem"),crown=document.createElementNS(ns,"svg");
+   const crown=document.createElementNS(ns,"svg");
    crown.setAttribute("viewBox","0 0 48 48");crown.setAttribute("aria-hidden","true");
    const path=document.createElementNS(ns,"path");path.setAttribute("d","M24 2 43 13 43 35 24 46 5 35 5 13Z");path.setAttribute("fill","#121825");path.setAttribute("stroke","#e5bd69");path.setAttribute("stroke-width","1.5");crown.append(path);
    const ring=document.createElementNS(ns,"circle");ring.setAttribute("cx","24");ring.setAttribute("cy","24");ring.setAttribute("r","17");ring.setAttribute("fill","none");ring.setAttribute("stroke","#d9ac50");ring.setAttribute("stroke-width",".65");crown.append(ring);
@@ -737,9 +747,9 @@ function addHeaderBadge(){
    const title=element("span","pa30-shortcut-title","Atlas Streak"),copy=element("span","pa30-shortcut-copy");copy.append(title,value);
    const arrow=element("span","pa30-shortcut-arrow","›");arrow.setAttribute("aria-hidden","true");
    btn.append(emblem,copy,arrow);actions.after(btn);
-  }else{btn.append(icon(),value);actions.append(btn)}
+  }else{emblem.append(icon());btn.append(emblem,value);actions.append(btn)}
   btn.addEventListener("click",openStats);
-  headerBadges.push({button:btn,value});
+  headerBadges.push({button:btn,value,emblem,baseIcon:emblem.firstElementChild,rank:0});
  }
  refresh();
 }

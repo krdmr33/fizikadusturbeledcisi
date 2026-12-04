@@ -158,3 +158,12 @@ html[data-pa-motion=off] .pa29-streak-toast,html[data-pa-motion=off] .pa29-strea
  #sol-panel .pa30-shortcut-arrow{color:#bd984b;font-weight:700;font-size:24px;line-height:1;flex:none}
  #sol-panel .pa29-streak-desktop:hover{border-color:#e2bd70!important}
 }
+
+/* Manual preview is immediately visible; normal notifications keep their animation. */
+.pa29-streak-toast[data-pa30-preview]{animation:none!important;transform:translateX(-50%)!important;opacity:1}
+
+/* The shortcut displays the currently earned emblem without extra animation. */
+#sol-panel .pa30-shortcut-emblem .pa30-badge-mark{width:100%;height:100%}
+#pa20-header .pa30-mobile-emblem{display:grid;place-items:center;flex:0 0 29px;width:29px;height:29px}
+#pa20-header .pa30-mobile-emblem .pa30-badge-mark{width:29px;height:29px}
+#pa20-header .pa30-mobile-emblem .pa29-streak-icon{width:22px;height:22px}
