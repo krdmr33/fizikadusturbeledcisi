@@ -3,13 +3,35 @@
   "compatibility_date": "2026-12-03",
   "workers_dev": true,
   "main": "workers/atlas-ai.mjs",
-  "observability": {"enabled":true,"logs":{"enabled":true,"invocation_logs":false,"head_sampling_rate":1}},
-  "ai": {"binding": "AI"},
-  "ratelimits": [{"name":"ATLAS_RATE","namespace_id":"31001","simple":{"limit":6,"period":60}}],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": false,
+      "head_sampling_rate": 1
+    }
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "ratelimits": [
+    {
+      "name": "ATLAS_RATE",
+      "namespace_id": "31001",
+      "simple": {
+        "limit": 6,
+        "period": 60
+      }
+    }
+  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/atlas-ai", "/api/account/*"],
+    "run_worker_first": [
+      "/api/atlas-ai",
+      "/api/account/*",
+      "/atlas-release.json"
+    ],
     "html_handling": "none",
     "not_found_handling": "404-page"
   }
