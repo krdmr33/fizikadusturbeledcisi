@@ -145,5 +145,32 @@ const PA30 = (() => {
     const result=[idx.docs[top.id].row];const next=ranked.find(x=>x.score>=top.score*.84&&x.hits>=2&&idx.docs[x.id].flat!==idx.docs[top.id].flat);if(next)result.push(idx.docs[next.id].row);
     return {kind:'info',rows:result};
   }
-  return {normalize,conversation,analyze,text,distanceOne};
+  // A search hit is not necessarily an answer. Auto mode accepts only a
+  // direct definition/formula/unit request whose entire subject matches a card.
+  const prefixes={
+    az:/^(?:salam |qaqa |dostum )*(?:(?:izah et|mene de|mene izah et|nedir) )?/u,
+    en:/^(?:(?:hello|hi|hey) )?(?:(?:what is|what are|define|explain|tell me about|formula for|unit of|what is the formula for|what is the unit of) )?(?:the )?/u,
+    ru:/^(?:(?:что такое|объясни|формула|единица измерения) )?/u,
+    tr:/^(?:(?:merhaba|selam) )?(?:(?:acikla|anlat) )?/u,
+    fr:/^(?:(?:bonjour|salut) )?(?:(?:qu est ce que|quelle est la formule de|quelle est l unite de|definis|explique|formule de|unite de) )?(?:le |la |les |l )?/u
+  };
+  const endings={
+    az:/ (?:nedir|nedi|ne demek|ne demekdir|nece tapilir|nece tapim|dusturu(?: nedir)?|vahidi(?: nedir)?|izah et)$/u,
+    en:/ (?:definition|formula|unit|units)$/u,
+    ru:/ (?:формула|единица измерения)$/u,
+    tr:/ (?:nedir|ne demek|nedemek|nasil bulunur|formulu(?: nedir)?|birimi(?: nedir)?|anlat|acikla)$/u,
+    fr:/ (?:definition|formule|unite)$/u
+  };
+  function directQuestion(raw,lang,title){
+    const subject=normalize(raw).replace(prefixes[lang]||/^$/u,'').replace(endings[lang]||/^$/u,'');
+    const label=normalize(title).replace(lang==='fr'?/^(?:le |la |les |l )/u:/^$/u,'');
+    if(!subject||!label)return false;
+    if(subject===label)return true;
+    const a=words(subject),b=words(label);
+    if(a.length!==b.length)return false;
+    return a.every((word,i)=>word===b[i]||
+      (aliases[lang]||[]).some(([from,to])=>word===from&&b[i]===to)||
+      (word.length>=4&&b[i].length>=4&&forms(word,lang).includes(b[i])));
+  }
+  return {normalize,conversation,analyze,text,distanceOne,directQuestion};
 })();
