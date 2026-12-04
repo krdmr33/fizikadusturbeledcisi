@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id),root=document.documentElement,params=new
 const palettes=["neon-matrix","gece-ag","solar-gold","atlas-pearl"],icons=["✳","↗","≈","◌","⚛"];
 let lang=params.get("lang"),theme=params.get("theme");
 try{lang=lang||localStorage.getItem("physatlas.language.v1");theme=theme||localStorage.getItem("physatlas.palette.v17")}catch{}
-if(!Object.hasOwn(ui,lang))lang="az";if(!palettes.includes(theme))theme="neon-matrix";
+if(!Object.hasOwn(ui,lang))lang="az";if(!palettes.includes(theme))theme=palettes.includes(root.dataset.paPalette)?root.dataset.paPalette:"atlas-pearl";
 let selected=scenarios.find(s=>s.id===params.get("case"))||scenarios[0],category=-1,query="";
 const tr=()=>ui[lang],norm=s=>s.toLocaleLowerCase(lang==="az"||lang==="tr"?lang:"en").normalize("NFD").replace(/\p{M}/gu,"").replace(/ı/g,"i").replace(/ə/g,"e");
 const current=()=>scenarios.filter(s=>(category===-1||s.group===category)&&(!query||norm(s.t[lang].join(" ")).includes(norm(query.trim()))));
