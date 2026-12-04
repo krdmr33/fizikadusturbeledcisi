@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, copyFileSync, rmSync, statSync, writeFileSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { dirname, join, extname } from 'node:path';
+import { dirname, join, extname, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -65,7 +65,8 @@ function applyDefaultPalette(html, file) {
       const src = tag.match(/\bsrc=["'](\.\/atlas-[a-z0-9._-]+\.js(?:\?v=\d+)?)["']/i)?.[1];
       if (src) preloads.add(src);
     }
-    const hints = [...preloads].slice(0, 6).map(src => '<link rel="preload" as="script" href="' + src + '">').join('\n');
+    const priority = [...preloads].sort((a,b) => Number(b.includes('atlas-app-nav.js')) - Number(a.includes('atlas-app-nav.js')));
+    const hints = priority.slice(0, 6).map(src => '<link rel="preload" as="script" href="' + src + '">').join('\n');
     html = html.replace('</head>', hints + '\n</head>');
   }
   html = html.replace(/<\/head>/i, '<link rel="stylesheet" href="/atlas-toast-v38.css?v=38">\n<script src="/atlas-toast-v38.js?v=38" defer></script>\n</head>');
@@ -86,8 +87,26 @@ function applyDefaultPalette(html, file) {
     html = html.replace(/<script src="(?:data|voice-data|voice|player)\.js"><\/script>/gi,'');
   }
   html = html.replace(/<\/head>/i,'<script src="/atlas-video-coming-v39.js?v=39" defer></script>\n</head>');
+  // V41: content-version local scripts/styles and their preloads consistently.
+  // This prevents stale navigation code after deployment and allows unchanged assets to be reused.
+  html = html.replace(/<(?:script|link)\b[^>]*>/gi, tag => {
+    if (!/^<script\b/i.test(tag) && !/\brel=["'](?:stylesheet|preload)["']/i.test(tag)) return tag;
+    return tag.replace(/\b(src|href)=(["'])([^"']+)\2/i, (all, attr, quote, url) => {
+      if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(url)) return all;
+      const clean = url.split(/[?#]/)[0];
+      if (!/\.(?:js|css)$/i.test(clean)) return all;
+      const target = clean.startsWith('/') ? resolve(root, '.' + clean) : resolve(root, dirname(file), clean);
+      const rel = relative(root, target);
+      if (rel.startsWith('..') || !assetVersions.has(rel)) return all;
+      const suffix = url.includes('#') ? '#' + url.split('#').slice(1).join('#') : '';
+      const query = new URLSearchParams(url.split('#')[0].split('?').slice(1).join('?'));
+      query.set('v', assetVersions.get(rel));
+      return attr + '=' + quote + clean + '?' + query.toString() + suffix + quote;
+    });
+  });
   return html;
 }
+const assetVersions = new Map(files.filter(file => /\.(?:js|css)$/i.test(file)).map(file => [file, createHash('sha256').update(readFileSync(join(root,file))).digest('hex').slice(0,12)]));
 const redirects = [];
 if (!files.includes('index.html') || !files.includes('404.html') || !files.includes('assistant.html')) {
   throw new Error('Missing required PhysAtlas pages');
