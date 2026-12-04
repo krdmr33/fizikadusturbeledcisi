@@ -11,3 +11,9 @@
 body.pa22-welcome-open #pa-account{display:none}
 body:has(#pa-account) :is(.top-actions,.pa21-header-actions){margin-right:53px}
 @media(max-width:760px){body:has(#pa-account) #pa20-header{padding-right:66px!important}body:has(#pa-account) #giris-sehifesi .pa-brand{max-width:calc(100% - 50px)}body:has(#pa-account) header .top{padding-right:54px!important}body:has(#pa-account) .top-actions{margin-right:0}}
+
+/* Keep both avatar layers within the same circular button; SVG hidden needs an explicit attribute. */
+#pa-account-trigger{position:relative;overflow:hidden;box-sizing:border-box;flex-shrink:0;}
+#pa-account-trigger>svg,#pa-account-trigger>img{position:absolute!important;inset:0!important;margin:auto!important;width:32px!important;height:32px!important;max-width:none!important;max-height:none!important;}
+#pa-account-trigger>img:not([hidden]){display:block!important;z-index:1;}
+#pa-account-trigger:has(>img:not([hidden]))>svg,#pa-account-trigger>svg[hidden],#pa-account-trigger>img[hidden]{display:none!important;}
