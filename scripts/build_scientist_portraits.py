@@ -93,5 +93,10 @@ def main():
     s=s.replace('src="/scientists/app-v1.js"','src="/scientists/app-v2.js"').replace('<script defer src="/scientists/app-v2.js">','<script defer src="/scientists/portrait-sources-v2.js"></script><script defer src="/scientists/app-v2.js">').replace('href="/scientists/style-v1.css"','href="/scientists/style-v2.css"')
     s=s.replace('data-release="atlas-scientists-2"','data-release="atlas-portraits-1"')
     p.write_text(s,encoding="utf-8")
+    for page in ["index.html","assistant.html","daily/index.html","what-if/index.html"]:
+        p=Path(page)
+        source=p.read_text(encoding="utf-8")
+        updated=re.sub(r'(src="/atlas-update-v2\.js" data-release=")[^"]+(")',r'\g<1>atlas-portraits-1\2',source)
+        if updated!=source: p.write_text(updated,encoding="utf-8")
     Path("atlas-release.json").write_text('{"version":"atlas-portraits-1"}\n',encoding="utf-8")
 if __name__=="__main__":main()
