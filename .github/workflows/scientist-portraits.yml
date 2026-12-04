@@ -1,4 +1,4 @@
-name: Build historical scientist SVG portraits
+name: Build uncropped historical scientist SVG portraits
 on:
   push:
     branches: [main]
