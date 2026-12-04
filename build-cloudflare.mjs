@@ -106,6 +106,9 @@ function applyDefaultPalette(html, file) {
     html = html.replace(/(<section id="platforma-haqqinda" class="movzu-mezmun gorunen">\s*<h1>[\s\S]*?<\/h1>)/, '$1' + daily);
     html = html.replace(/<\/head>/i, '<link rel="stylesheet" href="/atlas-daily-link-v45.css"><script src="/atlas-daily-link-v45.js" defer></script>\n</head>');
   }
+  // Scope the shared theme without affecting generic HTML element layout.
+  const themePage = file === 'assistant.html' ? 'assistant' : ['scientists/index.html','daily/index.html','what-if/index.html'].includes(file) ? 'standalone' : 'main';
+  html = html.replace(/<html\b/i, '<html data-pa-page="' + themePage + '"');
   // Refined theme layer: preserve stored theme IDs and existing navigation.
   const brandSvg = '<svg class="pa-brand-svg" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6"><ellipse cx="24" cy="24" rx="21" ry="9"/><ellipse cx="24" cy="24" rx="21" ry="9" transform="rotate(60 24 24)"/><ellipse cx="24" cy="24" rx="21" ry="9" transform="rotate(120 24 24)"/><circle cx="24" cy="24" r="3" fill="currentColor"/></svg>';
   html = html.replace(/<header\b[^>]*>[\s\S]*?<\/header>/gi, header => header.replace(/<img\b[^>]*\bsrc=["'][^"']*favicon\.png(?:\?[^"']*)?["'][^>]*>/gi, brandSvg));
