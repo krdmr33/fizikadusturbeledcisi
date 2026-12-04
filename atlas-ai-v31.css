@@ -29,3 +29,12 @@
 
 #pa33-diagnostic{grid-column:1/-1;color:var(--fg);font-size:11px;opacity:.77;margin:0;overflow-wrap:anywhere}
 #pa33-diagnostic[hidden]{display:none!important}
+
+#pa34-memory{grid-column:1/-1;border:1px solid var(--line);border-radius:10px;padding:7px 9px;background:var(--panel);font-size:11px;color:var(--fg)}
+#pa34-memory summary{display:flex;align-items:center;flex-wrap:wrap;gap:6px;cursor:pointer;list-style:none}
+#pa34-memory summary::before{content:"✦";color:#169567}
+#pa34-memory-title{font-weight:850}
+#pa34-memory-count{margin-left:auto;color:var(--muted);font-size:10px;line-height:1.4}
+#pa34-memory .pa34-memory-setting{display:flex;align-items:center;gap:6px;margin:8px 0 4px;line-height:1.4}
+#pa34-memory .pa34-memory-setting input{accent-color:#087d56}
+#pa34-memory-info{font-size:11px;line-height:1.4;margin:4px 0;color:var(--muted)}

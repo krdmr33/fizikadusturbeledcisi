@@ -5,7 +5,7 @@ const env={ASSETS:{fetch:()=>new Response("asset")},ATLAS_RATE:{limit:async()=>(
 const call=(body={},headers={},method="POST",path="/api/atlas-ai")=>worker.fetch(new Request("https://example.com"+path,{method,headers:{origin:"https://example.com","content-type":"application/json",...headers},...(method==="POST"?{body:JSON.stringify(body)}:{})}),env);
 let r=await call({},{},"GET","/index.html");assert.equal(await r.text(),"asset");
 r=await call({},{},"GET");assert.equal(r.status,405);assert.equal((await r.json()).diagnostic,"PA-METHOD-405");
-r=await call({},{},"GET","/api/atlas-ai?health=1");assert.deepEqual(await r.json(),{service:"physatlas-ai",version:33,available:true});
+r=await call({},{},"GET","/api/atlas-ai?health=1");assert.deepEqual(await r.json(),{service:"physatlas-ai",version:34,available:true});
 const backupUrl="https://physatlas.seidbro2000.workers.dev/api/atlas-ai",site="https://physatlasphysics.com";
 const preflight=(origin,method="POST",headers="content-type")=>worker.fetch(new Request(backupUrl,{method:"OPTIONS",headers:{origin,"access-control-request-method":method,"access-control-request-headers":headers}}),env);
 r=await preflight(site);assert.equal(r.status,204);assert.equal(r.headers.get("Access-Control-Allow-Origin"),site);

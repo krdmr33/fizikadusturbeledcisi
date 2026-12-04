@@ -15,7 +15,22 @@ const fair={
  ru:["Доступ к ИИ для всех","Дневной бесплатный лимит общий для всех пользователей. Задавай важные вопросы по физике кратко и ясно; для приветствий и простых расчётов есть локальный режим.","Повторить ИИ"],
  fr:["Un accès équitable à l’IA","Le quota gratuit quotidien est partagé entre tous. Pose des questions de physique claires et courtes ; le mode local sert aussi aux salutations et aux calculs simples.","Réessayer l’IA"]
 };
+const memoryCopy={
+ az:["Atlas Memory","Yoxlanmış bilik","Yadda saxlanmış AI cavabı · yoxla","Yoxlanmış mövzu","Cihaz yaddaşında","AI cavablarını bu cihazda saxla","Yalnız seçilmiş müstəqil fizika sualları 30 gün bu cihazda saxlanır. AI cavabları tam yoxlanmış deyil. Söndürmək yaddaşı silir."],
+ en:["Atlas Memory","Reviewed knowledge","Saved AI answer · verify","Reviewed topics","On this device","Save AI answers on this device","Only selected standalone physics answers stay on this device for 30 days. They are not fully fact-checked. Turning this off clears them."],
+ tr:["Atlas Memory","Kontrol edilmiş bilgi","Kayıtlı AI yanıtı · kontrol et","Kontrol edilmiş konu","Bu cihazda","AI yanıtlarını bu cihazda sakla","Yalnızca seçili bağımsız fizik yanıtları 30 gün bu cihazda kalır. Tam doğrulanmış değildir. Kapatmak belleği siler."],
+ ru:["Atlas Memory","Проверенные знания","Сохранённый ответ ИИ · проверь","Проверенные темы","На этом устройстве","Сохранять ответы ИИ на устройстве","Только выбранные самостоятельные ответы по физике хранятся 30 дней на устройстве. Они не полностью проверены. Отключение очищает память."],
+ fr:["Atlas Memory","Connaissances vérifiées","Réponse IA enregistrée · à vérifier","Sujets vérifiés","Sur cet appareil","Conserver les réponses IA sur cet appareil","Seules certaines réponses autonomes de physique restent 30 jours sur cet appareil. Elles ne sont pas entièrement vérifiées. Désactiver efface la mémoire."]
+};
 const $=id=>document.getElementById(id);
+const knowledge=()=>window.PA34Knowledge;
+function renderMemory(){
+ const k=knowledge(),box=$("pa34-memory");if(!k||!box)return;
+ const m=memoryCopy[lang]||memoryCopy.az;
+ setText("pa34-memory-title",m[0]);setText("pa34-memory-count",k.reviewedCount+" · "+m[3]+" | "+k.count()+" · "+m[4]);
+ setText("pa34-memory-info",m[6]);setText("pa34-memory-toggle-label",m[5]);
+ const sw=$("pa34-memory-toggle");if(sw)sw.checked=k.isEnabled();
+}
 const BACKUP_API="https://physatlas.seidbro2000.workers.dev/api/atlas-ai";
 const diagLabel={az:"Xəta kodu",en:"Error code",tr:"Hata kodu",ru:"Код ошибки",fr:"Code d’erreur"};
 let lastDiag="",lastFailed="",retryHandler=null;
@@ -40,6 +55,7 @@ function render(){
  const toggle=$("pa31-ai-toggle");if(toggle){toggle.textContent=enabled?c.disable:c.enable;toggle.disabled=busy;toggle.setAttribute("aria-pressed",String(enabled))}
  const retry=$("pa32-ai-retry");if(retry){retry.hidden=!(enabled&&lastFailed&&!busy&&state!=="quota"&&state!=="rate");retry.textContent=fair[lang][2]}
  const diagnostic=$("pa33-diagnostic");if(diagnostic){diagnostic.hidden=!(enabled&&lastDiag);diagnostic.textContent=lastDiag?diagLabel[lang]+": "+lastDiag:""}
+ renderMemory();
  setText("status",blocked||!enabled?c.local:aiName());setText("footer",c.footer);setText("sideText",c.side);setText("disclaimer",c.disclaimer);
 }
 function hideFair(){const n=$("pa32-fair-toast");if(n)n.hidden=true;clearTimeout(fairTimer)}
@@ -71,7 +87,8 @@ function cooldown(next, ms, resetAt){
 function clear(){clearFailure();history=[];if(active)active.abort();active=null;busy=false;render()}
 function sync(next){if(copy[next]&&next!==lang){clear();lang=next;hideFair()}render()}
 function init(){
- const toggle=$("pa31-ai-toggle"),close=$("pa31-toast-close"),fairClose=$("pa32-fair-close"),retry=$("pa32-ai-retry");
+ const toggle=$("pa31-ai-toggle"),close=$("pa31-toast-close"),fairClose=$("pa32-fair-close"),retry=$("pa32-ai-retry"),memoryToggle=$("pa34-memory-toggle");
+ if(memoryToggle)memoryToggle.addEventListener("change",()=>{knowledge()?.setEnabled(memoryToggle.checked);renderMemory()});
  if(toggle)toggle.addEventListener("click",()=>{
   if(busy)return;
   enabled=!enabled;history=[];if(!enabled){clearFailure();hideFair();currentModel="Gemma 4"}
@@ -85,6 +102,7 @@ function init(){
 }
 async function ask(question, language){
  sync(language);const c=words();
+ const saved=knowledge()?.find(question,lang);if(saved)return saved;
  if(!enabled||until>Date.now())return null;
  // Do not send obvious emails, phone numbers, or passwords to the backend.
  if(/[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+?\d[\s().-]*){10,}|(?:password|parol|şifrə|mot de passe|пароль)\s*[:=]/iu.test(question)){
@@ -93,7 +111,8 @@ async function ask(question, language){
  const controller=new AbortController(); active=controller; busy=true;render();
  const timeout=setTimeout(()=>controller.abort("timeout"),50000);
  try{
-  const body=JSON.stringify({question,lang,history});
+  const standalone=!!knowledge()?.candidate(question,lang);
+  const body=JSON.stringify({question,lang,history:standalone?[]:history});
   const options={method:"POST",headers:{"Content-Type":"application/json"},body,signal:controller.signal,cache:"no-store",credentials:"same-origin"};
   let response=await fetch("/api/atlas-ai",options);
   // A static host or an old DNS/redirect path can reject POST. Only recover
@@ -112,7 +131,7 @@ async function ask(question, language){
   if(controller!==active)return null;
   if(response.ok&&typeof result.answer==="string"&&["ai","safety"].includes(result.mode)){
    clearFailure();state="ready";until=0;toastKey="";
-   if(result.mode==="ai"){currentModel=modelName(result.model)}
+   if(result.mode==="ai"){currentModel=modelName(result.model);knowledge()?.remember(question,lang,result)}
    if(result.mode==="ai"&&!result.truncated){history.push({q:question.slice(0,600),a:result.answer.slice(0,800)});history=history.slice(-2)}
    return result;
   }
@@ -124,6 +143,6 @@ async function ask(question, language){
  }catch(error){if(controller===active){lastDiag=controller.signal.reason==="timeout"?"PA-TIMEOUT":"PA-NETWORK";lastFailed=question;cooldown("error",15000)}return null}
  finally{clearTimeout(timeout);if(controller===active){active=null;busy=false;render()}}
 }
-window.PA31AI={init,sync,ask,clear,setRetryHandler(fn){retryHandler=fn},label(mode,model){const c=words();return mode==="ai"?c.aiReply.replace("Gemma 4",modelName(model||currentModel)):mode==="safety"?c.safetyReply:c.localReply}};
+window.PA31AI={init,sync,ask,clear,clearMemory(){knowledge()?.clear();renderMemory()},setRetryHandler(fn){retryHandler=fn},label(mode,model){const c=words();return mode==="knowledge"?memoryCopy[lang][1]:mode==="memory"?memoryCopy[lang][2]:mode==="ai"?c.aiReply.replace("Gemma 4",modelName(model||currentModel)):mode==="safety"?c.safetyReply:c.localReply}};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
