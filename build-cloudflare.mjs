@@ -11,7 +11,7 @@ const dist = join(root, 'dist');
 const extensions = new Set(['.html', '.css', '.js', '.png', '.jpg', '.jpeg', '.webp', '.svg', '.ico', '.gif', '.woff', '.woff2', '.ttf', '.otf', '.mp4', '.webm', '.vtt', '.txt', '.xml', '.pdf']);
 const files = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' })
   .split('\0')
-  .filter(file => file && !file.split('/').some(part => part.startsWith('.') || ['node_modules', 'dist', 'src', 'scripts', 'tests', 'functions', 'workers'].includes(part)) && extensions.has(extname(file).toLowerCase()));
+  .filter(file => file && !file.split('/').some(part => part.startsWith('.') || ['node_modules', 'dist', 'src', 'scripts', 'tests', 'functions', 'workers'].includes(part)) && (extensions.has(extname(file).toLowerCase()) || file === 'atlas-release.json'));
 // The generated topic pages share the same palette runtime. Set one
 // deployment-wide default without duplicating edits across 149 HTML files.
 // Explicit URL themes and saved browser preferences retain their priority.
@@ -47,7 +47,14 @@ function applyDefaultPalette(html, file) {
     const policy = value.replace(/&#x27;/g, "'").replace(/&quot;/g, '"');
     const directives = policy.split(';').map(part => {
       if (part.trim().startsWith('img-src ')) return part + ' https://lh3.googleusercontent.com';
-      if (part.trim().startsWith('connect-src ') && !part.includes("'self'")) return part + " 'self'";
+      // Allow only the already-injected Cloudflare performance beacon and its documented endpoint.
+      if (part.trim().startsWith('script-src ') && !part.includes('https://static.cloudflareinsights.com')) return part + ' https://static.cloudflareinsights.com';
+      if (part.trim().startsWith('connect-src ')) {
+        const values = part.trim().split(/\s+/).filter(value => value !== "'none'");
+        if (!values.includes("'self'")) values.push("'self'");
+        if (!values.includes('https://cloudflareinsights.com')) values.push('https://cloudflareinsights.com');
+        return ' ' + values.join(' ');
+      }
       return part;
     });
     return start + directives.join(';').replace(/'/g, '&#x27;').replace(/"/g, '&quot;') + end;
@@ -118,7 +125,7 @@ function applyDefaultPalette(html, file) {
 }
 const assetVersions = new Map(files.filter(file => /\.(?:js|css)$/i.test(file)).map(file => [file, createHash('sha256').update(readFileSync(join(root,file))).digest('hex').slice(0,12)]));
 const redirects = [];
-if (!files.includes('index.html') || !files.includes('404.html') || !files.includes('assistant.html')) {
+if (!files.includes('index.html') || !files.includes('404.html') || !files.includes('assistant.html') || !files.includes('atlas-release.json')) {
   throw new Error('Missing required PhysAtlas pages');
 }
 if (files.length > 20000) throw new Error('Cloudflare Free asset count limit exceeded');
