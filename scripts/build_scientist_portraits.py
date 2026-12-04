@@ -48,7 +48,7 @@ def info(filename):
     license=plain(m.get("LicenseShortName",{}).get("value",""))
     if not (license.lower().startswith(("public domain","cc0","cc by","pdm")) or license.lower()=="pd"):
         raise ValueError("Unsupported license: "+license)
-    return i, {"file":filename,"url":i["descriptionurl"],"artist":plain(m.get("Artist",{}).get("value","")),"credit":plain(m.get("Credit",{}).get("value","")),"license":license,"licenseUrl":plain(m.get("LicenseUrl",{}).get("value","")),"changes":"Converted to grayscale vector paths, cropped and tonal simplification."}
+    return i, {"file":filename,"url":i["descriptionurl"],"artist":plain(m.get("Artist",{}).get("value","")),"credit":plain(m.get("Credit",{}).get("value","")),"license":license,"licenseUrl":plain(m.get("LicenseUrl",{}).get("value","")),"changes":"Converted to grayscale vector paths and tonal simplification; complete source framing preserved."}
 def trace(image,threshold):
     with tempfile.TemporaryDirectory() as tmp:
         a=Path(tmp)/"input.pbm"; b=Path(tmp)/"out.svg"
@@ -61,8 +61,8 @@ def trace(image,threshold):
         return g.get("transform",""),paths
 def make_svg(raw,metadata):
     im=Image.open(io.BytesIO(raw)); im=ImageOps.exif_transpose(im).convert("RGB")
-    # Preserve source composition: crop only to a portrait-shaped frame.
-    im=ImageOps.fit(im,(192,236),method=Image.Resampling.LANCZOS,centering=(.5,.34))
+    # Preserve the complete original composition and aspect ratio.
+    im.thumbnail((256,320),Image.Resampling.LANCZOS)
     gray=ImageOps.autocontrast(ImageOps.grayscale(im),cutoff=1).filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.GaussianBlur(.45))
     w,h=gray.size
     groups=[]
@@ -71,7 +71,7 @@ def make_svg(raw,metadata):
         groups.append('<g fill="'+fill+'" transform="'+html.escape(transform,quote=True)+'">'+''.join('<path d="'+html.escape(p,quote=True)+'"/>' for p in paths)+'</g>')
     result='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+str(w)+' '+str(h)+'"><title>'+html.escape(metadata["file"])+'</title><desc>'+html.escape("Source: "+metadata["url"]+" | "+metadata["artist"]+" | "+metadata["license"]+" | "+metadata["changes"])+'</desc><rect width="100%" height="100%" fill="#f0f0f0"/>'+''.join(groups)+'</svg>'
     ET.fromstring(result)
-    if len(result)>220000: raise ValueError("Portrait too large")
+    if len(result)>320000: raise ValueError("Portrait too large")
     return result
 def main():
     target=ROOT/"portraits";target.mkdir(exist_ok=True)
@@ -89,14 +89,14 @@ def main():
     (ROOT/"portrait-sources-v2.js").write_text("window.PA_PORTRAIT_SOURCES="+json.dumps(metadata,ensure_ascii=False)+";\n",encoding="utf-8")
     (ROOT/"portraits"/"sources.json").write_text(json.dumps(metadata,ensure_ascii=False,indent=2),encoding="utf-8")
     p=ROOT/"index.html";s=p.read_text(encoding="utf-8")
-    if 'src="/scientists/app-v1.js"' not in s: raise RuntimeError("Unexpected page version")
-    s=s.replace('src="/scientists/app-v1.js"','src="/scientists/app-v2.js"').replace('<script defer src="/scientists/app-v2.js">','<script defer src="/scientists/portrait-sources-v2.js"></script><script defer src="/scientists/app-v2.js">').replace('href="/scientists/style-v1.css"','href="/scientists/style-v2.css"')
-    s=s.replace('data-release="atlas-scientists-2"','data-release="atlas-portraits-1"')
+    if 'src="/scientists/app-v2.js"' not in s: raise RuntimeError("Unexpected page version")
+    s=s.replace('href="/scientists/style-v2.css"','href="/scientists/style-v3.css"')
+    s=re.sub(r'(src="/atlas-update-v2\.js" data-release=")[^"]+(")',r'\g<1>atlas-portraits-2\2',s)
     p.write_text(s,encoding="utf-8")
     for page in ["index.html","assistant.html","daily/index.html","what-if/index.html"]:
         p=Path(page)
         source=p.read_text(encoding="utf-8")
-        updated=re.sub(r'(src="/atlas-update-v2\.js" data-release=")[^"]+(")',r'\g<1>atlas-portraits-1\2',source)
+        updated=re.sub(r'(src="/atlas-update-v2\.js" data-release=")[^"]+(")',r'\g<1>atlas-portraits-2\2',source)
         if updated!=source: p.write_text(updated,encoding="utf-8")
-    Path("atlas-release.json").write_text('{"version":"atlas-portraits-1"}\n',encoding="utf-8")
+    Path("atlas-release.json").write_text('{"version":"atlas-portraits-2"}\n',encoding="utf-8")
 if __name__=="__main__":main()
