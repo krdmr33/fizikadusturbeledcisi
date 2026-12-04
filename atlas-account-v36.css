@@ -17,3 +17,18 @@ body:has(#pa-account) :is(.top-actions,.pa21-header-actions){margin-right:53px}
 #pa-account-trigger>svg,#pa-account-trigger>img{position:absolute!important;inset:0!important;margin:auto!important;width:32px!important;height:32px!important;max-width:none!important;max-height:none!important;}
 #pa-account-trigger>img:not([hidden]){display:block!important;z-index:1;}
 #pa-account-trigger:has(>img:not([hidden]))>svg,#pa-account-trigger>svg[hidden],#pa-account-trigger>img[hidden]{display:none!important;}
+
+/* Reserve the fixed account button's lane, including on small screens. */
+body:has(> #pa-account:not([hidden])) > header{padding-inline-end:max(72px,calc((100% - 1160px)/2))!important;box-sizing:border-box}
+body:has(> #pa-account:not([hidden])) > header .top{min-width:0;box-sizing:border-box}
+@media(max-width:760px){
+ body:has(> #pa-account:not([hidden])) > header{padding-inline-end:max(66px,calc(env(safe-area-inset-right) + 60px))!important;min-height:62px;gap:8px;}
+ body:has(> #pa-account:not([hidden])) > header > a{min-width:0;flex:1 1 auto;overflow-wrap:anywhere;}
+ body:has(> #pa-account:not([hidden])) > header > label{flex:0 0 auto;max-width:100%;}
+ body:has(> #pa-account:not([hidden])) > header > .selectors{flex:1 1 100%;min-width:0;max-width:100%;flex-wrap:wrap;}
+ body:has(> #pa-account:not([hidden])) > header .top{padding-inline-end:0!important;}
+ body:has(> #pa-account:not([hidden])) > header .top-actions{margin-inline-end:0!important;min-width:0;max-width:100%;flex-wrap:wrap;}
+ body:has(> #pa-account:not([hidden])) #pa20-header .pa21-header-actions{margin-right:0!important;min-width:0;flex-wrap:wrap;}
+ body:has(> #pa-account:not([hidden])) #pa20-header{flex-wrap:wrap;min-height:62px;}
+}
+@media(max-width:380px){body:has(> #pa-account:not([hidden])) > header > label{margin-inline-start:0;}}
