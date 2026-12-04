@@ -1,3 +1,4 @@
+import releaseInfo from "../atlas-release.json";
 import {account} from "./atlas-account.mjs";
 // Same-origin, text-only educational AI. No credentials or chat logs.
 const MODELS = [{id:"@cf/google/gemma-4-26b-a4b-it",name:"Gemma 4"},{id:"@cf/zai-org/glm-4.7-flash",name:"GLM 4.7 Flash"}];
@@ -85,6 +86,12 @@ async function infer(env,messages){
 export default {
  async fetch(request, env) {
   const url=new URL(request.url);
+  if(url.pathname==="/atlas-release.json"){
+   const headers={"Cache-Control":"no-store, max-age=0","Content-Type":"application/json; charset=utf-8","X-Content-Type-Options":"nosniff"};
+   if(request.method==="HEAD")return new Response(null,{headers});
+   if(request.method!=="GET")return new Response(null,{status:405,headers:{...headers,"Allow":"GET, HEAD"}});
+   return new Response(JSON.stringify({version:releaseInfo.version}),{headers});
+  }
   if(url.pathname.startsWith("/api/account/"))return account(request,env);
   if(url.pathname!=="/api/atlas-ai")return env.ASSETS.fetch(request);
   const {allowed,backup}=access(request,url);
