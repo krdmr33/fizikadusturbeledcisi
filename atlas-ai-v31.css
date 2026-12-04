@@ -26,3 +26,6 @@
 #pa32-fair-close{border:0;background:transparent;color:#d6f1e2;font-size:24px;font-weight:400;cursor:pointer;padding:0;align-self:start}
 @media(max-width:600px){#pa32-fair-toast{width:min(94vw,420px);padding:12px;gap:9px;grid-template-columns:36px minmax(0,1fr) 22px}#pa32-fair-toast .pa32-fair-icon{width:36px;height:36px}#pa32-fair-title{font-size:13px}}
 @media(prefers-reduced-motion:reduce){#pa32-fair-toast{animation:none}}
+
+#pa33-diagnostic{grid-column:1/-1;color:var(--fg);font-size:11px;opacity:.77;margin:0;overflow-wrap:anywhere}
+#pa33-diagnostic[hidden]{display:none!important}

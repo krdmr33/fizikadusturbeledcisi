@@ -55,7 +55,7 @@ const PA30 = (() => {
     if(!informal.test(s))s=s.replace(/^(?:ae|ay|ala|qaqa|qaqas|qardas|dostum|bro|brat|kanka|abi|hey|ey) +(?=\S)/u,'').replace(/ +(?:qaqa|qardas|dostum|bro|kanka|abi)$/u,'');
     const short=words(s);
     const askIntro={
-      az:/^(?:salam )?(?:senden |sene )?(?:fizikaya aid |fizikadan |fizika ile bagli )?(?:bir )?sual (?:sorusmaq|vermek) isteyirem$/u,
+      az:/^(?:salam )?(?:senden |sene )?(?:fizikaya aid |fizikadan |fizika ile bagli )?(?:bir )?(?:sual|sey) (?:(?:sorusmaq|vermek) ist(?:e|i)yirem|sorusacam|sorusacagam)$/u,
       en:/^(?:(?:hello|hi|hey) )?(?:i (?:have|want to ask|would like to ask) (?:you )?(?:a )?(?:physics question|question about physics|question))$/u,
       tr:/^(?:merhaba |selam )?(?:sana )?(?:fizikle ilgili |fizik hakkinda )?(?:bir )?soru sormak istiyorum$/u,
       ru:/^(?:привет )?(?:я )?(?:хочу задать|можно задать|у меня) (?:тебе )?вопрос(?: по физике)?$/u,

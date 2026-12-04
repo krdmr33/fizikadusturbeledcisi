@@ -2,11 +2,23 @@
 const MODELS = [{id:"@cf/google/gemma-4-26b-a4b-it",name:"Gemma 4"},{id:"@cf/zai-org/glm-4.7-flash",name:"GLM 4.7 Flash"}];
 const LANGS = {az:"Azerbaijani",en:"English",ru:"Russian",tr:"Turkish",fr:"French"};
 const MAX_BODY = 10000;
+const SITE_ORIGIN = "https://physatlasphysics.com";
+const WORKER_ORIGIN = "https://physatlas.seidbro2000.workers.dev";
+const VERSION = "33";
+function access(request,url){
+ const origin=request.headers.get("origin"), site=request.headers.get("sec-fetch-site");
+ // Only our own website may use the production Worker origin as a backup.
+ const backup=url.origin===WORKER_ORIGIN&&origin===SITE_ORIGIN;
+ const same=(origin===url.origin||((!origin||origin==="null")&&site==="same-origin"))&&site!=="cross-site";
+ return {allowed:same||backup,backup,origin};
+}
 let quotaUntil = 0;
 const utcReset = () => (Math.floor(Date.now()/86400000)+1)*86400000;
-const json = (value, status = 200) => Response.json(value, {status, headers:{
-  "Cache-Control":"no-store", "X-Content-Type-Options":"nosniff"
-}});
+function responseHeaders(cors){
+ const headers={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff","X-Atlas-Version":VERSION,"Vary":"Origin"};
+ if(cors){headers["Access-Control-Allow-Origin"]=SITE_ORIGIN;headers["Access-Control-Expose-Headers"]="X-Atlas-Version";}
+ return headers;
+}
 const privateData = /[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+?\d[\s().-]*){10,}|(?:password|parol|şifrə|mot de passe|пароль)\s*[:=]/iu;
 const safety = {
  az:"Bu mövzuda təhlükəli və ya şəxsi təlimat verə bilmirəm. Fizika anlayışını təhlükəsiz, nəzəri səviyyədə izah edə bilərəm. Əgər özünə və ya başqasına zərər vermək fikrin varsa, etibar etdiyin bir böyüklə danış; təcili təhlükə zamanı yerli təcili yardıma müraciət et.",
@@ -54,7 +66,7 @@ async function infer(env,messages){
  for(let idx=0;idx<order.length;idx++){
   const model=order[idx];
   try{
-   const result=await env.AI.run(model.id,{messages,max_completion_tokens:1600,chat_template_kwargs:{enable_thinking:false},temperature:0.3,stream:false,store:false},{rejectIfBusy:true});
+   const result=await env.AI.run(model.id,{messages,max_completion_tokens:1600,chat_template_kwargs:{enable_thinking:false},temperature:0.3,stream:false,store:false},{rejectIfBusy:idx===0});
    if(result?.errors?.length||result?.success===false)throw result;
    const raw=result?.choices?.[0]?.message?.content??result?.response??result?.result?.response;
    let answer=typeof raw==="string"?raw.replace(/<think>[\s\S]*?<\/think>/gi,"").replace(/\*\*/g,"").trim().slice(0,5500):"";
@@ -73,20 +85,28 @@ export default {
  async fetch(request, env) {
   const url=new URL(request.url);
   if(url.pathname!=="/api/atlas-ai")return env.ASSETS.fetch(request);
-  if(request.method!=="POST")return json({error:"method"},405);
-  if(request.headers.get("origin")!==url.origin || request.headers.get("sec-fetch-site")==="cross-site")return json({error:"origin"},403);
-  if(!/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type")||""))return json({error:"type"},415);
-  let data; try {data=await limitedBody(request)} catch {return json({error:"invalid"},400)}
-  if(!data || typeof data!=="object" || !Object.hasOwn(LANGS,data.lang) || typeof data.question!=="string" || !data.question.trim() || data.question.length>1200)return json({error:"invalid"},400);
+  const {allowed,backup}=access(request,url);
+  const json=(value,status=200)=>Response.json(value,{status,headers:responseHeaders(backup)});
+  const fail=(error,diagnostic,status,extra={})=>json({error,diagnostic,...extra},status);
+  if(request.method==="GET"&&url.searchParams.get("health")==="1")return json({service:"physatlas-ai",version:Number(VERSION),available:!!env.AI&&!!env.ATLAS_RATE});
+  if(request.method==="OPTIONS"){
+   if(!backup||request.headers.get("access-control-request-method")!=="POST"||!((request.headers.get("access-control-request-headers")||"").split(",").every(x=>!x.trim()||x.trim().toLowerCase()==="content-type")))return fail("origin","PA-PREFLIGHT",403);
+   return new Response(null,{status:204,headers:{...responseHeaders(true),"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type","Access-Control-Max-Age":"300"}});
+  }
+  if(request.method!=="POST")return fail("method","PA-METHOD-405",405);
+  if(!allowed)return fail("origin","PA-ORIGIN-403",403);
+  if(!/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type")||""))return fail("type","PA-TYPE-415",415);
+  let data; try {data=await limitedBody(request)} catch {return fail("invalid","PA-INVALID-400",400)}
+  if(!data || typeof data!=="object" || !Object.hasOwn(LANGS,data.lang) || typeof data.question!=="string" || !data.question.trim() || data.question.length>1200)return fail("invalid","PA-INVALID-400",400);
   const question=data.question.trim(), lang=data.lang;
-  if(privateData.test(question))return json({error:"private"},400);
+  if(privateData.test(question))return fail("private","PA-PRIVATE-400",400);
   if(dangerous.test(question))return json({answer:safety[lang],mode:"safety"});
-  if(Date.now()<quotaUntil)return json({error:"quota",resetAt:quotaUntil},429);
-  if(!env.AI || !env.ATLAS_RATE)return json({error:"unavailable"},503);
+  if(Date.now()<quotaUntil)return fail("quota","PA-QUOTA-429",429,{resetAt:quotaUntil});
+  if(!env.AI || !env.ATLAS_RATE)return fail("unavailable","PA-BINDING-503",503);
   try {
    const key=request.headers.get("CF-Connecting-IP")||"unknown";
    const rate=await env.ATLAS_RATE.limit({key});
-   if(!rate.success)return json({error:"rate",retryAfter:60},429);
+   if(!rate.success)return fail("rate","PA-RATE-429",429,{retryAfter:60});
    const messages=[{role:"system",content:prompt(lang)}];
    if(Array.isArray(data.history)){
     for(const pair of data.history.slice(-2)){
@@ -106,10 +126,10 @@ export default {
    }
    return json({answer,mode:"ai",model,truncated});
   }catch(error){
-   if(isQuota(error)){quotaUntil=utcReset();return json({error:"quota",resetAt:quotaUntil},429)}
+   if(isQuota(error)){quotaUntil=utcReset();return fail("quota","PA-QUOTA-429",429,{resetAt:quotaUntil})}
    const {code,status}=errorInfo(error);
    console.warn("Atlas AI availability",{code:code||"unknown",status:Number.isFinite(status)?status:0});
-   return json({error:"unavailable"},503);
+   return fail("unavailable",code?"PA-AI-"+code:"PA-AI-503",503);
   }
  }
 };

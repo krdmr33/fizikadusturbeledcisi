@@ -3,6 +3,7 @@
   "compatibility_date": "2026-12-03",
   "workers_dev": true,
   "main": "workers/atlas-ai.mjs",
+  "observability": {"enabled":true,"logs":{"enabled":true,"invocation_logs":false,"head_sampling_rate":1}},
   "ai": {"binding": "AI"},
   "ratelimits": [{"name":"ATLAS_RATE","namespace_id":"31001","simple":{"limit":6,"period":60}}],
   "assets": {

@@ -16,6 +16,11 @@ const fair={
  fr:["Un accès équitable à l’IA","Le quota gratuit quotidien est partagé entre tous. Pose des questions de physique claires et courtes ; le mode local sert aussi aux salutations et aux calculs simples.","Réessayer l’IA"]
 };
 const $=id=>document.getElementById(id);
+const BACKUP_API="https://physatlas.seidbro2000.workers.dev/api/atlas-ai";
+const diagLabel={az:"Xəta kodu",en:"Error code",tr:"Hata kodu",ru:"Код ошибки",fr:"Code d’erreur"};
+let lastDiag="",lastFailed="",retryHandler=null;
+function clearFailure(){lastDiag="";lastFailed=""}
+
 let enabled=false, lang="az", state="ready", until=0, busy=false, history=[], active=null, toastTimer=null, restoreTimer=null;
 let toastKey="",currentModel="Gemma 4",fairShown=false,fairTimer=null;
 try{enabled=sessionStorage.getItem("pa31-cloud-opt-in")==="yes";const saved=Number(sessionStorage.getItem("pa31-quota-reset")||0);if(saved>Date.now()){state="quota";until=saved;toastKey="quota:"+saved}fairShown=sessionStorage.getItem("pa32-fair-seen")==="yes"}catch{}
@@ -33,7 +38,8 @@ function render(){
  const msg=state==="quota"?c.quota+" — "+c.reset:state==="rate"?c.rateDesc:state==="error"?c.errorDesc:enabled?c.active+" "+c.intro:c.intro+" "+c.active;
  setText("pa31-mode-detail",msg);
  const toggle=$("pa31-ai-toggle");if(toggle){toggle.textContent=enabled?c.disable:c.enable;toggle.disabled=busy;toggle.setAttribute("aria-pressed",String(enabled))}
- const retry=$("pa32-ai-retry");if(retry){retry.hidden=!(enabled&&state==="error"&&!busy);retry.textContent=fair[lang][2]}
+ const retry=$("pa32-ai-retry");if(retry){retry.hidden=!(enabled&&lastFailed&&!busy&&state!=="quota"&&state!=="rate");retry.textContent=fair[lang][2]}
+ const diagnostic=$("pa33-diagnostic");if(diagnostic){diagnostic.hidden=!(enabled&&lastDiag);diagnostic.textContent=lastDiag?diagLabel[lang]+": "+lastDiag:""}
  setText("status",blocked||!enabled?c.local:aiName());setText("footer",c.footer);setText("sideText",c.side);setText("disclaimer",c.disclaimer);
 }
 function hideFair(){const n=$("pa32-fair-toast");if(n)n.hidden=true;clearTimeout(fairTimer)}
@@ -60,20 +66,20 @@ function cooldown(next, ms, resetAt){
  const c=words();
  if(next==="quota"){try{sessionStorage.setItem("pa31-quota-reset",String(until))}catch{}notify(c.quota,c.reset,"quota:"+until)}
  else if(next==="rate")notify(c.rate,c.rateDesc);
- else notify(c.error,c.errorDesc);
+ else notify(c.error,c.errorDesc+(lastDiag?" · "+lastDiag:""));
 }
-function clear(){history=[];if(active)active.abort();active=null;busy=false;render()}
+function clear(){clearFailure();history=[];if(active)active.abort();active=null;busy=false;render()}
 function sync(next){if(copy[next]&&next!==lang){clear();lang=next;hideFair()}render()}
 function init(){
  const toggle=$("pa31-ai-toggle"),close=$("pa31-toast-close"),fairClose=$("pa32-fair-close"),retry=$("pa32-ai-retry");
  if(toggle)toggle.addEventListener("click",()=>{
   if(busy)return;
-  enabled=!enabled;history=[];if(!enabled){hideFair();currentModel="Gemma 4"}
+  enabled=!enabled;history=[];if(!enabled){clearFailure();hideFair();currentModel="Gemma 4"}
   try{sessionStorage.setItem("pa31-cloud-opt-in",enabled?"yes":"no")}catch{}
   render();if(enabled)showFair();
  });
  if(fairClose)fairClose.addEventListener("click",hideFair);
- if(retry)retry.addEventListener("click",()=>{if(enabled&&state==="error"&&!busy){state="ready";until=0;clearTimeout(restoreTimer);render()}});
+ if(retry)retry.addEventListener("click",()=>{if(enabled&&lastFailed&&!busy&&state!=="quota"&&state!=="rate"){const q=lastFailed;state="ready";until=0;clearTimeout(restoreTimer);render();if(retryHandler)retryHandler(q)}});
  if(close)close.addEventListener("click",()=>{const n=$("pa31-toast");if(n)n.hidden=true;clearTimeout(toastTimer)});
  document.addEventListener("visibilitychange",render);render();if(enabled)showFair();if(until>Date.now())restoreTimer=setTimeout(render,Math.max(100,until-Date.now()+50));
 }
@@ -87,23 +93,37 @@ async function ask(question, language){
  const controller=new AbortController(); active=controller; busy=true;render();
  const timeout=setTimeout(()=>controller.abort("timeout"),50000);
  try{
-  const response=await fetch("/api/atlas-ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question,lang,history}),signal:controller.signal,cache:"no-store"});
-  const result=await response.json();
+  const body=JSON.stringify({question,lang,history});
+  const options={method:"POST",headers:{"Content-Type":"application/json"},body,signal:controller.signal,cache:"no-store",credentials:"same-origin"};
+  let response=await fetch("/api/atlas-ai",options);
+  // A static host or an old DNS/redirect path can reject POST. Only recover
+  // from a definite routing failure, never repeat quota/rate/permission errors.
+  if([404,405].includes(response.status)&&response.headers?.get?.("cf-mitigated")!=="challenge"&&window.location?.origin==="https://physatlasphysics.com"){
+   if(controller!==active)return null;
+   response=await fetch(BACKUP_API,{...options,credentials:"omit",mode:"cors",redirect:"error"});
+  }
+  let result;try{result=await response.json()}catch{}
+  if(controller!==active)return null;
+  if(!result||typeof result!=="object"){
+   const status=Number(response.status)||0;
+   lastDiag=(response.headers?.get?.("cf-mitigated")==="challenge"?"PA-EDGE-":"PA-HTTP-")+status;
+   lastFailed=question;cooldown("error",15000);return null;
+  }
   if(controller!==active)return null;
   if(response.ok&&typeof result.answer==="string"&&["ai","safety"].includes(result.mode)){
-   state="ready";until=0;toastKey="";
+   clearFailure();state="ready";until=0;toastKey="";
    if(result.mode==="ai"){currentModel=modelName(result.model)}
    if(result.mode==="ai"&&!result.truncated){history.push({q:question.slice(0,600),a:result.answer.slice(0,800)});history=history.slice(-2)}
    return result;
   }
-  if(result.error==="quota"&&Number.isFinite(result.resetAt)&&result.resetAt>Date.now())cooldown("quota",0,result.resetAt);
-  else if(result.error==="rate")cooldown("rate",60000);
-  else if(result.error==="private"){notify(c.private,c.privateDesc);return {answer:c.privateDesc,mode:"safety"}}
-  else cooldown("error",15000);
+  if(result.error==="quota"&&Number.isFinite(result.resetAt)&&result.resetAt>Date.now()){clearFailure();cooldown("quota",0,result.resetAt)}
+  else if(result.error==="rate"){clearFailure();cooldown("rate",60000)}
+  else if(result.error==="private"){clearFailure();notify(c.private,c.privateDesc);return {answer:c.privateDesc,mode:"safety"}}
+  else {lastDiag=typeof result.diagnostic==="string"&&/^PA-[A-Z0-9-]{1,40}$/.test(result.diagnostic)?result.diagnostic:"PA-HTTP-"+(Number(response.status)||0);lastFailed=question;cooldown("error",15000)}
   return null;
- }catch(error){if(controller===active)cooldown("error",15000);return null}
+ }catch(error){if(controller===active){lastDiag=controller.signal.reason==="timeout"?"PA-TIMEOUT":"PA-NETWORK";lastFailed=question;cooldown("error",15000)}return null}
  finally{clearTimeout(timeout);if(controller===active){active=null;busy=false;render()}}
 }
-window.PA31AI={init,sync,ask,clear,label(mode,model){const c=words();return mode==="ai"?c.aiReply.replace("Gemma 4",modelName(model||currentModel)):mode==="safety"?c.safetyReply:c.localReply}};
+window.PA31AI={init,sync,ask,clear,setRetryHandler(fn){retryHandler=fn},label(mode,model){const c=words();return mode==="ai"?c.aiReply.replace("Gemma 4",modelName(model||currentModel)):mode==="safety"?c.safetyReply:c.localReply}};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
