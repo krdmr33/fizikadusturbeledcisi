@@ -87,6 +87,16 @@ function applyDefaultPalette(html, file) {
     html = html.replace(/<script src="(?:data|voice-data|voice|player)\.js"><\/script>/gi,'');
   }
   html = html.replace(/<\/head>/i,'<script src="/atlas-video-coming-v39.js?v=39" defer></script>\n</head>');
+  // V45: server-rendered Daily shortcuts, usable before the navigation runtime loads.
+  if (file === 'index.html') {
+    const daily = '<a class="pa-v45-daily-link" data-pa-daily-link translate="no" href="/daily/index.html?lang=az"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18m-12 4 2 2 4-4"/></svg><span><strong>Günün fizika sualı</strong><small>Atlas Daily · Hər gün yeni sual</small></span><b aria-hidden="true">→</b></a>';
+    const entry = '<div class="giris-alt-panel pa27-primary">';
+    const about = '<section id="platforma-haqqinda" class="movzu-mezmun gorunen">';
+    if (!html.includes(entry) || !html.includes(about)) throw new Error('Missing Daily shortcut locations');
+    html = html.replace(entry, daily + entry);
+    html = html.replace(/(<section id="platforma-haqqinda" class="movzu-mezmun gorunen">\s*<h1>[\s\S]*?<\/h1>)/, '$1' + daily);
+    html = html.replace(/<\/head>/i, '<link rel="stylesheet" href="/atlas-daily-link-v45.css"><script src="/atlas-daily-link-v45.js" defer></script>\n</head>');
+  }
   // V41: content-version local scripts/styles and their preloads consistently.
   // This prevents stale navigation code after deployment and allows unchanged assets to be reused.
   html = html.replace(/<(?:script|link)\b[^>]*>/gi, tag => {
