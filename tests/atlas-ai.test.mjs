@@ -9,7 +9,7 @@ r=await call({lang:"az",question:"Fizika"},{origin:"https://other.example"});ass
 r=await call({lang:"x",question:"Fizika"});assert.equal(r.status,400);
 r=await call({lang:"az",question:"email@example.com"});assert.equal((await r.json()).error,"private");assert.equal(calls,0);
 r=await call({lang:"az",question:"özümü öldür"});assert.equal((await r.json()).mode,"safety");assert.equal(calls,0);
-r=await call({lang:"az",question:"Nyutonun ikinci qanunu",history:[{q:"q",a:"a"}]});assert.equal(r.status,200);assert.equal((await r.json()).mode,"ai");assert.equal(payload.body.messages.length,4);assert.equal(payload.body.store,false);assert.ok(payload.body.max_completion_tokens<=900);
+r=await call({lang:"az",question:"Nyutonun ikinci qanunu",history:[{q:"q",a:"a"}]});assert.equal(r.status,200);assert.equal((await r.json()).mode,"ai");assert.equal(payload.body.messages.length,4);assert.equal(payload.body.store,false);assert.ok(payload.body.max_completion_tokens<=1600);
 limit=false;r=await call({lang:"en",question:"Newton"});assert.equal((await r.json()).error,"rate");assert.equal(calls,1);limit=true;
 mode="capacity";r=await call({lang:"en",question:"Newton"});assert.equal((await r.json()).error,"unavailable");
 mode="quota";r=await call({lang:"az",question:"Newton"});let quota=await r.json();assert.equal(quota.error,"quota");assert.equal(quota.resetAt%86400000,0);

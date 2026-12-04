@@ -70,7 +70,7 @@ async function ask(question, language){
   if(controller!==active)return null;
   if(response.ok&&typeof result.answer==="string"&&["ai","safety"].includes(result.mode)){
    state="ready";until=0;toastKey="";
-   if(result.mode==="ai"){history.push({q:question.slice(0,600),a:result.answer.slice(0,800)});history=history.slice(-2)}
+   if(result.mode==="ai"&&!result.truncated){history.push({q:question.slice(0,600),a:result.answer.slice(0,800)});history=history.slice(-2)}
    return result;
   }
   if(result.error==="quota"&&Number.isFinite(result.resetAt)&&result.resetAt>Date.now())cooldown("quota",0,result.resetAt);
