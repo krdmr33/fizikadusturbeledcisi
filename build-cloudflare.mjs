@@ -55,6 +55,19 @@ function applyDefaultPalette(html, file) {
   html = html.replace('atlas-ai-v31.js?v=35','atlas-ai-v31.js?v=36');
   // Load account styles before first paint and version the assets to invalidate stale caches.
   html = html.replace(/<\/head>/i, '<link rel="stylesheet" href="/atlas-account-v36.css?v=363">\n<script src="/atlas-account-v36.js?v=363" defer></script>\n</head>');
+  // V37: discover local parser-blocking scripts before the large body is parsed.
+  // Keep execution order unchanged, including inline scripts and their CSP hashes.
+  if (file === 'index.html') {
+    const preloads = new Set();
+    for (const match of html.matchAll(/<script\b[^>]*>/gi)) {
+      const tag = match[0];
+      if (/\b(?:async|defer)\b/i.test(tag)) continue;
+      const src = tag.match(/\bsrc=["'](\.\/atlas-[a-z0-9._-]+\.js(?:\?v=\d+)?)["']/i)?.[1];
+      if (src) preloads.add(src);
+    }
+    const hints = [...preloads].slice(0, 6).map(src => '<link rel="preload" as="script" href="' + src + '">').join('\n');
+    html = html.replace('</head>', hints + '\n</head>');
+  }
   return html;
 }
 const redirects = [];
