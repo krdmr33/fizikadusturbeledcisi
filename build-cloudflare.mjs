@@ -130,7 +130,7 @@ function applyDefaultPalette(html, file) {
   // The existing navigation and language handlers still run in their original order.
   if (file === 'index.html') {
     const routeBoot = '(()=>{const p=new URLSearchParams(location.search);if(!["home","topics","search","atlas","more"].includes(p.get("nav"))&&!p.get("topic")&&!["vahidler","cihazlar"].includes(p.get("assistSection"))&&p.get("assistantFeedback")!=="1")return;const root=document.documentElement;root.classList.add("pa-route-pending");const reveal=()=>root.classList.remove("pa-route-pending");const nav=["home","topics","search","atlas","more"].includes(p.get("nav"));if(nav){document.addEventListener("physatlas:initialnavready",reveal,{once:true})}else{const ready=()=>setTimeout(reveal,0);if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready,{once:true});else ready()}setTimeout(reveal,20000)})();';
-    const routeCss = 'html.pa-route-pending :is(#giris-sehifesi,#esas-tetbiq,#pa20-nav){visibility:hidden!important;opacity:0!important;pointer-events:none!important}';
+    const routeCss = 'html.pa-route-pending body :is(#giris-sehifesi,#esas-tetbiq,nav#pa20-nav){visibility:hidden!important;opacity:0!important;pointer-events:none!important}';
     const routeHash = 'sha256-' + createHash('sha256').update(routeBoot).digest('base64');
     if (hasCsp) {
       const before = html;
