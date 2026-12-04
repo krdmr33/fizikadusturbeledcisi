@@ -69,6 +69,23 @@ function applyDefaultPalette(html, file) {
     html = html.replace('</head>', hints + '\n</head>');
   }
   html = html.replace(/<\/head>/i, '<link rel="stylesheet" href="/atlas-toast-v38.css?v=38">\n<script src="/atlas-toast-v38.js?v=38" defer></script>\n</head>');
+  // Temporarily pause unfinished video explanations without deleting source media.
+  // Keep the navigation cards visible and localized, but non-interactive.
+  html = html.replace(/<a\b([^>]*class="[^"]*\bpa-v18-cartoon-link\b[^"]*"[^>]*)>([\s\S]*?)<\/a>/gi, (all, attrs, body) => {
+    const lang = html.match(/<html\b[^>]*\blang="([a-z]{2})"/i)?.[1] || 'az';
+    const labels = {az:['Video izahlar yaxında','Hazırlanır'],en:['Video explanations coming soon','In preparation'],tr:['Video anlatımlar yakında','Hazırlanıyor'],ru:['Видеоуроки скоро','В разработке'],fr:['Explications vidéo bientôt','En préparation']};
+    const [title, subtitle] = labels[lang] || labels.az;
+    attrs = attrs.replace(/\s+href="[^"]*"/gi,'').replace(/\s+data-cartoon-topic="[^"]*"/gi,'');
+    body = body.replace(/<strong>[\s\S]*?<\/strong>/i,'<strong>'+title+'</strong>').replace(/<small>[\s\S]*?<\/small>/i,'<small>'+subtitle+'</small>').replace(/<b\b[^>]*>[\s\S]*?<\/b>/i,'<b aria-hidden="true">…</b>');
+    return '<div'+attrs.replace(/\bpa-v18-cartoon-link\b/,'pa-video-coming-soon')+' role="status">'+body+'</div>';
+  });
+  html = html.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, style => style.replace(/\.pa-v18-cartoon-link\b/g, ':is(.pa-v18-cartoon-link,.pa-video-coming-soon)'));
+  // Keep the old video URL usable as a localized coming-soon screen, not a player.
+  if (file === 'videos/index.html') {
+    html = html.replace(/<main>[\s\S]*?<\/main>/i,'<main><section class="hero"><span class="eyebrow">PHYSATLAS</span><h1 id="pa-video-coming-title">Video izahlar yaxında</h1><p id="pa-video-coming-sub">Hazırlanır</p><a class="back" href="../index.html" id="backLink">Düsturlara qayıt</a></section></main>');
+    html = html.replace(/<script src="(?:data|voice-data|voice|player)\.js"><\/script>/gi,'');
+  }
+  html = html.replace(/<\/head>/i,'<script src="/atlas-video-coming-v39.js?v=39" defer></script>\n</head>');
   return html;
 }
 const redirects = [];
