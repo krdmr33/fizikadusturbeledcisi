@@ -47,11 +47,11 @@ function applyDefaultPalette(html, file) {
   // Sync only explicitly identified personal-progress scripts, not general browser storage.
   if (file === 'index.html') {
     html = html.replace(/(<script id="(?:pa-features|pa26-enhancement)">)([\s\S]*?)(<\/script>)/g, (all, start, code, end) => {
-      let next = code.replace(/\blocalStorage\./g, 'window.AtlasProgress.');
+      let next = code.replace(/\blocalStorage\./g, '(window.AtlasProgress||localStorage).');
       if (start.includes('pa-features')) {
         const hook = 'window.paRefreshFavorites=()=>{if(!paLanguageBatching)h()}';
         if (!next.includes(hook)) throw new Error('Atlas Sync favorites hook missing');
-        next = next.replace(hook, hook + ';document.addEventListener("physatlas:progresschange",()=>{r=i(e);n=i(a);u=Object.create(null);try{const data=JSON.parse(window.AtlasProgress.getItem(k)||"{}");for(const[key,value]of Object.entries(data))if(typeof value==="string")u[key]=value}catch{}document.querySelectorAll(".pa-note").forEach(node=>{const field=node.querySelector("textarea");if(field)field.value=u[node.dataset.noteKey]||""});h()})');
+        next = next.replace(hook, hook + ';document.addEventListener("physatlas:progresschange",()=>{r=i(e);n=i(a);u=Object.create(null);try{const data=JSON.parse((window.AtlasProgress||localStorage).getItem(k)||"{}");for(const[key,value]of Object.entries(data))if(typeof value==="string")u[key]=value}catch{}document.querySelectorAll(".pa-note").forEach(node=>{const field=node.querySelector("textarea");if(field)field.value=u[node.dataset.noteKey]||""});h()})');
       } else {
         const hook = 'document.addEventListener("physatlas:languagechange",()=>queueMicrotask(v));v();';
         if (!next.includes(hook)) throw new Error('Atlas Sync reading hook missing');
@@ -65,6 +65,28 @@ function applyDefaultPalette(html, file) {
       return start + next + end;
     });
     for(const [before,after] of hashes) html=html.replaceAll(before,after);
+  }
+  // Keep the five-language privacy statement consistent with optional account sync.
+  if (file === 'index.html') {
+    const privacy = {"az":"Hesab yaratmaq məcburi deyil. Google girişi və Atlas Sync aktiv olduqda qeydlər, seçilmişlər, mövzu tarixçəsi, oxuma mövqeyi, Streak və gündəlik sual nəticələri Cloudflare məlumat bazasında hesabınıza bağlı saxlanılır. İlk köçürmə seçimlidir; qonaq məlumatları cihazda qalır. Təsdiqlənməmiş dəyişikliklər cihazda müvəqqəti saxlanıla bilər. Dil və tema yerli yaddaşda qalır. Qeydlərə həssas məlumat yazmayın. Bulud AI aktiv edilərsə sualınız və son iki qısa AI mesaj cütü cavab üçün Cloudflare-ə göndərilir. Assistantda şəxsi məlumat yazmayın.","en":"An account is optional. When Google sign-in and Atlas Sync are active, notes, favorites, topic history, reading position, streak and daily question results are stored in a Cloudflare database linked to your account. Initial import is optional; guest data stays on the device. Unconfirmed changes may be temporarily stored on the device. Language and theme remain local. Do not enter sensitive data in notes. If cloud AI is enabled, your question and up to two recent short exchanges are sent to Cloudflare for a response. Do not enter personal information in the assistant.","tr":"Hesap isteğe bağlıdır. Google girişi ve Atlas Sync etkin olduğunda notlar, favoriler, konu geçmişi, okuma konumu, seri ve günlük soru sonuçları hesabınıza bağlı Cloudflare veritabanında saklanır. İlk aktarım isteğe bağlıdır; misafir verileri cihazda kalır. Onaylanmamış değişiklikler geçici olarak cihazda saklanabilir. Dil ve tema yerelde kalır. Notlara hassas bilgi yazmayın. Bulut AI etkinse sorunuz ve en fazla iki kısa konuşma yanıt için Cloudflare'e gönderilir. Asistana kişisel bilgi yazmayın.","ru":"Учётная запись необязательна. При активных входе Google и Atlas Sync заметки, избранное, история тем, позиция чтения, серия и результаты ежедневных вопросов сохраняются в базе Cloudflare, связанной с аккаунтом. Первичный перенос добровольный; гостевые данные остаются на устройстве. Неподтверждённые изменения могут временно храниться на устройстве. Язык и тема остаются локальными. Не вводите конфиденциальные сведения в заметки. При включении облачного ИИ вопрос и до двух коротких недавних обменов передаются Cloudflare для ответа. Не вводите личные данные в помощнике.","fr":"Le compte est facultatif. Lorsque la connexion Google et Atlas Sync sont actifs, les notes, favoris, historique, position de lecture, séries et résultats quotidiens sont conservés dans une base Cloudflare liée au compte. L’import initial est facultatif ; les données invité restent sur l’appareil. Les modifications non confirmées peuvent être conservées temporairement sur l’appareil. Langue et thème restent locaux. Ne saisissez pas de données sensibles dans les notes. Si l’IA cloud est activée, votre question et jusqu’à deux échanges courts récents sont transmis à Cloudflare pour la réponse. Ne saisissez pas de données personnelles dans l’assistant."};
+    const choices = {"az":"Brauzer yaddaşını silmək yerli məlumatları silir, hesabda təsdiqlənmiş məlumatları isə silmir. Hesab məlumatlarınızın silinməsi üçün saytın əlaqə kanalına müraciət edə bilərsiniz.","en":"Clearing browser storage removes local data, not confirmed account data. You can request deletion of account data through the site's contact channel.","tr":"Tarayıcı verilerini silmek yerel verileri siler; hesaba kaydedilmiş verileri silmez. Hesap verilerinin silinmesini iletişim kanalı üzerinden isteyebilirsiniz.","ru":"Очистка памяти браузера удаляет локальные данные, но не данные, сохранённые в аккаунте. Запросить удаление данных аккаунта можно через канал связи сайта.","fr":"Effacer le stockage du navigateur supprime les données locales, pas les données confirmées du compte. Vous pouvez demander la suppression des données du compte via le canal de contact du site."};
+    const hash = s => 'sha256-' + createHash('sha256').update(s).digest('base64');
+    let privacyHashes;
+    html = html.replace(/(<script id="pa-cookie-settings-script">)([\s\S]*?)(<\/script>)/, (all,start,code,end) => {
+      let next=code.replace(/processingText:\{[^}]*\}/, 'processingText:'+JSON.stringify(privacy));
+      next=next.replace(/choicesText:\{[^}]*\}/, old => {
+        const tail=old.slice('choicesText:'.length);
+        const langs=['az','en','ru','fr','tr'];
+        let result=tail;
+        for(const lang of langs)result=result.replace(new RegExp('('+lang+':"[^"]*)(")'), (m,a,b)=>a+' '+choices[lang].replace(/"/g,'\\"')+b);
+        return 'choicesText:'+result;
+      });
+      if(next===code)throw new Error('Atlas Sync privacy hook missing');
+      privacyHashes=[hash(code),hash(next)];return start+next+end;
+    });
+    if(privacyHashes){if(hasCsp&&!html.includes(privacyHashes[0]))throw new Error('Missing privacy CSP hash');html=html.replaceAll(...privacyHashes);}
+    html=html.replace(/(<p data-pa-privacy-text="processingText">)[\s\S]*?(<\/p>)/, '$1'+privacy.az+'$2');
+    html=html.replace(/(<p data-pa-privacy-text="choicesText">)([\s\S]*?)(<\/p>)/, '$1$2 '+choices.az+'$3');
   }
   // Load the adapter before scripts that access progress. It stays in guest mode until authentication.
   html = html.replace(/<\/head>/i, '<script src="/atlas-progress-v1.js"></script>\n</head>');
