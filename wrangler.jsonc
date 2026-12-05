@@ -34,5 +34,13 @@
     ],
     "html_handling": "none",
     "not_found_handling": "404-page"
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "ATLAS_PROGRESS",
+      "database_name": "physatlas-progress",
+      "database_id": "cfaae279-b97d-4fb1-821e-ba59a4387ceb",
+      "migrations_dir": "migrations"
+    }
+  ]
 }
