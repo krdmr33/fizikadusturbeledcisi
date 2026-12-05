@@ -16,16 +16,16 @@ btn.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke
 const svg=btn.firstChild,img=create("img",{alt:"",hidden:true,referrerPolicy:"no-referrer"});btn.append(img);
 img.addEventListener("error",()=>{img.hidden=true;svg.hidden=false});
 const title=create("h2"), note=create("p"), action=create("button",{type:"button"}), extra=create("p");
-panel.append(title,note,action,extra);root.append(btn,panel);document.body.append(root);
+panel.append(title,note,action,extra);root.append(btn,panel);document.body.append(root);if(window.AtlasProgress){extra.hidden=true;window.AtlasProgress.mount(panel)}
 let profile=null,ready=false,failed=false,loading=false;
 const initial=new URL(location.href), authError=initial.searchParams.get("atlasAccount")==="error";
 if(authError){initial.searchParams.delete("atlasAccount");history.replaceState(null,"",initial.href)}
 function render(){const t=lang();btn.setAttribute("aria-label",t[0]);btn.title=t[0];title.textContent=profile?.name||t[1];note.textContent=profile?.email||(failed?t[5]:authError?t[7]:ready?t[6]:t[4]);action.textContent=profile?t[3]:t[2];action.disabled=loading||(!ready&&!failed);extra.textContent=t[8];}
-async function load(){loading=true;render();try{const r=await fetch("/api/account/me",{cache:"no-store",credentials:"same-origin"});if(!r.ok)throw Error();const d=await r.json();ready=d.configured===true;profile=d.profile||null;failed=false;if(profile?.picture){if(img.src!==profile.picture){img.src=profile.picture;img.hidden=false;svg.hidden=true}}else{img.hidden=true;svg.hidden=false}}catch{failed=true;ready=false}finally{loading=false;render()}}
+async function load(){loading=true;render();try{const r=await fetch("/api/account/me",{cache:"no-store",credentials:"same-origin"});if(!r.ok)throw Error();const d=await r.json();ready=d.configured===true;profile=d.profile||null;failed=false;window.AtlasProgress?.connect(profile);if(profile?.picture){if(img.src!==profile.picture){img.src=profile.picture;img.hidden=false;svg.hidden=true}}else{img.hidden=true;svg.hidden=false}}catch{failed=true;ready=false}finally{loading=false;render()}}
 btn.addEventListener("click",()=>{panel.hidden=!panel.hidden;btn.setAttribute("aria-expanded",String(!panel.hidden));render();if(!panel.hidden&&failed)load()});
 document.addEventListener("click",e=>{if(!root.contains(e.target)){panel.hidden=true;btn.setAttribute("aria-expanded","false")}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!panel.hidden){panel.hidden=true;btn.setAttribute("aria-expanded","false");btn.focus()}});
-action.addEventListener("click",async()=>{if(!ready){load();return}if(!profile){location.assign("/api/account/start?return="+encodeURIComponent(location.pathname+location.search+location.hash));return}loading=true;render();try{const r=await fetch("/api/account/logout",{method:"POST",credentials:"same-origin"});if(!r.ok)throw Error();profile=null;img.hidden=true;svg.hidden=false;failed=false}catch{failed=true}finally{loading=false;render()}});
+action.addEventListener("click",async()=>{if(!ready){load();return}if(!profile){location.assign("/api/account/start?return="+encodeURIComponent(location.pathname+location.search+location.hash));return}loading=true;render();try{await window.AtlasProgress?.flush();const r=await fetch("/api/account/logout",{method:"POST",credentials:"same-origin"});if(!r.ok)throw Error();await window.AtlasProgress?.disconnect();profile=null;img.hidden=true;svg.hidden=false;failed=false}catch{failed=true}finally{loading=false;render()}});
 new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
 render();load();if(authError){panel.hidden=false;btn.setAttribute("aria-expanded","true")}
 })();
