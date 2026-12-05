@@ -24,7 +24,7 @@ const extra={
  fr:["Visite du jour enregistrée","Fermer","j"]
 };
 const local=()=>extra[(root.lang||"az").split("-")[0]]||extra.az;
-const words=()=>labels[(root.lang||"az").split("-")[0]]||labels.az;
+const words=()=>{const l=(root.lang||"az").split("-")[0],v=[...(labels[l]||labels.az)];if(window.AtlasProgress?.isActive())v[7]=({az:"Hesab yaddaşı · Atlas Sync",en:"Account storage · Atlas Sync",tr:"Hesap depolama · Atlas Sync",ru:"Хранилище аккаунта · Atlas Sync",fr:"Stockage du compte · Atlas Sync"})[l]||"Atlas Sync";return v};
 const today=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)};
 const blank=()=>({last:null,current:0,best:0,total:0,shown:null,enabled:true});
 let memory=blank(),toast=null,removeTimer=0,displayTimer=0;
@@ -33,8 +33,8 @@ function clean(v){
  if(!v||!integer(v.current)||!integer(v.best)||!integer(v.total)||!(v.last===null||Number.isSafeInteger(v.last)))return blank();
  return {last:v.last,current:v.current,best:Math.max(v.best,v.current),total:Math.max(v.total,v.best,v.current),shown:Number.isSafeInteger(v.shown)?v.shown:null,enabled:v.enabled!==false};
 }
-function read(){try{const v=localStorage.getItem(KEY);return v===null?memory:clean(JSON.parse(v));}catch(_){return memory;}}
-function write(v){memory=v;try{localStorage.setItem(KEY,JSON.stringify(v));}catch(_){}return v;}
+function read(){try{const v=(window.AtlasProgress||localStorage).getItem(KEY);return v===null?memory:clean(JSON.parse(v));}catch(_){return memory;}}
+function write(v){memory=v;try{(window.AtlasProgress||localStorage).setItem(KEY,JSON.stringify(v));}catch(_){}return v;}
 function visit(){
  const now=today(),s=read();
  if(s.last===null||now>s.last){
@@ -772,7 +772,7 @@ function init(){
    try{const u=new URL(t.href,location.href);if(u.origin===location.origin&&u.searchParams.get("nav")==="topics")requestOnNextPage();}catch(_){}
   }
  },true);
- window.addEventListener("storage",e=>{if(e.key===KEY){if(!read().enabled)dismiss();refresh()}});
+ document.addEventListener("physatlas:progresschange",()=>{memory=blank();visit();refresh()});window.addEventListener("storage",e=>{if(e.key===KEY){if(!read().enabled)dismiss();refresh()}});
  window.addEventListener("pageshow",()=>{visit();refresh()});
  document.addEventListener("visibilitychange",()=>{if(!document.hidden){visit();refresh()}});
 }
