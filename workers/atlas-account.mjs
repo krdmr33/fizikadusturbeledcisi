@@ -1,3 +1,4 @@
+import {progress} from "./atlas-progress.mjs";
 // Google OIDC authorization-code flow. No Google tokens are retained.
 const ORIGIN="https://physatlasphysics.com", PATH="/api/account/";
 const SESSION="__Host-pa_session", FLOW="__Host-pa_flow";
@@ -25,6 +26,7 @@ export async function account(request,env){
   return json({configured:configured(env),profile:session?.profile??null});
  }
  if(!configured(env))return json({error:"not_configured"},503);
+ if(route==="progress")return progress(request,env,await open(env,read(request,SESSION),"session"),ORIGIN);
  if(route==="start"&&request.method==="GET"){
   const state=random(), verifier=random(), dest=safeReturn(url.searchParams.get("return"));
   const challenge=b64(new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(verifier))));
