@@ -44,6 +44,30 @@ function applyDefaultPalette(html, file) {
     if (hasCsp && !html.includes(before)) throw new Error('Missing inline script CSP hash in ' + file);
     html = html.replaceAll(before, after);
   }
+  // Sync only explicitly identified personal-progress scripts, not general browser storage.
+  if (file === 'index.html') {
+    html = html.replace(/(<script id="(?:pa-features|pa26-enhancement)">)([\s\S]*?)(<\/script>)/g, (all, start, code, end) => {
+      let next = code.replace(/\blocalStorage\./g, 'window.AtlasProgress.');
+      if (start.includes('pa-features')) {
+        const hook = 'window.paRefreshFavorites=()=>{if(!paLanguageBatching)h()}';
+        if (!next.includes(hook)) throw new Error('Atlas Sync favorites hook missing');
+        next = next.replace(hook, hook + ';document.addEventListener("physatlas:progresschange",()=>{r=i(e);n=i(a);u=Object.create(null);try{const data=JSON.parse(window.AtlasProgress.getItem(k)||"{}");for(const[key,value]of Object.entries(data))if(typeof value==="string")u[key]=value}catch{}document.querySelectorAll(".pa-note").forEach(node=>{const field=node.querySelector("textarea");if(field)field.value=u[node.dataset.noteKey]||""});h()})');
+      } else {
+        const hook = 'document.addEventListener("physatlas:languagechange",()=>queueMicrotask(v));v();';
+        if (!next.includes(hook)) throw new Error('Atlas Sync reading hook missing');
+        next = next.replace(hook, hook + 'document.addEventListener("physatlas:progresschange",()=>{clearTimeout(c);u=false;o=l();v()});');
+      }
+      const hash = str => 'sha256-' + createHash('sha256').update(str).digest('base64');
+      const before = hash(code), after = hash(next);
+      if (hasCsp && !html.includes(before)) throw new Error('Missing progress script CSP hash');
+      // Defer hash replacement until the HTML replacement has completed.
+      hashes.push([before,after]);
+      return start + next + end;
+    });
+    for(const [before,after] of hashes) html=html.replaceAll(before,after);
+  }
+  // Load the adapter before scripts that access progress. It stays in guest mode until authentication.
+  html = html.replace(/<\/head>/i, '<script src="/atlas-progress-v1.js"></script>\n</head>');
   // Install the shared account UI on every published HTML page, without rewriting topic sources.
   html = html.replace(/(http-equiv="Content-Security-Policy" content=")([^"]+)(")/i, (all, start, value, end) => {
     const policy = value.replace(/&#x27;/g, "'").replace(/&quot;/g, '"');
