@@ -32,3 +32,7 @@ body:has(> #pa-account:not([hidden])) > header .top{min-width:0;box-sizing:borde
  body:has(> #pa-account:not([hidden])) #pa20-header{flex-wrap:wrap;min-height:62px;}
 }
 @media(max-width:380px){body:has(> #pa-account:not([hidden])) > header > label{margin-inline-start:0;}}
+
+#pa-account-panel .pa-sync-box{display:grid;gap:7px;padding-top:12px;margin-top:12px;border-top:1px solid var(--pa-line,#547568)}
+#pa-account-panel .pa-sync-box p{margin:0;font-size:12px;line-height:1.5}
+#pa-account-panel .pa-sync-box button[hidden],#pa-account-panel p[hidden]{display:none!important}
