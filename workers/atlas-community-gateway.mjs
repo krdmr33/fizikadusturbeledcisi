@@ -23,30 +23,68 @@ const previewStarted=Date.now();
 export const LOCAL_PREVIEW_SOURCE = String.raw`function createLocalRoomPreview(){
  const languages=['az','tr','en','ru','fr'],ids=['general','physics','study','science','ideas'];
  const labels={az:'Yerli demo · Mesajlar heç kimə göndərilmir',tr:'Yerel demo · Mesajlar gönderilmez',en:'Local demo · Messages are not sent',ru:'Локальное демо · Сообщения не отправляются',fr:'Démo locale · Messages non envoyés'};
- const drafts=new Map();let sequence=1000;
- function reject(){const error=new Error('room_locked');error.data={error:'room_locked'};error.status=403;throw error;}
+ const sent={az:'Sınaq mesajı göstərildi. Serverə göndərilmədi.',tr:'Deneme mesajı gösterildi. Sunucuya gönderilmedi.',en:'Demo message displayed. Not sent to the server.',ru:'Тестовое сообщение показано, не отправлено на сервер.',fr:'Message de test affiché, non envoyé au serveur.'};
+ const names={az:'Sən · Demo',tr:'Sen · Demo',en:'You · Demo',ru:'Вы · Демо',fr:'Vous · Démo'};
+ const allowedReactions=['👍','❤️','👏','💡','🔥','😂','✅'];
+ const drafts=new Map(),samples=new Map(),hidden=new Map(),edits=new Map(),seen=new Map();let sequence=1000;
+ const keyOf=(lang,room)=>lang+'/'+room;
+ const valid=(l,r)=>languages.includes(l)&&ids.includes(r);
+ const all=key=>[...(samples.get(key)||[]),...(drafts.get(key)||[])].filter(m=>!hidden.get(key)?.has(m.id));
+ function reject(code='room_locked'){const error=new Error(code);error.data={error:code};error.status=403;throw error;}
+ function feed(key,thread=0){const items=all(key);return items.filter(m=>(m.threadRoot||0)===thread).map(m=>({...m,threadCount:items.filter(x=>x.threadRoot===m.id).length,...(m.reply?{reply:items.some(x=>x.id===m.reply.id)?{id:m.reply.id,author:items.find(x=>x.id===m.reply.id).author,text:items.find(x=>x.id===m.reply.id).text}:{id:m.reply.id,author:null,text:null}}:{})}));}
  function read(path,data){
-  const url=new URL(path,'https://demo.invalid/');const key=url.searchParams.get('lang')+'/'+url.searchParams.get('room');
+  const url=new URL(path,'https://demo.invalid/'),key=keyOf(url.searchParams.get('lang'),url.searchParams.get('room')),route=url.pathname.slice(1);
   if(data.rooms)data={...data,rooms:data.rooms.map(r=>({...r,locked:r.room==='ann'?1:0}))};
-  if(['snapshot','history','messages'].includes(url.pathname.slice(1))&&Array.isArray(data.messages)&&!url.searchParams.has('thread')&&!url.searchParams.has('before'))data={...data,messages:[...data.messages,...(drafts.get(key)||[])]};
+  if(['snapshot','history','messages'].includes(route)&&Array.isArray(data.messages)){
+   if(!samples.has(key)&&!url.searchParams.has('thread'))samples.set(key,data.messages.map(m=>({...m,reactions:[...(m.reactions||[])]})));
+   let messages=feed(key,Number(url.searchParams.get('thread')||0));
+   if(url.searchParams.has('before'))messages=messages.filter(m=>m.id<Number(url.searchParams.get('before')));
+   if(url.searchParams.has('day'))messages=messages.filter(m=>new Date(m.createdAt).toLocaleDateString('en-CA')===url.searchParams.get('day'));
+   data={...data,messages};
+  }
+  if(route==='search'){const q=(url.searchParams.get('q')||'').trim().toLowerCase(),messages=[];if(q)for(const [k]of drafts){const [lang,room]=k.split('/');for(const m of all(k))if(m.mine&&m.text.toLowerCase().includes(q))messages.push({...m,lang,room})}data={...data,messages,users:[]};}
+  if(route==='edit')return {edits:edits.get(Number(url.searchParams.get('id')))||[]};
   return data;
  }
- function write(path,body){
-  if(path==='activity'||path==='read')return {ok:true};
-  if(path!=='messages'||!body||!languages.includes(body.lang)||!ids.includes(body.room)||body.threadRoot)return reject();
-  const value=typeof body.text==='string'?body.text.trim():'';if(!value||value.length>700)return reject();
-  const key=body.lang+'/'+body.room,list=drafts.get(key)||[];
-  const message={id:++sequence,text:value,createdAt:Date.now(),author:'Demo · You',authorId:'ui-preview',role:'member',mine:true,reactions:[],threadCount:0};
-  drafts.set(key,[...list,message].slice(-40));return {ok:true,message};
+ function find(id,lang,room){const key=keyOf(lang,room),there=all(key).find(m=>m.id===id);if(there)return {key,m:there};if(id>1000)for(const k of drafts.keys()){const m=all(k).find(m=>m.id===id);if(m)return {key:k,m}}return null}
+ function write(path,body,context={}){
+  if(path==='activity'||path==='read'||path==='inbox')return {ok:true};
+  if(path==='messages'){
+   if(!body||!valid(body.lang,body.room))return reject();
+   const text=typeof body.text==='string'?body.text.trim():'';if(!text||text.length>700)return reject('invalid_message');
+   const key=keyOf(body.lang,body.room),list=drafts.get(key)||[],client=key+'/'+(body.clientId||'');
+   if(body.clientId&&seen.has(client))return {ok:true,message:seen.get(client)};
+   const root=body.threadRoot?all(key).find(m=>m.id===body.threadRoot&&!m.threadRoot):null;
+   const parent=body.replyTo?all(key).find(m=>m.id===body.replyTo):null;
+   if(body.threadRoot&&!root||body.replyTo&&(!parent||(parent.threadRoot||0)!==(root?.id||0)))return reject('invalid_message');
+   const message={id:++sequence,text,createdAt:Date.now(),author:names[body.lang],authorId:'ui-preview',role:'member',mine:true,canDelete:true,reactions:[],threadCount:0,...(root?{threadRoot:root.id}:{}),...(parent?{reply:{id:parent.id,author:parent.author,text:parent.text}}:{})};
+   drafts.set(key,[...list,message].slice(-60));if(body.clientId)seen.set(client,message);if(seen.size>500)seen.delete(seen.keys().next().value);return {ok:true,message};
+  }
+  if(!['reactions','edit','delete','report'].includes(path)||!body)return reject();
+  const found=find(body.id,context.lang,context.room);if(!found||!valid(...found.key.split('/')))return reject();
+  const {key,m}=found;
+  if(path==='reactions'){
+   if(!allowedReactions.includes(body.emoji)||typeof body.active!=='boolean')return reject('invalid_reaction');
+   m.reactions=(m.reactions||[]).filter(r=>r.emoji!==body.emoji);
+   if(body.active)m.reactions.push({emoji:body.emoji,count:1,mine:true});return {ok:true};
+  }
+  if(path==='edit'){
+   if(!m.mine||typeof body.text!=='string'||!body.text.trim()||body.text.length>700)return reject('invalid_message');
+   const history=edits.get(m.id)||[];edits.set(m.id,[{old_text:m.text,edited_at:Date.now()},...history].slice(0,10));m.text=body.text.trim();m.editedAt=Date.now();return {ok:true};
+  }
+  if(path==='delete'&&!m.mine||path==='report'&&m.mine)return reject();
+  if(!hidden.has(key))hidden.set(key,new Set());hidden.get(key).add(m.id);return {ok:true};
  }
- return {read,write,label:lang=>labels[lang]||labels.en};
+ return {read,write,show:(lang,room)=>feed(keyOf(lang,room)),label:lang=>labels[lang]||labels.en,sent:lang=>sent[lang]||sent.en};
 }`;
 export function patchPreviewScript(source){
  source=source.replace(/\r\n/g,"\n");
  const edits=[
-  ['async function api(path,body){',`const localRoomPreview=(${LOCAL_PREVIEW_SOURCE})();\nasync function api(path,body){\n if(body!==undefined)return localRoomPreview.write(path,body);`],
+  ['async function api(path,body){',`const localRoomPreview=(${LOCAL_PREVIEW_SOURCE})();\nasync function api(path,body){\n if(body!==undefined){const result=localRoomPreview.write(path,body,{lang,room});if(['messages','reactions','edit','delete','report'].includes(path)){historyMode=false;olderMessages=[];renderMessages(localRoomPreview.show(lang,room),true);}return result;}
+ if(path.startsWith('edit?')||path.startsWith('search?'))return localRoomPreview.read(path,{});`],
   [' return data\n}', ' return localRoomPreview.read(path,data)\n}'],
   ["$('room-meta').textContent=LANG[lang][1]+' · '+t('local_server');$('guard-hint').textContent='Atlas Guard · '+t('respect');", "$('room-meta').textContent=LANG[lang][1]+' · '+localRoomPreview.label(lang);$('guard-hint').textContent=localRoomPreview.label(lang);"],
+  ['showNote();tone();await refresh()', "showNote();$('notice').textContent=localRoomPreview.sent(lang);tone();await refresh()"],
   ['function persist(){if(!user)return;try{localStorage.setItem(storageKey(),JSON.stringify({preferences,drafts,saved,muted}))}catch{}}','function persist(){}'],
  ];
  // If the private asset has changed unexpectedly, fall back to locked rooms.

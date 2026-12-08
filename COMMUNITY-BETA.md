@@ -22,3 +22,7 @@ The gateway now serves only the static interface from the private service and sy
 ## Browser-only room simulation
 
 The approved tester can type local demonstration messages in the five non-announcement rooms per language. Messages exist only in the JavaScript memory of that opened interface and disappear on closing or reloading it. The static app is adapted only for the demo; all browser mutations are intercepted, and server-side POST/mutations remain denied. The official announcements room remains read-only. No participant, database access, real messaging or invitations are enabled. The main Wrangler config preserves dashboard-configured runtime flags across deployments; previews remain disabled.
+
+## Instant local message controls
+
+The approved test interface now renders a demo message immediately when Send is pressed, without waiting for a network refresh. The browser can also test replies, threads, emoji reactions, editing, deleting its own demo messages, searching its own demo messages, and hiding a synthetic sample through the report control. These operations affect only that iframe's in-memory simulation. Searches and edit history are evaluated in the browser; no message body, search text, report or reaction is sent to the private Worker. Closing or reloading clears the simulation. All server mutations remain denied, the access allowlist is unchanged, and real chat and AI moderation are not enabled by this release.
