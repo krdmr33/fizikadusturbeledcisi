@@ -49,5 +49,10 @@
       "binding": "ATLAS_COMMUNITY",
       "service": "atlas-community-private-beta"
     }
-  ]
+  ],
+  "previews": {
+    "vars": {
+      "ATLAS_COMMUNITY_BETA": "0"
+    }
+  }
 }
