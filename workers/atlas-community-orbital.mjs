@@ -254,4 +254,20 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  .composer #compose-tools,.composer #send{min-width:44px;width:44px;height:44px}
  .messages{padding:10px 9px;gap:9px}
 }
+
+/* Focus keeps language selection and quick room navigation while maximizing chat. */
+#atlas-focus-toggle{display:grid;place-items:center;width:38px;height:38px;flex-shrink:0;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--accent-strong)}
+#atlas-focus-toggle svg{width:20px;height:20px}
+#atlas-focus-toggle[aria-pressed=true]{background:var(--soft);border-color:var(--accent)}
+#workspace.focus:not(.social-open){grid-template-columns:minmax(0,1fr);position:relative}
+#workspace.focus:not(.social-open) .chat{grid-column:1}
+#workspace.focus:not(.social-open) #mobile-rooms{display:grid;place-items:center}
+body:has(#workspace.focus:not(.social-open):not([hidden])) #dock{display:none}
+@media(min-width:801px){
+ body:has(#workspace.focus:not(.social-open):not([hidden])){grid-template-columns:minmax(0,1fr)}
+ body:has(#workspace.focus:not(.social-open):not([hidden])) #workspace{grid-column:1}
+ #workspace.focus:not(.social-open) .messages{padding-inline:clamp(20px,4vw,74px)}
+ #workspace.focus:not(.social-open) .composer{padding-inline:clamp(20px,4vw,74px)}
+}
+@media(max-width:800px){#atlas-focus-toggle{width:34px;height:36px;padding:6px}}
 `;
