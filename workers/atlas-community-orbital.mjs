@@ -64,15 +64,17 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .chat-head .status.online i{background:var(--status);box-shadow:none}
 .chat-head #room-tools,.chat-head #mobile-rooms{border:1px solid var(--line);border-radius:8px;background:var(--surface);width:38px;height:38px;flex-shrink:0}
 .messages{position:relative;isolation:isolate;background:var(--bg);gap:17px;padding:26px max(24px,calc((100% - 850px)/2));scrollbar-color:var(--line) transparent}
-.messages::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:url("./doodle.svg");background-position:center top;background-size:1020px auto;background-repeat:repeat;filter:grayscale(1) invert(1);opacity:.24}
-:root[data-theme=studio-dark] .messages::before{filter:grayscale(1);opacity:.48}
+.messages::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:url("./doodle.svg");background-position:center top;background-size:1020px auto;background-repeat:repeat;filter:grayscale(1) invert(1);opacity:.37}
+:root[data-theme=studio-dark] .messages::before{filter:grayscale(1);opacity:.58}
 #workspace.zen .messages::before{display:none}
 .date-divider{display:flex;align-items:center;justify-content:center;align-self:stretch;gap:12px;background:none;padding:5px 0;border-radius:0;color:var(--muted);font-size:11px;letter-spacing:.2px;font-weight:600}
 .date-divider::before,.date-divider::after{content:"";height:1px;flex:1;background:var(--line)}
-.message-row,.message-row.mine{align-items:flex-start;flex-direction:row;gap:12px}
+.message-row{align-items:flex-start;flex-direction:row;gap:12px}
+.message-row.mine{flex-direction:row-reverse}
+.message-row.grouped{margin-top:-11px}
 .message-row .avatar{margin-top:4px}
 .bubble,.mine .bubble{max-width:min(calc(100% - 54px),730px);min-width:110px;padding:10px 16px 11px;border:1px solid var(--line);border-radius:3px 12px 12px 12px;box-shadow:0 2px 9px var(--shadow);background:var(--bubble);color:var(--text)}
-.mine .bubble{background:var(--own);border-color:var(--line);border-left:3px solid var(--accent);border-radius:3px 12px 12px 12px}
+.mine .bubble{background:var(--own);border-color:var(--line);border-right:3px solid var(--accent);border-radius:12px 3px 12px 12px}
 .message-row.grouped .bubble{border-radius:10px}
 .msg-head{gap:12px;justify-content:flex-start;align-items:center;line-height:1.3}
 .author{font-weight:750;font-size:13px;color:var(--text)}.mine .author{color:var(--accent-strong)}
@@ -100,7 +102,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .atlas-room-context h2{font-size:17px;margin:0;letter-spacing:-.3px}
 .atlas-room-context .context-kicker{font-size:10px;letter-spacing:1.35px;font-weight:750;color:var(--muted);text-transform:uppercase;display:block;margin-bottom:12px}
 .atlas-room-context .context-cover{height:124px;background:var(--soft);border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;position:relative;isolation:isolate;overflow:hidden;margin:0 0 17px}
-.context-cover::after{content:"";position:absolute;inset:0;z-index:-1;background:url("./doodle.svg") center/560px auto;filter:grayscale(1) invert(1);opacity:.24}
+.context-cover::after{content:"";position:absolute;inset:0;z-index:-1;background:url("./doodle.svg") center/560px auto;filter:grayscale(1) invert(1);opacity:.37}
 :root[data-theme=studio-dark] .context-cover::after{filter:grayscale(1);opacity:.35}
 .context-cover svg{width:48px;height:48px;color:var(--accent-strong);background:var(--surface);padding:10px;border-radius:13px;border:1px solid var(--line);box-shadow:0 3px 12px var(--shadow)}
 .context-description{font-size:13px;line-height:1.55;color:var(--muted);margin:9px 0 20px}
