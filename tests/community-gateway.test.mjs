@@ -43,31 +43,47 @@ test('single-account read-only preview never forwards API calls or credentials',
 });
 
 
-test('room simulation is isolated per browser and never sends or saves data',async()=>{
- const instance=()=>vm.runInNewContext('('+LOCAL_PREVIEW_SOURCE+')()', {URL,Date,Map});
+test('room simulation is isolated per browser and supports local send, replies, reactions, edits and threads',async()=>{
+ const instance=()=>vm.runInNewContext('('+LOCAL_PREVIEW_SOURCE+')()', {URL,Date,Map,Set});
  const a=instance(),b=instance();
- const rooms=[{lang:'az',room:'ann',locked:1},{lang:'az',room:'general',locked:1}];
+ const rooms=[{lang:'az',room:'ann',locked:1},{lang:'az',room:'general',locked:1}],ctx={lang:'az',room:'general'};
+ const snap='snapshot?lang=az&room=general';
  assert.equal(a.read('rooms',{rooms}).rooms[1].locked,0);
  assert.equal(a.read('rooms',{rooms}).rooms[0].locked,1);
  assert.equal(rooms[1].locked,1);
- a.write('messages',{lang:'az',room:'general',text:'Demo only'});
- const snap='snapshot?lang=az&room=general';
- const message=a.read(snap,{messages:[]}).messages[0];
- assert.equal(message.mine,true);assert.equal(message.text,'Demo only');
- assert.equal(b.read(snap,{messages:[]}).messages.length,0);
+ const initial={messages:[{id:1,author:'Demo',text:'Sample',mine:false,reactions:[],createdAt:Date.now()}]};
+ a.read(snap,initial);b.read(snap,initial);
+ const send=body=>a.write('messages',{...ctx,text:'Demo only',clientId:'test'+Math.random(),...body},ctx).message;
+ const message=send({clientId:'unique'});assert.equal(send({clientId:'unique'}).id,message.id);
+ assert.equal(a.show('az','general')[1].text,'Demo only');assert.equal(message.mine,true);
+ const reply=send({text:'Reply',replyTo:message.id});assert.equal(a.show('az','general').at(-1).reply.id,message.id);
+ const thread=send({text:'Thread',threadRoot:message.id});assert.equal(a.show('az','general').find(m=>m.id===message.id).threadCount,1);
+ assert.equal(a.read('history?lang=az&room=general&thread='+message.id,{messages:[]}).messages[0].id,thread.id);
+ a.write('reactions',{id:message.id,emoji:'👍',active:true},ctx);assert.equal(a.show('az','general')[1].reactions[0].count,1);
+ a.write('reactions',{id:message.id,emoji:'👍',active:false},ctx);assert.equal(a.show('az','general')[1].reactions.length,0);
+ a.write('edit',{id:message.id,text:'Edited message'},ctx);assert.equal(a.show('az','general')[1].text,'Edited message');
+ assert.equal(a.show('az','general').find(m=>m.id===reply.id).reply.text,'Edited message');
+ assert.equal(a.read('edit?id='+message.id,{}).edits[0].old_text,'Demo only');
+ assert.equal(a.read('search?q=Edited',{}).messages[0].id,message.id);
+ a.write('delete',{id:message.id},ctx);assert.equal(a.show('az','general').some(m=>m.id===message.id),false);
+ assert.equal(a.show('az','general').find(m=>m.id===reply.id).reply.text,null);
+ a.write('report',{id:1},ctx);assert.equal(a.show('az','general').some(m=>m.id===1),false);
+ assert.equal(b.read(snap,initial).messages.length,1);
  assert.equal(a.read('snapshot?lang=az&room=physics',{messages:[]}).messages.length,0);
- assert.equal(a.read('history?lang=az&room=general&thread=1',{messages:[]}).messages.length,0);
- for(const path of ['staff','social/post','login','logout','edit','delete','reactions','forward'])assert.throws(()=>a.write(path,{}),/room_locked/);
+ assert.equal(a.read('history?lang=az&room=general&thread=999',{messages:[]}).messages.length,0);
+ for(const path of ['staff','social/post','login','logout','forward'])assert.throws(()=>a.write(path,{}),/room_locked/);
  for(const room of ['ann','invalid'])assert.throws(()=>a.write('messages',{lang:'az',room,text:'Demo'}),/room_locked/);
  assert.throws(()=>a.write('messages',{lang:'invalid',room:'general',text:'Demo'}),/room_locked/);
- assert.throws(()=>a.write('messages',{lang:'az',room:'general',text:'x'.repeat(701)}),/room_locked/);
+ assert.throws(()=>a.write('messages',{lang:'az',room:'general',text:'x'.repeat(701)}),/invalid_message/);
  assert.equal(patchPreviewScript('unknown asset'),'unknown asset');
- const fixture="async function api(path,body){\n const data=await fetch(path);\n return data\n}\nfunction renderNav(){$('room-meta').textContent=LANG[lang][1]+' · '+t('local_server');$('guard-hint').textContent='Atlas Guard · '+t('respect');}\nfunction persist(){if(!user)return;try{localStorage.setItem(storageKey(),JSON.stringify({preferences,drafts,saved,muted}))}catch{}}";
- let networkCount=0;const context=vm.createContext({URL,Date,Map,fetch:async()=>{networkCount++;return {messages:[]}}});
- vm.runInContext(patchPreviewScript(fixture),context);
+});
+test('patched interface immediately renders without a GET or POST and never sends search terms',async()=>{
+ const fixture="async function api(path,body){\n const data=await fetch(path);\n return data\n}\nfunction renderNav(){$('room-meta').textContent=LANG[lang][1]+' · '+t('local_server');$('guard-hint').textContent='Atlas Guard · '+t('respect');}\nfunction persist(){if(!user)return;try{localStorage.setItem(storageKey(),JSON.stringify({preferences,drafts,saved,muted}))}catch{}}\nasync function afterSend(){showNote();tone();await refresh()}";
+ let networkCount=0;const context=vm.createContext({URL,Date,Map,Set,lang:'az',room:'general',historyMode:true,olderMessages:[],seenMessages:[],renderMessages(m){context.seenMessages=m},fetch:async()=>{networkCount++;throw new Error('GET unavailable')}});
+ const patch=patchPreviewScript(fixture);assert.notEqual(patch,fixture);
+ vm.runInContext(patch,context);
  await vm.runInContext("api('messages',{lang:'az',room:'general',text:'Test'})",context);
- assert.equal(networkCount,0);
- const result=await vm.runInContext("api('snapshot?lang=az&room=general')",context);
- assert.equal(result.messages[0].text,'Test');assert.equal(networkCount,1);
+ assert.equal(networkCount,0);assert.equal(context.seenMessages[0].text,'Test');assert.equal(context.historyMode,false);
+ const result=await vm.runInContext("api('search?q=Test')",context);assert.equal(result.messages[0].text,'Test');assert.equal(networkCount,0);
  vm.runInContext('persist()',context);
 });
