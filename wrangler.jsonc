@@ -30,6 +30,7 @@
     "run_worker_first": [
       "/api/atlas-ai",
       "/api/account/*",
+      "/_atlas-community/*",
       "/atlas-release.json"
     ],
     "html_handling": "none",
@@ -44,3 +45,4 @@
     }
   ]
 }
+

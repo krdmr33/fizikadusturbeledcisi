@@ -196,6 +196,14 @@ function applyDefaultPalette(html, file) {
     }
     html = html.replace(/<\/head>/i, '<style id="pa-route-first-paint">' + routeCss + '</style><script id="pa-route-boot">' + routeBoot + '</script>\n</head>');
   }
+  // Private beta overlay appears only after the existing account API grants access.
+  html = html.replace(/<\/head>/i, '<link rel="stylesheet" href="/atlas-community-beta.css">\n</head>');
+  html = html.replace(/(http-equiv="Content-Security-Policy" content=")([^"]+)(")/i, (all,start,value,end) => {
+    const self='&#x27;self&#x27;';
+    if(/(?:^|;)\s*frame-src\s/i.test(value)) value=value.replace(/((?:^|;)\s*frame-src\s+)([^;]*)/i,(_,p,v)=>p+(v.replace(/&#x27;none&#x27;|'none'/g,'').trim()+' '+self).trim());
+    else value+='; frame-src '+self;
+    return start+value+end;
+  });
   // V41: content-version local scripts/styles and their preloads consistently.
   // This prevents stale navigation code after deployment and allows unchanged assets to be reused.
   html = html.replace(/<(?:script|link)\b[^>]*>/gi, tag => {
@@ -247,3 +255,4 @@ for (const file of files) {
 }
 writeFileSync(join(dist, '_redirects'), redirects.join('\n') + '\n');
 console.log('Prepared ' + files.length + ' original files and ' + redirects.length + ' directory rules in dist.');
+

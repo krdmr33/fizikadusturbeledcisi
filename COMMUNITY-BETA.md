@@ -1,0 +1,14 @@
+# Atlas Community — private, same-site beta (not live)
+
+The original PhysAtlas URL and normal navigation stay unchanged. Once explicitly enabled, an allowlisted user sees an Atlas Community button inside the existing signed-in account panel. It opens a same-origin full-screen dialog, with no new hostname and no address-bar navigation. Unapproved visitors receive no button and the gateway denies direct access. The repository is public: the path and code are not secrets.
+
+## Before enabling (adult Cloudflare account administrator)
+
+1. Keep the separate Community source package private. Its worker has no public workers.dev or preview hostname. Create a **new** D1 database named atlas-community-private-beta, never the existing physatlas-progress database. Set the actual database ID in its wrangler configuration, apply the three migrations to the new database, and provision only the agreed test pseudonyms and one-time invitations. Do not transfer local test messages or publish codes.
+2. Deploy the separate worker with public endpoints disabled. Add a service binding named ATLAS_COMMUNITY to the existing physatlas worker, targeting atlas-community-private-beta. The checked-in main-site config intentionally contains no service binding or secret; add the binding to the deployment config before enabling. Do not remove or replace the existing AI or progress bindings.
+3. Store ATLAS_COMMUNITY_ALLOWLIST as a secret JSON array containing only approved, verified Google account emails (at most 10). Respect participant consent; never put personal emails in Git. Set ATLAS_COMMUNITY_BETA=1 only after the gateway and moderation tests pass, and set the private service's ATLAS_ENABLE_BETA=1 only for the closed test. Do not make a public signup route.
+4. Deploy a protected preview, test login, logout, friend role permissions, all normal site pages, moderation, report, block, then use the approved deployment process. The gateway requires a current signed-in site session AND the separate Community account session; first-time Community access requires a one-time code.
+5. Disable access any time by setting ATLAS_COMMUNITY_BETA=0 or removing the allowlist entry. Deleting the community session does not sign the user out of the main site.
+6. No DM, file uploads, image uploads, or public registration. Local filter is not full AI moderation. Cloud websocket and automatic announcement publishing are not yet enabled; HTTP polling is the closed-beta fallback. Existing community and Google session lifetimes remain independent. Do not enable public use until adult oversight, moderation, privacy and abuse handling are in place.
+
+Test: node --test tests/community-gateway.test.mjs. These are local integration tests; Cloudflare bindings and deployment must still be verified by the administrator. The branch does not deploy production and does not change the main website's DNS.

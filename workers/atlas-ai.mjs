@@ -1,3 +1,4 @@
+import {PREFIX,communityGateway} from "./atlas-community-gateway.mjs";
 import releaseInfo from "../atlas-release.json";
 import {account} from "./atlas-account.mjs";
 // Same-origin, text-only educational AI. No credentials or chat logs.
@@ -86,6 +87,7 @@ async function infer(env,messages){
 export default {
  async fetch(request, env) {
   const url=new URL(request.url);
+  if(url.pathname.startsWith(PREFIX))return communityGateway(request,env);
   if(url.pathname==="/atlas-release.json"){
    const headers={"Cache-Control":"no-store, max-age=0","Content-Type":"application/json; charset=utf-8","X-Content-Type-Options":"nosniff"};
    if(request.method==="HEAD")return new Response(null,{headers});
@@ -142,3 +144,4 @@ export default {
   }
  }
 };
+
