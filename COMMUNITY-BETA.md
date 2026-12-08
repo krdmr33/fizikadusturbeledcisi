@@ -14,3 +14,7 @@ The original PhysAtlas URL and normal navigation stay unchanged. Once explicitly
 Test: node --test tests/community-gateway.test.mjs. These are local integration tests; Cloudflare bindings and deployment must still be verified by the administrator. The branch does not deploy production and does not change the main website's DNS.
 
 Cloudflare Worker Previews require a previews block. Missing-binding warnings for the guest-only preview are expected; do not copy production database IDs, rate limiter IDs or secrets into it.
+
+## Current release: single-tester, read-only interface preview
+
+The gateway now serves only the static interface from the private service and synthetic, clearly marked demonstration API responses. All POST and other mutations are rejected before reaching the private service. There is no real Community login, account provisioning, messaging or D1 access through this gateway. Keep the real chat disabled and do not generate invitations. For this test set only the adult-approved tester's verified Google email as the secret allowlist, enable the existing private service for static assets (no routes), and require AI fail-closed on that service. Access can be revoked immediately using the existing main beta flag. A separate reviewed release is required for live chat, after moderation and adult oversight are ready.
