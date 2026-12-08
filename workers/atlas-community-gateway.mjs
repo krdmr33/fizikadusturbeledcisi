@@ -95,6 +95,35 @@ export const LOCAL_FORM_SOURCE = String.raw`function installDemoFormControls(doc
  },true);
  return submit;
 }`;
+// UI-only helpers. No account data, membership, or network access is added.
+export const STUDIO_UI_SOURCE = String.raw`function installStudioChrome(){
+ const language={
+  az:['Ağ','Qara','OTAQ MƏLUMATI','Fizika, öyrənmə və fikir mübadiləsi üçün məkan.','Yerli sınaq','Mesajlar yalnız bu ekranda görünür.','Otaq alətləri','Axtarış'],
+  tr:['Açık','Koyu','ODA BİLGİSİ','Fizik, öğrenme ve fikir paylaşımı için bir alan.','Yerel demo','Mesajlar yalnızca bu ekranda görünür.','Oda araçları','Ara'],
+  en:['Light','Dark','ROOM OVERVIEW','A space for physics, learning and exchanging ideas.','Local preview','Messages are visible only on this screen.','Room tools','Search'],
+  ru:['Светлая','Тёмная','О КОМНАТЕ','Пространство для физики, обучения и обмена идеями.','Локальное демо','Сообщения видны только на этом экране.','Инструменты','Поиск'],
+  fr:['Clair','Sombre','À PROPOS DU SALON','Un espace pour la physique, apprendre et échanger des idées.','Démo locale','Les messages sont visibles uniquement ici.','Outils du salon','Recherche']
+ };
+ const palette=language[lang]||language.en;
+ let picker=document.getElementById('atlas-theme-picker');
+ if(!picker){
+  picker=el('div');picker.id='atlas-theme-picker';picker.setAttribute('role','group');document.querySelector('.navtools').prepend(picker);
+  for(const [key,path] of [['studio-light','<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/>'],['studio-dark','<path d="M20.6 14A8.8 8.8 0 0 1 10 3.4 8.8 8.8 0 1 0 20.6 14Z"/>']]){
+   const button=btn('',()=>{preferences.theme=key;applyPreferences()},'studio-theme-button');button.dataset.themeChoice=key;button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">'+path+'</svg>';picker.append(button);
+  }
+ }
+ picker.setAttribute('aria-label',t('theme'));
+ Array.from(picker.children).forEach((button,index)=>{button.title=palette[index];button.setAttribute('aria-label',palette[index]);button.setAttribute('aria-pressed',String(preferences.theme===button.dataset.themeChoice))});
+ let panel=document.getElementById('atlas-room-context');
+ if(!panel){panel=el('aside','atlas-room-context');panel.id='atlas-room-context';$('workspace').append(panel)}
+ panel.setAttribute('aria-label',palette[2]);
+ const contextKey=lang+'/'+room;if(panel.dataset.contextKey===contextKey)return;panel.dataset.contextKey=contextKey;
+ const cover=el('div','context-cover');cover.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">'+(glyphs[roomIDs.indexOf(room)]||glyphs[1])+'</svg>';
+ const status=el('div','context-status'),statusText=el('div');statusText.append(el('strong','',palette[4]),el('small','',palette[5]));status.append(statusText);
+ const tools=btn('',()=>roomMenu(),'context-action');tools.innerHTML=svg('more');tools.append(el('span','',palette[6]));
+ const search=btn('',()=>openSearch(),'context-action');search.innerHTML=svg('search');search.append(el('span','',palette[7]));
+ panel.replaceChildren(el('span','context-kicker',palette[2]),cover,el('h2','',titleRoom(lang,room)),el('p','context-description',palette[3]),status,tools,search);
+}`;
 export function patchPreviewScript(source){
  source=source.replace(/\r\n/g,"\n");
  const edits=[
@@ -110,7 +139,17 @@ export function patchPreviewScript(source){
  if(edits.some(([needle])=>source.split(needle).length!==2))return source;
  const patched=edits.reduce((code,[needle,replacement])=>code.replace(needle,replacement),source);
  // Theme presentation is deliberately independent of the local-message patch.
- return patched.replaceAll("theme:'matrix',compact:false","theme:'orbital',compact:false").replace("[['matrix','Neon Matrix'],","[['orbital','Atlas Orbital'],['matrix','Neon Matrix'],");
+ const themed=patched
+ .replaceAll("theme:'matrix',compact:false","theme:'studio-light',compact:false")
+ .replace(/\[\['matrix','Neon Matrix'\](?:,\['[^']+','[^']+'\])*\]/,"[['studio-light','Atlas Light'],['studio-dark','Atlas Dark']]");
+ const uiHooks=[
+  ["function applyPreferences(){const root=", "function applyPreferences(){if(preferences.theme!=='studio-dark')preferences.theme='studio-light';installStudioChrome();const root="],
+  ["function renderNav(){","function renderNav(){installStudioChrome();"],
+  ["function openSettings(){",STUDIO_UI_SOURCE+"\nfunction openSettings(){"]
+ ];
+ // An unexpected private asset revision must not leave half-installed UI hooks.
+ return uiHooks.every(([needle])=>themed.split(needle).length===2)
+  ?uiHooks.reduce((code,[needle,replacement])=>code.replace(needle,replacement),themed):themed;
 }
 function previewApi(suffix,url,method){
  if(method!=='GET')return json({error:'room_locked'},403);

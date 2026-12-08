@@ -84,8 +84,8 @@ test('patched interface immediately renders without a GET or POST and never send
  let networkCount=0;const context=vm.createContext({URL,Date,Map,Set,lang:'az',room:'general',historyMode:true,olderMessages:[],seenMessages:[],document:{addEventListener(){}},renderMessages(m){context.seenMessages=m},fetch:async()=>{networkCount++;throw new Error('GET unavailable')}});
  const patch=patchPreviewScript(fixture);assert.notEqual(patch,fixture);
  vm.runInContext(patch,context);
- assert.equal(vm.runInContext("preferences.theme",context),"orbital");
- assert.deepEqual(JSON.parse(vm.runInContext("JSON.stringify(themes)",context)),[["orbital","Atlas Orbital"],["matrix","Neon Matrix"],["gold","Solar Gold"]]);
+ assert.equal(vm.runInContext("preferences.theme",context),"studio-light");
+ assert.deepEqual(JSON.parse(vm.runInContext("JSON.stringify(themes)",context)),[["studio-light","Atlas Light"],["studio-dark","Atlas Dark"]]);
  await vm.runInContext("api('messages',{lang:'az',room:'general',text:'Test'})",context);
  assert.equal(networkCount,0);assert.equal(context.seenMessages[0].text,'Test');assert.equal(context.historyMode,false);
  const result=await vm.runInContext("api('search?q=Test')",context);assert.equal(result.messages[0].text,'Test');assert.equal(networkCount,0);
