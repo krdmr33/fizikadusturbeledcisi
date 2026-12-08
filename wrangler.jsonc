@@ -3,6 +3,7 @@
   "compatibility_date": "2026-12-03",
   "workers_dev": true,
   "main": "workers/atlas-ai.mjs",
+  "keep_vars": true,
   "observability": {
     "enabled": true,
     "logs": {

@@ -1,7 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import {communityAllowed,account} from '../workers/atlas-account.mjs';
-import {communityGateway,PREFIX} from '../workers/atlas-community-gateway.mjs';
+import {communityGateway,PREFIX,LOCAL_PREVIEW_SOURCE,patchPreviewScript} from '../workers/atlas-community-gateway.mjs';
 const origin='https://physatlasphysics.com';
 const secret='mock-secret-32-chars-for-test-only';
 const enc=new TextEncoder();
@@ -39,4 +40,34 @@ test('single-account read-only preview never forwards API calls or credentials',
  assert.equal((await (await account(get(tester,'/api/account/me'),env)).json()).communityBeta,true);
  assert.equal((await (await account(get(stranger,'/api/account/me'),env)).json()).communityBeta,false);
  assert.equal(await communityAllowed(new Request('https://other.invalid'+PREFIX,{headers:{Cookie:tester}}),env),false)
+});
+
+
+test('room simulation is isolated per browser and never sends or saves data',async()=>{
+ const instance=()=>vm.runInNewContext('('+LOCAL_PREVIEW_SOURCE+')()', {URL,Date,Map});
+ const a=instance(),b=instance();
+ const rooms=[{lang:'az',room:'ann',locked:1},{lang:'az',room:'general',locked:1}];
+ assert.equal(a.read('rooms',{rooms}).rooms[1].locked,0);
+ assert.equal(a.read('rooms',{rooms}).rooms[0].locked,1);
+ assert.equal(rooms[1].locked,1);
+ a.write('messages',{lang:'az',room:'general',text:'Demo only'});
+ const snap='snapshot?lang=az&room=general';
+ const message=a.read(snap,{messages:[]}).messages[0];
+ assert.equal(message.mine,true);assert.equal(message.text,'Demo only');
+ assert.equal(b.read(snap,{messages:[]}).messages.length,0);
+ assert.equal(a.read('snapshot?lang=az&room=physics',{messages:[]}).messages.length,0);
+ assert.equal(a.read('history?lang=az&room=general&thread=1',{messages:[]}).messages.length,0);
+ for(const path of ['staff','social/post','login','logout','edit','delete','reactions','forward'])assert.throws(()=>a.write(path,{}),/room_locked/);
+ for(const room of ['ann','invalid'])assert.throws(()=>a.write('messages',{lang:'az',room,text:'Demo'}),/room_locked/);
+ assert.throws(()=>a.write('messages',{lang:'invalid',room:'general',text:'Demo'}),/room_locked/);
+ assert.throws(()=>a.write('messages',{lang:'az',room:'general',text:'x'.repeat(701)}),/room_locked/);
+ assert.equal(patchPreviewScript('unknown asset'),'unknown asset');
+ const fixture="async function api(path,body){\n const data=await fetch(path);\n return data\n}\nfunction renderNav(){$('room-meta').textContent=LANG[lang][1]+' · '+t('local_server');$('guard-hint').textContent='Atlas Guard · '+t('respect');}\nfunction persist(){if(!user)return;try{localStorage.setItem(storageKey(),JSON.stringify({preferences,drafts,saved,muted}))}catch{}}";
+ let networkCount=0;const context=vm.createContext({URL,Date,Map,fetch:async()=>{networkCount++;return {messages:[]}}});
+ vm.runInContext(patchPreviewScript(fixture),context);
+ await vm.runInContext("api('messages',{lang:'az',room:'general',text:'Test'})",context);
+ assert.equal(networkCount,0);
+ const result=await vm.runInContext("api('snapshot?lang=az&room=general')",context);
+ assert.equal(result.messages[0].text,'Test');assert.equal(networkCount,1);
+ vm.runInContext('persist()',context);
 });
