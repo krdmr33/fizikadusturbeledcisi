@@ -2,6 +2,7 @@
 // The private service serves static assets only; no real accounts, messages,
 // cookies, or mutation requests are sent to the private worker.
 import {communityAllowed} from './atlas-account.mjs';
+import {ORBITAL_CSS} from './atlas-community-orbital.mjs';
 export const PREFIX='/_atlas-community/';
 const headers={'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff'};
 const denied=()=>new Response('Not found',{status:404,headers});
@@ -107,7 +108,9 @@ export function patchPreviewScript(source){
  ];
  // If the private asset has changed unexpectedly, fall back to locked rooms.
  if(edits.some(([needle])=>source.split(needle).length!==2))return source;
- return edits.reduce((code,[needle,replacement])=>code.replace(needle,replacement),source);
+ const patched=edits.reduce((code,[needle,replacement])=>code.replace(needle,replacement),source);
+ // Theme presentation is deliberately independent of the local-message patch.
+ return patched.replaceAll("theme:'matrix',compact:false","theme:'orbital',compact:false").replace("[['matrix','Neon Matrix'],","[['orbital','Atlas Orbital'],['matrix','Neon Matrix'],");
 }
 function previewApi(suffix,url,method){
  if(method!=='GET')return json({error:'room_locked'},403);
@@ -145,6 +148,11 @@ export async function communityGateway(request,env){
  if(suffix===''||suffix==='index.html'){
   out.set('X-Frame-Options','SAMEORIGIN');
   const policy=out.get('Content-Security-Policy');if(policy)out.set('Content-Security-Policy',policy.replace(/frame-ancestors\s+'none'/i,"frame-ancestors 'self'"));
+ }
+ if(suffix==='style.css'&&result.ok&&request.method==='GET'){
+  out.delete('Content-Length');out.delete('Content-Encoding');out.delete('ETag');
+  out.set('Content-Type','text/css; charset=utf-8');
+  return new Response((await result.text())+'\n'+ORBITAL_CSS,{status:200,headers:out});
  }
  if(suffix==='app.js'&&result.ok&&request.method==='GET'){
   out.delete('Content-Length');out.delete('Content-Encoding');out.delete('ETag');
