@@ -168,4 +168,67 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 }
 @media(max-width:380px){.brand strong{font-size:12px}.brand .logo{width:27px;height:27px}.chat-head h2{font-size:15px}}
 @media(prefers-reduced-motion:reduce){button{transition:none!important}}
+
+/* Atlas Atelier: warm porcelain and deep obsidian, spacious conversation. */
+:root,:root[data-theme=studio-light]{
+ --bg:#f8f5f0;--surface:#fffdf9;--panel:#f1ece4;--line:#e4dcd0;
+ --text:#302b27;--muted:#72675b;--accent:#997754;--accent-ink:#fff;
+ --bubble:#fffdf9;--own:#ede3d3;--rail:#eae2d6;--sidebar:#f5f0e8;
+ --hover:#eee5d8;--soft:#e9dfd0;--accent-strong:#705437;--status:#427b65;
+ --shadow:#71533a12;--sidebar-width:224px;--wash:#fbf8f2;
+}
+:root[data-theme=studio-dark]{
+ --bg:#181a20;--surface:#202127;--panel:#292a31;--line:#393940;
+ --text:#f1eae0;--muted:#b1a99e;--accent:#bca98c;--accent-ink:#1d1b19;
+ --bubble:#26272d;--own:#37332d;--rail:#17171c;--sidebar:#1e1f25;
+ --hover:#323139;--soft:#37333a;--accent-strong:#e0c9a7;--status:#9abfa9;
+ --shadow:#0004;--wash:#22232b;
+}
+.top{min-height:64px;background:linear-gradient(110deg,var(--surface),var(--wash));padding-block:7px}
+.brand .logo{background:linear-gradient(145deg,var(--accent-strong),var(--accent));box-shadow:0 4px 12px var(--shadow);border-radius:13px}
+.top #langs{border-radius:14px;gap:5px;padding:4px}
+.top #langs button{border-radius:10px;padding-inline:12px}
+.top #langs button.active{background:var(--surface);box-shadow:0 2px 7px var(--shadow);outline:1px solid var(--accent)}
+.sidebar{background:linear-gradient(155deg,var(--sidebar),var(--wash));padding-inline:10px}
+.room{border-radius:10px;gap:8px;padding-inline:8px}
+.room.active{background:linear-gradient(95deg,var(--soft),var(--panel));border:1px solid var(--line)}
+.dock{background:linear-gradient(180deg,var(--rail),var(--sidebar))}
+.chat-head{min-height:65px;background:linear-gradient(100deg,var(--surface),var(--wash));padding-block:10px}
+.chat-head h2{font-size:21px;letter-spacing:-.65px}
+.messages{background:radial-gradient(ellipse at 78% 5%,var(--wash),transparent 74%),var(--bg);padding:24px clamp(16px,2.5vw,42px)}
+.messages::before{background-size:1100px auto}
+.bubble,.mine .bubble{max-width:min(calc(100% - 52px),78%,860px);border-radius:4px 17px 17px 17px;box-shadow:0 3px 14px var(--shadow)}
+.mine .bubble{border-radius:17px 4px 17px 17px}
+.message-row.grouped .bubble{border-radius:14px}
+.composer{padding:10px clamp(16px,2.5vw,42px) 12px;background:var(--surface)}
+.composer form{border-radius:17px;box-shadow:0 4px 16px var(--shadow);background:var(--wash)}
+.composer #send{border-radius:12px;background:linear-gradient(145deg,var(--accent-strong),var(--accent));color:var(--accent-ink)}
+.atlas-room-context{padding:18px 11px;background:var(--sidebar)}
+.atlas-room-context .context-cover{height:72px;border-radius:11px}
+.atlas-room-context h2{font-size:15px}
+.atlas-room-context .context-description{font-size:11px}
+.context-status{padding:10px 8px;gap:6px}
+.context-action{padding:10px 8px}
+.theme-swatch.studio-light{background:linear-gradient(135deg,#fffdf9,#e9dfd0);color:#705437}
+.theme-swatch.studio-dark{background:linear-gradient(135deg,#202127,#37332d);color:#e0c9a7}
+@media(min-width:801px){
+ body:has(#workspace:not([hidden])){grid-template-columns:82px minmax(0,1fr);grid-template-rows:64px minmax(0,1fr)}
+ .dock{padding:12px 5px}
+ .dock-btn{width:72px;min-height:60px}
+ .dock-btn small{font-size:10px;overflow-wrap:normal}
+}
+@media(min-width:1280px){
+ #workspace:not(.has-split):not(.social-open):not(.focus):not(.zen):not(.sidebar-hidden){grid-template-columns:var(--sidebar-width) minmax(0,1fr) 168px}
+}
+@media(max-width:800px){
+ .top{min-height:0;padding:9px 50px 7px 10px}
+ .top #langs{gap:2px;padding:3px}
+ .top #langs button{padding:4px}
+ .chat-head{min-height:59px;padding:8px 10px}
+ .chat-head h2{font-size:16px}
+ .messages{padding:15px 11px}
+ .messages::before{background-size:740px auto}
+ .bubble,.mine .bubble{max-width:calc(100% - 39px)}
+ .composer{padding:8px 9px}
+}
 `;
