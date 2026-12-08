@@ -110,6 +110,9 @@ test('sandboxed iframe click dispatches only local message form handlers; native
 test('Orbital presentation is served only to the allowlisted browser and preserves source controls',async()=>{
  const {ORBITAL_CSS}=await import('../workers/atlas-community-orbital.mjs');
  assert.ok(ORBITAL_CSS.includes('@media(min-width:801px)'));
+ assert.match(ORBITAL_CSS,/\.message-row\.mine\{flex-direction:row-reverse\}/);
+ assert.match(ORBITAL_CSS,/\.mine \.bubble\{[^}]+border-right:3px solid var\(--accent\)/);
+ assert.match(ORBITAL_CSS,/\.message-row\.grouped\{margin-top:-11px\}/);
  assert.ok(ORBITAL_CSS.includes('@media(max-width:800px)'));
  assert.ok(ORBITAL_CSS.includes('url("./doodle.svg")'));
  const env={GOOGLE_CLIENT_ID:'mock',GOOGLE_CLIENT_SECRET:'mock',ATLAS_SESSION_SECRET:secret,ATLAS_COMMUNITY_ALLOWLIST:'["tester@example.invalid"]',ATLAS_COMMUNITY_BETA:'1',ATLAS_COMMUNITY:{async fetch(req){
