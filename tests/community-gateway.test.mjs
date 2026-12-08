@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {communityAllowed,account} from '../workers/atlas-account.mjs';
-import {communityGateway,PREFIX,LOCAL_PREVIEW_SOURCE,patchPreviewScript} from '../workers/atlas-community-gateway.mjs';
+import {communityGateway,PREFIX,LOCAL_PREVIEW_SOURCE,LOCAL_FORM_SOURCE,patchPreviewScript} from '../workers/atlas-community-gateway.mjs';
 const origin='https://physatlasphysics.com';
 const secret='mock-secret-32-chars-for-test-only';
 const enc=new TextEncoder();
@@ -34,6 +34,8 @@ test('single-account read-only preview never forwards API calls or credentials',
  const snapshot=await (await send('api/snapshot?lang=az&room=general')).json();
  assert.ok(snapshot.rooms.every(room=>room.locked===1));
  assert.equal(snapshot.messages.length,1);assert.equal(snapshot.messages[0].authorId,'demo-only');
+ const originalNow=Date.now,requestTime=originalNow()+10000;
+ try{Date.now=()=>requestTime;const fresh=await (await send('api/snapshot?lang=az&room=general')).json();assert.equal(fresh.messages[0].createdAt,requestTime)}finally{Date.now=originalNow}
  assert.equal(calls,0);
  const out=await communityGateway(get(tester),env);
  assert.equal(out.status,200);assert.equal(out.headers.get('set-cookie'),null);assert.equal(out.headers.get('X-Robots-Tag'),'noindex, nofollow');assert.equal(out.headers.get('Content-Security-Policy'),"frame-ancestors 'self'");assert.equal(calls,1);
@@ -78,12 +80,27 @@ test('room simulation is isolated per browser and supports local send, replies, 
  assert.equal(patchPreviewScript('unknown asset'),'unknown asset');
 });
 test('patched interface immediately renders without a GET or POST and never sends search terms',async()=>{
- const fixture="async function api(path,body){\n const data=await fetch(path);\n return data\n}\nfunction renderNav(){$('room-meta').textContent=LANG[lang][1]+' · '+t('local_server');$('guard-hint').textContent='Atlas Guard · '+t('respect');}\nfunction persist(){if(!user)return;try{localStorage.setItem(storageKey(),JSON.stringify({preferences,drafts,saved,muted}))}catch{}}\nasync function afterSend(){showNote();tone();await refresh()}";
- let networkCount=0;const context=vm.createContext({URL,Date,Map,Set,lang:'az',room:'general',historyMode:true,olderMessages:[],seenMessages:[],renderMessages(m){context.seenMessages=m},fetch:async()=>{networkCount++;throw new Error('GET unavailable')}});
+ const fixture="async function api(path,body){\n const data=await fetch(path);\n return data\n}\nfunction renderNav(){$('room-meta').textContent=LANG[lang][1]+' · '+t('local_server');$('guard-hint').textContent='Atlas Guard · '+t('respect');}\nfunction persist(){if(!user)return;try{localStorage.setItem(storageKey(),JSON.stringify({preferences,drafts,saved,muted}))}catch{}}\nasync function afterSend(){showNote();tone();await refresh()}\nfunction keyboard(){$('send-form').requestSubmit()}";
+ let networkCount=0;const context=vm.createContext({URL,Date,Map,Set,lang:'az',room:'general',historyMode:true,olderMessages:[],seenMessages:[],document:{addEventListener(){}},renderMessages(m){context.seenMessages=m},fetch:async()=>{networkCount++;throw new Error('GET unavailable')}});
  const patch=patchPreviewScript(fixture);assert.notEqual(patch,fixture);
  vm.runInContext(patch,context);
  await vm.runInContext("api('messages',{lang:'az',room:'general',text:'Test'})",context);
  assert.equal(networkCount,0);assert.equal(context.seenMessages[0].text,'Test');assert.equal(context.historyMode,false);
  const result=await vm.runInContext("api('search?q=Test')",context);assert.equal(result.messages[0].text,'Test');assert.equal(networkCount,0);
  vm.runInContext('persist()',context);
+});
+
+test('sandboxed iframe click dispatches only local message form handlers; native form submission remains disabled',()=>{
+ let click,called=0,nativeCalled=0;
+ const instance=vm.runInNewContext('('+LOCAL_FORM_SOURCE+')',{Event});
+ const install=instance({addEventListener(name,handler,capture){assert.equal(name,'click');assert.equal(capture,true);click=handler}});
+ const form={matches:selector=>selector.includes('#send-form'),querySelector:()=>button,dispatchEvent(event){assert.equal(event.type,'submit');assert.equal(event.cancelable,true);called++},requestSubmit(){nativeCalled++}};
+ const button={form,disabled:false,closest(){return this}};
+ let canceled=false;
+ click({target:{closest:()=>button},preventDefault(){canceled=true}});assert.equal(canceled,true);assert.equal(called,1);assert.equal(nativeCalled,0);
+ install(form);assert.equal(called,2);
+ button.disabled=true;click({target:button,preventDefault(){}});install(form);assert.equal(called,2);
+ const other={...form,matches:()=>false};const unrelated={...button,form:other,disabled:false};
+ click({target:unrelated,preventDefault(){assert.fail('unrelated form intercepted')}});assert.equal(called,2);
+ assert.equal(nativeCalled,0);
 });

@@ -26,3 +26,7 @@ The approved tester can type local demonstration messages in the five non-announ
 ## Instant local message controls
 
 The approved test interface now renders a demo message immediately when Send is pressed, without waiting for a network refresh. The browser can also test replies, threads, emoji reactions, editing, deleting its own demo messages, searching its own demo messages, and hiding a synthetic sample through the report control. These operations affect only that iframe's in-memory simulation. Searches and edit history are evaluated in the browser; no message body, search text, report or reaction is sent to the private Worker. Closing or reloading clears the simulation. All server mutations remain denied, the access allowlist is unchanged, and real chat and AI moderation are not enabled by this release.
+
+## Embedded dialog send controls
+
+The account dialog keeps native form submission disabled by its iframe sandbox. The preview's authorized local message forms now invoke their in-memory handlers on Send clicks and the main Enter shortcut, without modifying the sandbox or permitting network form submissions. The synthetic sample's timestamp is calculated during the request instead of Worker module startup. Regression tests cover both the blocked native-submit scenario and the unchanged server mutation denial.
