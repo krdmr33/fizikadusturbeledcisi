@@ -231,4 +231,27 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  .bubble,.mine .bubble{max-width:calc(100% - 39px)}
  .composer{padding:8px 9px}
 }
+
+/* Conversation-first composer: compact by default, expands only for multiline text. */
+.chat{display:flex;flex-direction:column;min-height:0;position:relative}
+.chat-head,.composer{flex:0 0 auto}
+.messages{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;gap:10px;padding-block:15px}
+.messages>.message-row,.messages>.date-divider,.messages>.older{flex-shrink:0}
+.message-row.grouped{margin-top:-5px}
+.bubble,.mine .bubble{padding:8px 12px}
+.msg-text{margin-top:3px;line-height:1.45}
+.composer{padding-block:5px 6px}
+.composer form{padding:3px;gap:5px;border-radius:13px}
+.composer #draft{min-height:36px;height:auto;max-height:112px;padding:7px 6px;font-size:14px;line-height:1.4;overflow-y:auto;resize:none}
+.composer #compose-tools,.composer #send{min-width:36px;width:36px;height:36px;border-radius:9px}
+.composer small{margin:3px 1px 0;font-size:10px;line-height:1.2}
+.composer .notice{margin:0 0 3px;font-size:10px;line-height:1.25}
+.composer .notice:empty{display:none}
+.jump-latest{z-index:2}
+@media(max-width:800px){
+ .composer{padding:4px 7px}
+ .composer #draft{min-height:42px;font-size:16px;padding:8px 5px}
+ .composer #compose-tools,.composer #send{min-width:44px;width:44px;height:44px}
+ .messages{padding:10px 9px;gap:9px}
+}
 `;
