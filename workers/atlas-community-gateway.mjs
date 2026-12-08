@@ -114,6 +114,15 @@ export const STUDIO_UI_SOURCE = String.raw`function installStudioChrome(){
  }
  picker.setAttribute('aria-label',t('theme'));
  Array.from(picker.children).forEach((button,index)=>{button.title=palette[index];button.setAttribute('aria-label',palette[index]);button.setAttribute('aria-pressed',String(preferences.theme===button.dataset.themeChoice))});
+ const focusLabels={az:['Tam ekran söhbət','Normal görünüş'],tr:['Tam ekran sohbet','Normal görünüm'],en:['Full-width chat','Normal view'],ru:['Чат на весь экран','Обычный вид'],fr:['Chat plein écran','Vue normale']};
+ const focusText=(focusLabels[lang]||focusLabels.en)[preferences.focus?1:0];
+ let focusButton=document.getElementById('atlas-focus-toggle');
+ if(!focusButton){
+  focusButton=btn('',()=>{preferences.focus=!preferences.focus;closeRooms();applyPreferences()},'icon-btn');
+  focusButton.id='atlas-focus-toggle';$('room-tools').before(focusButton);
+ }
+ focusButton.setAttribute('aria-pressed',String(!!preferences.focus));focusButton.setAttribute('aria-label',focusText);focusButton.title=focusText;
+ focusButton.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(preferences.focus?'<path d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5"/>':'<path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/>')+'</svg>';
  let panel=document.getElementById('atlas-room-context');
  if(!panel){panel=el('aside','atlas-room-context');panel.id='atlas-room-context';$('workspace').append(panel)}
  panel.setAttribute('aria-label',palette[2]);
