@@ -80,10 +80,12 @@ test('room simulation is isolated per browser and supports local send, replies, 
  assert.equal(patchPreviewScript('unknown asset'),'unknown asset');
 });
 test('patched interface immediately renders without a GET or POST and never sends search terms',async()=>{
- const fixture="async function api(path,body){\n const data=await fetch(path);\n return data\n}\nfunction renderNav(){$('room-meta').textContent=LANG[lang][1]+' · '+t('local_server');$('guard-hint').textContent='Atlas Guard · '+t('respect');}\nfunction persist(){if(!user)return;try{localStorage.setItem(storageKey(),JSON.stringify({preferences,drafts,saved,muted}))}catch{}}\nasync function afterSend(){showNote();tone();await refresh()}\nfunction keyboard(){$('send-form').requestSubmit()}";
+ const fixture="async function api(path,body){\n const data=await fetch(path);\n return data\n}\nfunction renderNav(){$('room-meta').textContent=LANG[lang][1]+' · '+t('local_server');$('guard-hint').textContent='Atlas Guard · '+t('respect');}\nfunction persist(){if(!user)return;try{localStorage.setItem(storageKey(),JSON.stringify({preferences,drafts,saved,muted}))}catch{}}\nasync function afterSend(){showNote();tone();await refresh()}\nfunction keyboard(){$('send-form').requestSubmit()}\nconst preferences={theme:'matrix',compact:false};const themes=[['matrix','Neon Matrix'],['gold','Solar Gold']];";
  let networkCount=0;const context=vm.createContext({URL,Date,Map,Set,lang:'az',room:'general',historyMode:true,olderMessages:[],seenMessages:[],document:{addEventListener(){}},renderMessages(m){context.seenMessages=m},fetch:async()=>{networkCount++;throw new Error('GET unavailable')}});
  const patch=patchPreviewScript(fixture);assert.notEqual(patch,fixture);
  vm.runInContext(patch,context);
+ assert.equal(vm.runInContext("preferences.theme",context),"orbital");
+ assert.deepEqual(JSON.parse(vm.runInContext("JSON.stringify(themes)",context)),[["orbital","Atlas Orbital"],["matrix","Neon Matrix"],["gold","Solar Gold"]]);
  await vm.runInContext("api('messages',{lang:'az',room:'general',text:'Test'})",context);
  assert.equal(networkCount,0);assert.equal(context.seenMessages[0].text,'Test');assert.equal(context.historyMode,false);
  const result=await vm.runInContext("api('search?q=Test')",context);assert.equal(result.messages[0].text,'Test');assert.equal(networkCount,0);
@@ -103,4 +105,21 @@ test('sandboxed iframe click dispatches only local message form handlers; native
  const other={...form,matches:()=>false};const unrelated={...button,form:other,disabled:false};
  click({target:unrelated,preventDefault(){assert.fail('unrelated form intercepted')}});assert.equal(called,2);
  assert.equal(nativeCalled,0);
+});
+
+test('Orbital presentation is served only to the allowlisted browser and preserves source controls',async()=>{
+ const {ORBITAL_CSS}=await import('../workers/atlas-community-orbital.mjs');
+ assert.ok(ORBITAL_CSS.includes('@media(min-width:801px)'));
+ assert.ok(ORBITAL_CSS.includes('@media(max-width:800px)'));
+ const env={GOOGLE_CLIENT_ID:'mock',GOOGLE_CLIENT_SECRET:'mock',ATLAS_SESSION_SECRET:secret,ATLAS_COMMUNITY_ALLOWLIST:'["tester@example.invalid"]',ATLAS_COMMUNITY_BETA:'1',ATLAS_COMMUNITY:{async fetch(req){
+  assert.equal(new URL(req.url).pathname,'/style.css');
+  assert.equal(req.headers.get('cookie'),null);
+  return new Response('.old{display:block}',{headers:{'Content-Type':'text/css','Content-Length':'19','ETag':'old'}});
+ }}};
+ const cssUrl=origin+PREFIX+'style.css?v=0.14.1';
+ assert.equal((await communityGateway(new Request(cssUrl),env)).status,404);
+ const response=await communityGateway(new Request(cssUrl,{headers:{Cookie:await cookie('tester@example.invalid')}}),env);
+ assert.equal(response.status,200);assert.equal(response.headers.get('Content-Type'),'text/css; charset=utf-8');
+ assert.equal(response.headers.get('etag'),null);
+ const css=await response.text();assert.ok(css.startsWith('.old{display:block}'));assert.ok(css.endsWith(ORBITAL_CSS));
 });
