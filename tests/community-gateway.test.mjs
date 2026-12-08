@@ -111,9 +111,11 @@ test('Orbital presentation is served only to the allowlisted browser and preserv
  const {ORBITAL_CSS}=await import('../workers/atlas-community-orbital.mjs');
  assert.ok(ORBITAL_CSS.includes('@media(min-width:801px)'));
  assert.ok(ORBITAL_CSS.includes('@media(max-width:800px)'));
+ assert.ok(ORBITAL_CSS.includes('url("./doodle.svg")'));
  const env={GOOGLE_CLIENT_ID:'mock',GOOGLE_CLIENT_SECRET:'mock',ATLAS_SESSION_SECRET:secret,ATLAS_COMMUNITY_ALLOWLIST:'["tester@example.invalid"]',ATLAS_COMMUNITY_BETA:'1',ATLAS_COMMUNITY:{async fetch(req){
-  assert.equal(new URL(req.url).pathname,'/style.css');
   assert.equal(req.headers.get('cookie'),null);
+  if(new URL(req.url).pathname==='/doodle.svg')return new Response('<svg xmlns="http://www.w3.org/2000/svg"/>',{headers:{'Content-Type':'image/svg+xml'}});
+  assert.equal(new URL(req.url).pathname,'/style.css');
   return new Response('.old{display:block}',{headers:{'Content-Type':'text/css','Content-Length':'19','ETag':'old'}});
  }}};
  const cssUrl=origin+PREFIX+'style.css?v=0.14.1';
@@ -122,4 +124,8 @@ test('Orbital presentation is served only to the allowlisted browser and preserv
  assert.equal(response.status,200);assert.equal(response.headers.get('Content-Type'),'text/css; charset=utf-8');
  assert.equal(response.headers.get('etag'),null);
  const css=await response.text();assert.ok(css.startsWith('.old{display:block}'));assert.ok(css.endsWith(ORBITAL_CSS));
+ const wallpaperUrl=new URL('./doodle.svg',cssUrl);
+ assert.equal((await communityGateway(new Request(wallpaperUrl),env)).status,404);
+ const wallpaper=await communityGateway(new Request(wallpaperUrl,{headers:{Cookie:await cookie('tester@example.invalid')}}),env);
+ assert.equal(wallpaper.status,200);assert.match(wallpaper.headers.get('Content-Type'),/image\/svg\+xml/);assert.match(await wallpaper.text(),/<svg/);
 });
