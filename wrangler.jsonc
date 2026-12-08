@@ -30,6 +30,7 @@
     "run_worker_first": [
       "/api/atlas-ai",
       "/api/account/*",
+      "/_atlas-community/*",
       "/atlas-release.json"
     ],
     "html_handling": "none",
@@ -42,5 +43,16 @@
       "database_id": "cfaae279-b97d-4fb1-821e-ba59a4387ceb",
       "migrations_dir": "migrations"
     }
-  ]
+  ],
+  "services": [
+    {
+      "binding": "ATLAS_COMMUNITY",
+      "service": "atlas-community-private-beta"
+    }
+  ],
+  "previews": {
+    "vars": {
+      "ATLAS_COMMUNITY_BETA": "0"
+    }
+  }
 }

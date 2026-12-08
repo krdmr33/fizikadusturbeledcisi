@@ -18,12 +18,20 @@ function json(data,status=200){return Response.json(data,{status,headers:headers
 function redirect(location,cookies=[]){const h=headers();h.set("Location",location);for(const c of cookies)h.append("Set-Cookie",c);return new Response(null,{status:303,headers:h})}
 function errorPage(dest){const url=new URL(safeReturn(dest),ORIGIN);url.searchParams.set("atlasAccount","error");return redirect(url.href,[cookie(FLOW,"",0)])}
 function picture(s){try{const u=new URL(s);return u.protocol==="https:"&&u.hostname==="lh3.googleusercontent.com"&&s.length<600?s:""}catch{return ""}}
+async function permittedCommunity(session,env){
+ if(!session||env.ATLAS_COMMUNITY_BETA!=="1"||!env.ATLAS_COMMUNITY||typeof env.ATLAS_COMMUNITY_ALLOWLIST!=="string")return false;
+ try{const allow=JSON.parse(env.ATLAS_COMMUNITY_ALLOWLIST);return Array.isArray(allow)&&allow.length<=10&&allow.some(x=>typeof x==="string"&&x.toLowerCase()===session.profile?.email?.toLowerCase())}catch{return false}
+}
+export async function communityAllowed(request,env){
+ if(new URL(request.url).origin!==ORIGIN||!configured(env))return false;
+ return permittedCommunity(await open(env,read(request,SESSION),"session"),env);
+}
 export async function account(request,env){
  const url=new URL(request.url), route=url.pathname.slice(PATH.length);
  if(url.origin!==ORIGIN)return json({error:"origin"},403);
  if(route==="me"&&request.method==="GET"){
   const session=configured(env)?await open(env,read(request,SESSION),"session"):null;
-  return json({configured:configured(env),profile:session?.profile??null});
+  return json({configured:configured(env),profile:session?.profile??null,communityBeta:await permittedCommunity(session,env)});
  }
  if(!configured(env))return json({error:"not_configured"},503);
  if(route==="progress")return progress(request,env,await open(env,read(request,SESSION),"session"),ORIGIN);
@@ -57,3 +65,4 @@ export async function account(request,env){
  }
  return json({error:"not_found"},404);
 }
+
