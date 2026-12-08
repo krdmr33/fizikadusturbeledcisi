@@ -17,7 +17,6 @@ const examples={
  ru:'Предварительный просмотр Atlas Community. Это пример сообщения; отправка отключена.',
  fr:'Aperçu de l’interface Atlas Community. Ceci est un exemple ; la messagerie est désactivée.'
 };
-const previewStarted=Date.now();
 // The browser receives only this self-contained implementation. It cannot
 // access D1, service bindings, credentials, storage, or a network API.
 export const LOCAL_PREVIEW_SOURCE = String.raw`function createLocalRoomPreview(){
@@ -77,13 +76,32 @@ export const LOCAL_PREVIEW_SOURCE = String.raw`function createLocalRoomPreview()
  }
  return {read,write,show:(lang,room)=>feed(keyOf(lang,room)),label:lang=>labels[lang]||labels.en,sent:lang=>sent[lang]||sent.en};
 }`;
+// The account dialog deliberately omits allow-forms. Browser form submission
+// is blocked before a native submit event fires. Route ONLY the demo message
+// buttons to their local event handlers; no navigation or network POST occurs.
+export const LOCAL_FORM_SOURCE = String.raw`function installDemoFormControls(doc){
+ const isMessageForm=form=>!!form?.matches?.('#send-form,.split-composer,.thread-composer');
+ function submit(form){
+  if(!isMessageForm(form)||form.querySelector('button[type=submit]')?.disabled)return;
+  form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
+ }
+ doc.addEventListener('click',event=>{
+  const button=event.target?.closest?.('button[type=submit]');
+  const form=button?.form;
+  if(!isMessageForm(form))return;
+  event.preventDefault();
+  if(!button.disabled)submit(form);
+ },true);
+ return submit;
+}`;
 export function patchPreviewScript(source){
  source=source.replace(/\r\n/g,"\n");
  const edits=[
-  ['async function api(path,body){',`const localRoomPreview=(${LOCAL_PREVIEW_SOURCE})();\nasync function api(path,body){\n if(body!==undefined){const result=localRoomPreview.write(path,body,{lang,room});if(['messages','reactions','edit','delete','report'].includes(path)){historyMode=false;olderMessages=[];renderMessages(localRoomPreview.show(lang,room),true);}return result;}
+  ['async function api(path,body){',`const localRoomPreview=(${LOCAL_PREVIEW_SOURCE})();\nconst localDemoSubmit=(${LOCAL_FORM_SOURCE})(document);\nasync function api(path,body){\n if(body!==undefined){const result=localRoomPreview.write(path,body,{lang,room});if(['messages','reactions','edit','delete','report'].includes(path)){historyMode=false;olderMessages=[];renderMessages(localRoomPreview.show(lang,room),true);}return result;}
  if(path.startsWith('edit?')||path.startsWith('search?'))return localRoomPreview.read(path,{});`],
   [' return data\n}', ' return localRoomPreview.read(path,data)\n}'],
   ["$('room-meta').textContent=LANG[lang][1]+' · '+t('local_server');$('guard-hint').textContent='Atlas Guard · '+t('respect');", "$('room-meta').textContent=LANG[lang][1]+' · '+localRoomPreview.label(lang);$('guard-hint').textContent=localRoomPreview.label(lang);"],
+  ["$('send-form').requestSubmit()", "localDemoSubmit($('send-form'))"],
   ['showNote();tone();await refresh()', "showNote();$('notice').textContent=localRoomPreview.sent(lang);tone();await refresh()"],
   ['function persist(){if(!user)return;try{localStorage.setItem(storageKey(),JSON.stringify({preferences,drafts,saved,muted}))}catch{}}','function persist(){}'],
  ];
@@ -96,7 +114,7 @@ function previewApi(suffix,url,method){
  const lang=url.searchParams.get('lang');
  const room=url.searchParams.get('room');
  const valid=langs.includes(lang)&&roomIds.includes(room);
- const messages=valid?[{id:1,text:examples[lang],createdAt:previewStarted,author:'Atlas · Demo',authorId:'demo-only',role:'member',mine:false,reactions:[],threadCount:0}]:[];
+ const messages=valid?[{id:1,text:examples[lang],createdAt:Date.now(),author:'Atlas · Demo',authorId:'demo-only',role:'member',mine:false,reactions:[],threadCount:0}]:[];
  switch(suffix){
   case 'api/health':return json({ok:true,privateBeta:true,preview:true,aiConfigured:false,live:false});
   case 'api/me':return json({user});
