@@ -30,3 +30,7 @@ The approved test interface now renders a demo message immediately when Send is 
 ## Embedded dialog send controls
 
 The account dialog keeps native form submission disabled by its iframe sandbox. The preview's authorized local message forms now invoke their in-memory handlers on Send clicks and the main Enter shortcut, without modifying the sandbox or permitting network form submissions. The synthetic sample's timestamp is calculated during the request instead of Worker module startup. Regression tests cover both the blocked native-submit scenario and the unchanged server mutation denial.
+
+## Atlas Orbital visual refresh
+
+The allowlisted interface uses a responsive Orbital theme by default, with redesigned desktop and mobile navigation, rooms, messages, composer, profile, feed and dialogs. Previous color themes remain selectable. The gateway adds only presentation CSS and theme preferences to the existing private asset stream; its access checks, sandbox, server mutation denial and in-memory demo behavior remain unchanged.
