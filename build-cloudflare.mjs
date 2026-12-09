@@ -18,6 +18,9 @@ const files = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'ut
 // deployment-wide default without duplicating edits across 149 HTML files.
 // Explicit URL themes and saved browser preferences retain their priority.
 function applyDefaultPalette(html, file) {
+  // Typeset the acceleration identity consistently in topic cards in every language.
+  html = html.replaceAll('<span class="sol-teref">a(→)</span>', '<span class="sol-teref">a⃗</span>')
+    .replaceAll('<span class="suret">v(→) - v₀(→)</span>', '<span class="suret">v⃗ − v⃗₀</span>');
   const hashes = [];
   html = html.replace(/<html\b[^>]*>/i, tag =>
     tag.replace('data-pa-palette="neon-matrix"', 'data-pa-palette="atlas-pearl"'));
