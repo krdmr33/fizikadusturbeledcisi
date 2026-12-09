@@ -270,4 +270,29 @@ body:has(#workspace.focus:not(.social-open):not([hidden])) #dock{display:none}
  #workspace.focus:not(.social-open) .composer{padding-inline:clamp(20px,4vw,74px)}
 }
 @media(max-width:800px){#atlas-focus-toggle{width:34px;height:36px;padding:6px}}
+
+/* Reading space and staff review share the same two themes. */
+.messages { scroll-padding-block: 1rem; }
+.messages::before { opacity: .09; }
+:root[data-theme=studio-dark] .messages::before { opacity: .14; }
+.msg-text,.quote,.staff-card { overflow-wrap: anywhere; }
+.msg-text { max-inline-size: 65ch; }
+.message-row:not(.mine) .bubble { border-inline-start: 2px solid var(--soft); }
+.message-row .bubble { box-shadow: none; }
+.composer form { background: var(--surface); border-color: var(--line); }
+.composer form:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+#staff-dialog { width: min(56rem, 96vw); max-height: 90dvh; background: var(--surface); color: var(--text); }
+#staff-dialog .dialog-head { position: sticky; top: 0; background: var(--surface); z-index: 1; border-bottom: 1px solid var(--line); }
+.staff-body .stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(7rem,1fr)); gap: .65rem; }
+.staff-body .stat,.staff-card { background: var(--panel); border: 1px solid var(--line); border-radius: .75rem; padding: .8rem 1rem; }
+.staff-card .actions,.staff-body .filterrow { display: flex; flex-wrap: wrap; gap: .5rem; }
+.staff-body .founder,.staff-body .moderator { color: var(--accent-strong); }
+@media (max-width:600px) {
+ .composer textarea { font-size: 16px; }
+ .composer #send,.composer #compose-tools,#close-staff { min-width: 44px; min-height: 44px; }
+ .composer { padding-bottom: max(.5rem,env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion:reduce) {
+ *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
 `;
