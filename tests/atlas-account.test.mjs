@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {account} from "../workers/atlas-account.mjs";
 const base="https://physatlasphysics.com/api/account/";
 const env={GOOGLE_CLIENT_ID:"test-id",GOOGLE_CLIENT_SECRET:"test-secret",ATLAS_SESSION_SECRET:"123456789012345678901234567890123456"};
-let r=await account(new Request(base+"me"),{});assert.deepEqual(await r.json(),{configured:false,profile:null});
+let r=await account(new Request(base+"me"),{});assert.deepEqual(await r.json(),{configured:false,profile:null,communityBeta:false});
 r=await account(new Request(base+"start?return=https://evil.example/"),env);assert.equal(r.status,303);const auth=new URL(r.headers.get("Location"));assert.equal(auth.hostname,"accounts.google.com");assert.equal(auth.searchParams.get("code_challenge_method"),"S256");assert.match(r.headers.get("Set-Cookie"),/HttpOnly; SameSite=Lax/);
 let flow=r.headers.get("Set-Cookie").split(";")[0];
 r=await account(new Request(base+"callback?code=abc&state=bad",{headers:{Cookie:flow}}),env);assert.equal(r.status,303);assert.match(r.headers.get("Location"),/^https:\/\/physatlasphysics.com\//);
