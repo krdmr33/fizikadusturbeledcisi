@@ -8,6 +8,16 @@ import { fileURLToPath } from 'node:url';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const dist = join(root, 'dist');
+// Incoming speeds are magnitudes. With the first body's direction positive,
+// the common velocity after sticking retains the sign of the total momentum.
+function correctCollisionVelocity(text) {
+  const one = '<sub class="pa-math-index">1</sub>';
+  const two = '<sub class="pa-math-index">2</sub>';
+  const numerator = 'm' + one + 'v' + one + ' − m' + two + 'v' + two;
+  return text.replaceAll('|' + numerator + '|/(m', '(' + numerator + ')/(m')
+    .replaceAll('|m₁v₁ − m₂v₂|/(m₁ + m₂)', '(m₁v₁ − m₂v₂)/(m₁ + m₂)')
+    .replaceAll('|m_(1)v_(1) − m_(2)v_(2)|/', '(m_(1)v_(1) − m_(2)v_(2))/');
+}
 const releaseVersion = JSON.parse(readFileSync(join(root, 'atlas-release.json'), 'utf8')).version;
 if (typeof releaseVersion !== 'string' || !/^[a-zA-Z0-9._-]{1,80}$/.test(releaseVersion)) throw new Error('Invalid Atlas release version');
 const extensions = new Set(['.html', '.css', '.js', '.png', '.jpg', '.jpeg', '.webp', '.svg', '.ico', '.gif', '.woff', '.woff2', '.ttf', '.otf', '.mp4', '.webm', '.vtt', '.txt', '.xml', '.pdf']);
@@ -18,6 +28,7 @@ const files = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'ut
 // deployment-wide default without duplicating edits across 149 HTML files.
 // Explicit URL themes and saved browser preferences retain their priority.
 function applyDefaultPalette(html, file) {
+  html = correctCollisionVelocity(html);
   // Typeset the acceleration identity consistently in topic cards in every language.
   html = html.replaceAll('<span class="sol-teref">a(→)</span>', '<span class="sol-teref">a⃗</span>')
     .replaceAll('<span class="suret">v(→) - v₀(→)</span>', '<span class="suret">v⃗ − v⃗₀</span>');
@@ -228,7 +239,9 @@ function applyDefaultPalette(html, file) {
   html = html.replace(/(<script\b[^>]*\bsrc=["'][^"']*\/atlas-update-v[0-9]+\.js(?:\?[^"']*)?["'][^>]*\bdata-release=["'])[^"']+(["'])/gi, (_, before, after) => before + releaseVersion + after);
   return html;
 }
-const assetVersions = new Map(files.filter(file => /\.(?:js|css)$/i.test(file)).map(file => [file, createHash('sha256').update(readFileSync(join(root,file))).digest('hex').slice(0,12)]));
+const correctedAssets = new Map(['atlas-topic8-12-language-v27.js','atlas-assistant-v28.js'].map(file =>
+  [file, correctCollisionVelocity(readFileSync(join(root,file),'utf8'))]));
+const assetVersions = new Map(files.filter(file => /\.(?:js|css)$/i.test(file)).map(file => [file, createHash('sha256').update(correctedAssets.get(file) ?? readFileSync(join(root,file))).digest('hex').slice(0,12)]));
 const redirects = [];
 if (!files.includes('index.html') || !files.includes('404.html') || !files.includes('assistant.html') || !files.includes('atlas-release.json') || !files.includes('atlas-refined-themes-v1.css') || !files.includes('atlas-page-nav.js')) {
   throw new Error('Missing required PhysAtlas pages');
@@ -252,6 +265,8 @@ for (const file of files) {
   mkdirSync(dirname(output), { recursive: true });
   if (file.endsWith(".html")) {
     writeFileSync(output, applyDefaultPalette(readFileSync(join(root, file), "utf8"), file));
+  } else if (correctedAssets.has(file)) {
+    writeFileSync(output, correctedAssets.get(file));
   } else {
     copyFileSync(join(root, file), output);
   }
