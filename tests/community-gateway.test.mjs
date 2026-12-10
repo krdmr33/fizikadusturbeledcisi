@@ -7,12 +7,49 @@ const origin='https://physatlasphysics.com';
 const secret='mock-secret-32-chars-for-test-only';
 const enc=new TextEncoder();
 const b64=b=>Buffer.from(b).toString('base64url');
-async function cookie(email,expiration=Date.now()+60000){
+async function cookie(email,expiration=Date.now()+60000,sub='mock'){
  const iv=crypto.getRandomValues(new Uint8Array(12));
  const key=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',enc.encode(secret)),'AES-GCM',false,['encrypt']);
- const c=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode('session')},key,enc.encode(JSON.stringify({sub:'mock',profile:{email,name:'Test'},exp:expiration})));
+ const c=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode('session')},key,enc.encode(JSON.stringify({sub,profile:{email,name:'Test'},exp:expiration})));
  return '__Host-pa_session='+b64(iv)+'.'+b64(new Uint8Array(c));
 }
+test('allowlisted live transport links the community session to the verified site identity',async()=>{
+ const token='a'.repeat(64),calls=[];
+ const env={GOOGLE_CLIENT_ID:'mock',GOOGLE_CLIENT_SECRET:'mock',ATLAS_SESSION_SECRET:secret,
+  ATLAS_COMMUNITY_ALLOWLIST:'["one@example.invalid","two@example.invalid"]',
+  ATLAS_COMMUNITY_BETA:'1',ATLAS_COMMUNITY_LIVE:'1',
+  ATLAS_COMMUNITY:{async fetch(req){
+   calls.push(req);
+   const path=new URL(req.url).pathname;
+   if(path==='/api/login')return Response.json({ok:true},{headers:{'Set-Cookie':`atlas_session=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=43200; Secure`}});
+   return Response.json({ok:true},{headers:path==='/api/logout'?{'Set-Cookie':'atlas_session=; Path=/; Max-Age=0'}:{}});
+  }}};
+ const one=await cookie('one@example.invalid',Date.now()+60000,'one');
+ const two=await cookie('two@example.invalid',Date.now()+60000,'two');
+ const request=(path,session,method='GET',requestOrigin=origin)=>communityGateway(new Request(origin+PREFIX+path,{
+  method,headers:{Cookie:session,Authorization:'not forwarded',Origin:requestOrigin,'Content-Type':'application/json'},
+  ...(method==='POST'?{body:'{}'}:{})
+ }),env);
+ assert.equal((await request('api/me',one)).status,401);
+ assert.equal((await request('api/login',one,'POST','https://other.example')).status,403);
+ assert.equal(calls.length,0);
+ const login=await request('api/login',one,'POST');
+ assert.equal(login.status,200);
+ assert.equal(calls[0].headers.get('Cookie'),null);
+ assert.equal(calls[0].headers.get('Authorization'),null);
+ const cookieHeader=login.headers.get('Set-Cookie');
+ assert.match(cookieHeader,/^__Secure-atlas-community-link=[a-f0-9.]+; Path=\/_atlas-community\/; Secure; HttpOnly; SameSite=Strict; Max-Age=43200$/);
+ const link=cookieHeader.split(';')[0];
+ assert.equal((await request('api/me',two+'; '+link)).status,401);
+ assert.equal((await request('api/me',one+'; '+link.slice(0,-1)+'g')).status,401);
+ assert.equal((await request('api/me',one+'; '+link)).status,200);
+ assert.equal(calls[1].headers.get('Cookie'),'atlas_session='+token);
+ assert.equal((await request('api/messages',one+'; '+link,'POST')).status,200);
+ assert.equal(calls[2].headers.get('Origin'),origin);
+ assert.match((await request('api/logout',one+'; '+link,'POST')).headers.get('Set-Cookie'),/Max-Age=0$/);
+ const accountReply=await account(new Request(origin+'/api/account/me',{headers:{Cookie:one}}),env);
+ assert.equal((await accountReply.json()).communityLive,true);
+});
 test('single-account read-only preview never forwards API calls or credentials',async()=>{
  let calls=0;
  const env={GOOGLE_CLIENT_ID:'mock',GOOGLE_CLIENT_SECRET:'mock',ATLAS_SESSION_SECRET:secret,ATLAS_COMMUNITY_ALLOWLIST:'["tester@example.invalid"]',ATLAS_COMMUNITY_BETA:'1',ATLAS_COMMUNITY:{async fetch(req){

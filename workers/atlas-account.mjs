@@ -23,15 +23,21 @@ async function permittedCommunity(session,env){
  try{const allow=JSON.parse(env.ATLAS_COMMUNITY_ALLOWLIST);return Array.isArray(allow)&&allow.length<=10&&allow.some(x=>typeof x==="string"&&x.toLowerCase()===session.profile?.email?.toLowerCase())}catch{return false}
 }
 export async function communityAllowed(request,env){
- if(new URL(request.url).origin!==ORIGIN||!configured(env))return false;
- return permittedCommunity(await open(env,read(request,SESSION),"session"),env);
+ return Boolean(await communityIdentity(request,env));
+}
+export async function communityIdentity(request,env){
+ if(new URL(request.url).origin!==ORIGIN||!configured(env))return null;
+ const session=await open(env,read(request,SESSION),"session");
+ return await permittedCommunity(session,env) ? session.sub : null;
 }
 export async function account(request,env){
  const url=new URL(request.url), route=url.pathname.slice(PATH.length);
  if(url.origin!==ORIGIN)return json({error:"origin"},403);
  if(route==="me"&&request.method==="GET"){
   const session=configured(env)?await open(env,read(request,SESSION),"session"):null;
-  return json({configured:configured(env),profile:session?.profile??null,communityBeta:await permittedCommunity(session,env)});
+  const communityBeta=await permittedCommunity(session,env);
+  return json({configured:configured(env),profile:session?.profile??null,communityBeta,
+   ...(communityBeta&&env.ATLAS_COMMUNITY_LIVE==="1"?{communityLive:true}:{})});
  }
  if(!configured(env))return json({error:"not_configured"},503);
  if(route==="progress")return progress(request,env,await open(env,read(request,SESSION),"session"),ORIGIN);

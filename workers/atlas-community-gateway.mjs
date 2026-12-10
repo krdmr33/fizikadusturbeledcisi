@@ -1,7 +1,8 @@
 // Allowlisted Atlas Community interface preview with browser-only room simulation.
 // The private service serves static assets only; no real accounts, messages,
 // cookies, or mutation requests are sent to the private worker.
-import {communityAllowed} from './atlas-account.mjs';
+import {communityIdentity} from './atlas-account.mjs';
+import {communityTransport} from './atlas-community-transport.mjs';
 import {ORBITAL_CSS} from './atlas-community-orbital.mjs';
 export const PREFIX='/_atlas-community/';
 const headers={'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff'};
@@ -183,9 +184,12 @@ function previewApi(suffix,url,method){
 }
 export async function communityGateway(request,env){
  const url=new URL(request.url);
- if(!url.pathname.startsWith(PREFIX)||!await communityAllowed(request,env))return denied();
+ if(!url.pathname.startsWith(PREFIX))return denied();
+ const identity=await communityIdentity(request,env);
+ if(!identity)return denied();
+ const live=env.ATLAS_COMMUNITY_LIVE==='1';
  const suffix=url.pathname.slice(PREFIX.length);
- if(suffix.startsWith('api/'))return previewApi(suffix,url,request.method);
+ if(suffix.startsWith('api/'))return live?communityTransport(request,env,identity):previewApi(suffix,url,request.method);
  if(!['GET','HEAD'].includes(request.method)||!['','index.html','app.js','i18n.js','tools.js','social.js','style.css','doodle.svg'].includes(suffix))return denied();
  url.pathname='/'+suffix;url.search='';
  // Do not forward any credentials or identifying request headers.
@@ -196,15 +200,20 @@ export async function communityGateway(request,env){
  if(suffix===''||suffix==='index.html'){
   out.set('X-Frame-Options','SAMEORIGIN');
   const policy=out.get('Content-Security-Policy');if(policy)out.set('Content-Security-Policy',policy.replace(/frame-ancestors\s+'none'/i,"frame-ancestors 'self'"));
+  if(live&&result.ok&&request.method==='GET'){
+   out.delete('Content-Length');out.delete('Content-Encoding');out.delete('ETag');
+   return new Response((await result.text()).replace(/\b(src|href)="\/(?!\/)/g,'$1="'+PREFIX),{status:200,headers:out});
+  }
  }
- if(suffix==='style.css'&&result.ok&&request.method==='GET'){
+ if(!live&&suffix==='style.css'&&result.ok&&request.method==='GET'){
   out.delete('Content-Length');out.delete('Content-Encoding');out.delete('ETag');
   out.set('Content-Type','text/css; charset=utf-8');
   return new Response((await result.text())+'\n'+ORBITAL_CSS,{status:200,headers:out});
  }
  if(suffix==='app.js'&&result.ok&&request.method==='GET'){
   out.delete('Content-Length');out.delete('Content-Encoding');out.delete('ETag');
-  return new Response(patchPreviewScript(await result.text()),{status:200,headers:out});
+  const source=await result.text();
+  return new Response(live?source.replaceAll("'/api/","'./api/"):patchPreviewScript(source),{status:200,headers:out});
  }
  return new Response(result.body,{status:result.status,headers:out});
 }

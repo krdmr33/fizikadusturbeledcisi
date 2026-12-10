@@ -1,5 +1,11 @@
 # Atlas Community — private, same-site beta (not live)
 
+## Closed messaging release
+
+The gateway supports an optional `ATLAS_COMMUNITY_LIVE=1` mode for the existing approved-account allowlist. Access requires a verified site session and a separate, one-time Community invitation. The resulting Community cookie is scoped to the Community route and bound to the signed-in Google account. The private service receives only its own session token. The demo remains the default mode.
+
+Before enabling the mode for actual participants, verify the isolated D1 service, participant consent for AI review, and the approved moderator and founder accounts. Keep `workers_dev` and `preview_urls` disabled on the private service. For this release the browser refreshes messages over HTTP and does not require a public WebSocket. Turn off `ATLAS_COMMUNITY_LIVE` to return approved accounts to the demo.
+
 The original PhysAtlas URL and normal navigation stay unchanged. Once explicitly enabled, an allowlisted user sees an Atlas Community button inside the existing signed-in account panel. It opens a same-origin full-screen dialog, with no new hostname and no address-bar navigation. Unapproved visitors receive no button and the gateway denies direct access. The repository is public: the path and code are not secrets.
 
 ## Before enabling (adult Cloudflare account administrator)
