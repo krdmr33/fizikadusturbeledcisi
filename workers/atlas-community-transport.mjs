@@ -23,17 +23,28 @@ function scopedCookie(value,maxAge){
 }
 const error=(name,status)=>Response.json({error:name},{status,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'}});
 
-export async function communityTransport(request,env,identity){
+export async function communityTransport(request,env,identity,recipient=null){
  const target=new URL(request.url);
  const route=target.pathname.slice(scope.length);
  const {method}=request;
+ const upgrade=route==='api/live'&&request.headers.get('Upgrade')?.toLowerCase()==='websocket';
  if(!['GET','POST'].includes(method)||!/^api\/[a-z]+(?:\/[a-z-]+)*$/.test(route))return error('not_found',404);
- if(method==='POST'&&(request.headers.get('Origin')!==target.origin||request.headers.get('Sec-Fetch-Site')==='cross-site'))return error('origin_denied',403);
+ if((method==='POST'||upgrade)&&(request.headers.get('Origin')!==target.origin||request.headers.get('Sec-Fetch-Site')==='cross-site'))return error('origin_denied',403);
  const key=await signingKey(env.ATLAS_SESSION_SECRET);
  const token=await linkedToken(request,identity,key);
  if(route!=='api/health'&&route!=='api/login'&&!token)return error('login_required',401);
  const outgoing=new Headers();
  if(token&&route!=='api/login')outgoing.set('Cookie','atlas_session='+token);
+ if(recipient){
+  outgoing.set('X-Atlas-Phase','1');
+  const accountKey=hex(await crypto.subtle.sign('HMAC',key,encoder.encode(JSON.stringify(['atlas-phase-one-account',identity]))));
+  outgoing.set('X-Atlas-Account',accountKey);
+  if(route==='api/login')outgoing.set('X-Atlas-Recipient',recipient);
+ }
+ if(upgrade){
+  outgoing.set('Origin',target.origin);
+  outgoing.set('Upgrade','websocket');
+ }
  if(method==='POST'){
   outgoing.set('Origin',target.origin);
   const contentType=request.headers.get('Content-Type');
@@ -42,6 +53,7 @@ export async function communityTransport(request,env,identity){
  target.pathname='/'+route;
  const options={method,headers:outgoing,...(method==='POST'?{body:request.body,duplex:'half'}:{})};
  const result=await env.ATLAS_COMMUNITY.fetch(new Request(target,options));
+ if(upgrade&&result.status===101)return result;
  const headers=new Headers(result.headers);
  headers.set('Cache-Control','no-store');
  headers.set('X-Robots-Tag','noindex, nofollow');

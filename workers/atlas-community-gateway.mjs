@@ -5,6 +5,8 @@ import {communityIdentity} from './atlas-account.mjs';
 import {communityTransport} from './atlas-community-transport.mjs';
 import {ORBITAL_CSS} from './atlas-community-orbital.mjs';
 export const PREFIX='/_atlas-community/';
+const phaseFile='atlassssscommmm.html.html';
+const phaseModules=new Set(['comm-main.js','comm-api.js','comm-auth.js','comm-chat.js','comm-rooms.js','comm-text.js','comm-dom.js','comm-feed-preview.js','comm-demo-text.js','comm-i18n.js']);
 const headers={'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff'};
 const denied=()=>new Response('Not found',{status:404,headers});
 const json=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{...headers,'Content-Type':'application/json; charset=utf-8'}});
@@ -185,10 +187,28 @@ function previewApi(suffix,url,method){
 export async function communityGateway(request,env){
  const url=new URL(request.url);
  if(!url.pathname.startsWith(PREFIX))return denied();
- const identity=await communityIdentity(request,env);
- if(!identity)return denied();
  const live=env.ATLAS_COMMUNITY_LIVE==='1';
+ const phaseOne=live&&env.ATLAS_COMMUNITY_PHASE1==='1';
+ const identity=await communityIdentity(request,env,phaseOne);
+ if(!identity)return denied();
  const suffix=url.pathname.slice(PREFIX.length);
+ if(phaseOne){
+  if(suffix.startsWith('api/'))return communityTransport(request,env,identity.subject,identity.recipient);
+  const page=suffix===''||suffix==='index.html'||suffix===phaseFile;
+  if(!['GET','HEAD'].includes(request.method)||!page&&!phaseModules.has(suffix))return denied();
+  url.pathname=suffix==='comm-i18n.js'?'/i18n.js':'/phase1/'+(page?phaseFile:suffix);
+  url.search='';
+  const asset=await env.ATLAS_COMMUNITY.fetch(new Request(url,{method:request.method}));
+  const out=new Headers(asset.headers);
+  for(const [key,value] of Object.entries(headers))out.set(key,value);
+  out.delete('Set-Cookie');
+  if(page){
+   out.set('X-Frame-Options','SAMEORIGIN');
+   const policy=out.get('Content-Security-Policy');
+   if(policy)out.set('Content-Security-Policy',policy.replace(/frame-ancestors\s+'none'/i,"frame-ancestors 'self'"));
+  }
+  return new Response(asset.body,{status:asset.status,headers:out});
+ }
  if(suffix.startsWith('api/'))return live?communityTransport(request,env,identity):previewApi(suffix,url,request.method);
  if(!['GET','HEAD'].includes(request.method)||!['','index.html','app.js','i18n.js','tools.js','social.js','style.css','doodle.svg'].includes(suffix))return denied();
  url.pathname='/'+suffix;url.search='';
