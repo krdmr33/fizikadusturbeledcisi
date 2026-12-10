@@ -11,6 +11,8 @@ import { notificationControls, presenceTracking } from './comm-notifications.js'
 import { displayPreferences } from './comm-preferences.js';
 import { discoveryPanel } from './comm-discovery.js';
 import { translationPanel } from './comm-translate.js';
+import { eventsPanel, feedbackPanel, notesPanel } from './comm-study.js';
+import { staffPanel } from './comm-staff.js';
 import { approvalCard } from './comm-ai.js';
 
 const title = find('#title');
@@ -53,7 +55,9 @@ const notifications = notificationControls({
   remind(due) {
     reminder.replaceChildren(
       node('span', '', t('reminder') + ' · ' + due.length),
-      button(messageToolText(lang, 'saved_messages'), () => { reminder.hidden = true; showSaved(); }, ''),
+      ...[...(due.some(item => item.note) ? [[t('personal_notes'), showNotes]] : []),
+        ...(due.some(item => !item.note) ? [[messageToolText(lang, 'saved_messages'), showSaved]] : [])
+      ].map(([label, open]) => button(label, () => { reminder.hidden = true; open(); }, '')),
       button(t('close'), () => { reminder.hidden = true; }, '')
     );
     reminder.hidden = false;
@@ -324,6 +328,7 @@ async function enter(account, needsConsent = false) {
     renderProfileAside();
     const next = roomsForLanguage(rows, lang).find(item => item.room === 'general');
     selectRoom(next);
+    notifications.loadReminders();
   } catch (error) {
     if (authError(error) || expected !== currentPanel) return;
     auxBody.replaceChildren(node('p', 'sub', errorText(lang, error.code)), button(t('retry'), () => enter(account)));
@@ -612,12 +617,36 @@ function showSearch() {
   }));
 }
 
+function studyPanel(name, render, ...options) {
+  if (!user) return;
+  const open = () => panel(name, t(name), current => render({ t, lang, current, onError: authError }, open, ...options));
+  return open();
+}
+
+function showNotes() {
+  return studyPanel('personal_notes', notesPanel, notifications.loadReminders);
+}
+
+function showEvents() {
+  return studyPanel('calendar', eventsPanel, ['founder', 'moderator'].includes(user?.role));
+}
+
+function showFeedback() {
+  return studyPanel('feedback_appeals', feedbackPanel);
+}
+
 function showSettings() {
   if (!user) return;
   panel('settings', t('settings'), () => {
     const container = node('div');
     container.append(display.panel(), notifications.panel(room),
-      button(messageToolText(lang, 'saved_messages'), showSaved, 'chip'));
+      button(messageToolText(lang, 'saved_messages'), showSaved, 'chip'),
+      button(t('personal_notes'), showNotes, 'chip'),
+      button(t('calendar'), showEvents, 'chip'),
+      button(t('feedback_appeals'), showFeedback, 'chip'));
+    if (['founder', 'moderator'].includes(user.role)) {
+      container.append(button(t('atlas_staff'), () => studyPanel('atlas_staff', staffPanel, user), 'chip'));
+    }
     return container;
   });
 }

@@ -2,6 +2,8 @@ import { api } from './comm-api.js';
 import { button, find, formatDate, input, node } from './comm-dom.js';
 import { errorText } from './comm-text.js';
 
+import { pollBallot, pollComposer } from './comm-polls.js';
+
 const categories = ['physics', 'math', 'chemistry', 'biology', 'history', 'language', 'technology', 'study'];
 const categoryOptions = categories.map(category => [category, 'cat_' + category]);
 const views = [
@@ -68,9 +70,10 @@ export function createFeed({ t, onProfile, onError, onCount }) {
   const titleRow = node('div', 'cin');
   const postOptions = node('div', 'rx');
   titleRow.append(title);
+  const poll = pollComposer(t);
   postOptions.append(postKind, postCategory);
   field.before(education, visibility, titleRow);
-  publish.parentElement.before(postOptions, publishError, publishStatus);
+  publish.parentElement.before(postOptions, poll.card, publishError, publishStatus);
   field.maxLength = 2400;
   title.maxLength = 140;
   title.required = true;
@@ -135,7 +138,7 @@ export function createFeed({ t, onProfile, onError, onCount }) {
     viewList.setAttribute('aria-label', t('feed'));
     education.textContent = t('education_rule');
     visibility.textContent = t('private_feed_note');
-    setOptions(postKind, [['post', 'post'], ['question', 'question']], postKind.value || 'post', t);
+    setOptions(postKind, [['post', 'post'], ['question', 'question'], ['poll', 'anonymous_poll']], postKind.value || 'post', t);
     setOptions(postCategory, categoryOptions, postCategory.value || categories[0], t);
     setOptions(categoryFilter, [['all', 'all'], ...categoryOptions], categoryFilter.value || 'all', t);
     setOptions(sortFilter, [['new', 'newest'], ['helpful', 'helpful']], sortFilter.value || 'new', t);
@@ -148,6 +151,8 @@ export function createFeed({ t, onProfile, onError, onCount }) {
       control.setAttribute('aria-label', value);
       if (control.tagName !== 'SELECT') control.placeholder = value;
     }
+    poll.localize();
+    poll.card.hidden = postKind.value !== 'poll';
     publish.textContent = t('publish');
     updateView();
   }
@@ -209,6 +214,7 @@ export function createFeed({ t, onProfile, onError, onCount }) {
   function clearPost() {
     title.value = '';
     field.value = '';
+    poll.clear();
   }
 
   function clearFormNotices() {
@@ -217,6 +223,7 @@ export function createFeed({ t, onProfile, onError, onCount }) {
   }
 
   for (const control of [title, field, postCategory, postKind]) control.addEventListener('input', clearFormNotices);
+  postKind.addEventListener('change', () => { poll.card.hidden = postKind.value !== 'poll'; });
   publish.addEventListener('click', async () => {
     if (!shown || publishing || !title.reportValidity()) return;
     clearFormNotices();
@@ -228,6 +235,14 @@ export function createFeed({ t, onProfile, onError, onCount }) {
       feedback(publishError, errorText(lang, 'invalid_message'));
       return;
     }
+    if (body.kind === 'poll') {
+      const choices = poll.read();
+      if (!choices) {
+        feedback(publishError, t('poll_options'));
+        return;
+      }
+      Object.assign(body, choices);
+    }
     const key = JSON.stringify(body);
     const clientId = postRetries.get(key) ?? crypto.randomUUID();
     postRetries.set(key, clientId);
@@ -235,7 +250,7 @@ export function createFeed({ t, onProfile, onError, onCount }) {
     publishing = attempt;
     const account = session;
     const current = () => shown && account === session && lang === body.lang;
-    const controls = [title, field, postKind, postCategory, publish];
+    const controls = [title, field, postKind, postCategory, publish, ...poll.fields];
     for (const control of controls) control.disabled = true;
     try {
       await api('social/post', { body: { ...body, clientId: attempt.clientId } });
@@ -414,6 +429,16 @@ export function createFeed({ t, onProfile, onError, onCount }) {
         tools.append(control);
       }
       if (chosen) row.append(node('span', 'chip', t('best_answer')));
+      if (!mine) {
+        const control = button(t('report_content'), () => {
+          if (!confirm(t('report_content'))) return;
+          return change(control, async () => {
+            await api('social/report', { body: { id: post.id, commentId: comment.id } });
+            await readComments();
+          });
+        }, 'chip');
+        tools.append(control);
+      }
       if (mine) replyAction(t('delete'), 'delete_comment', () => confirm(t('confirm_delete')));
       if (!chosen && latest.mine && latest.kind === 'question' && !mine) {
         replyAction(label('mark_answer'), 'answer');
@@ -426,6 +451,30 @@ export function createFeed({ t, onProfile, onError, onCount }) {
     updateComments();
     updateBookmark();
     actions.append(like, openComments, bookmark);
+    if (post.kind === 'poll') card.append(pollBallot(post, t, lang, change, load));
+    if (!post.mine && post.user_id !== profile?.id) {
+      const report = button(t('report_content'), () => {
+        if (!confirm(t('report_content'))) return;
+        return change(report, async () => {
+          await api('social/report', { body: { id: post.id } });
+          await load();
+        });
+      }, 'chip');
+      actions.append(report);
+    }
+    if (post.mine || post.canManage) {
+      for (const [verb, title] of [['close', t('close_post')], ['delete', t('delete')]]) {
+        if (verb === 'close' && post.closed) continue;
+        const control = button(title, () => {
+          if (!confirm(verb === 'delete' ? t('confirm_delete') : t('close_post'))) return;
+          return change(control, async () => {
+            await api('social/post-action', { body: { id: post.id, action: verb } });
+            await Promise.all([refreshProfile(), load()]);
+          });
+        }, 'chip');
+        actions.append(control);
+      }
+    }
     card.append(actions, notice, folderEditor, commentBox);
     return card;
   }
@@ -449,7 +498,7 @@ export function createFeed({ t, onProfile, onError, onCount }) {
     folder.value = '';
     view = 'all';
     publishing = undefined;
-    for (const control of [title, field, postKind, postCategory, publish]) control.disabled = false;
+    for (const control of [title, field, postKind, postCategory, publish, ...poll.fields]) control.disabled = false;
     feedback(loadStatus);
     feedback(loadError);
     posts.replaceChildren();

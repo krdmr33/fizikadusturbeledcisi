@@ -7,7 +7,7 @@ import {ORBITAL_CSS} from './atlas-community-orbital.mjs';
 export const PREFIX='/_atlas-community/';
 const phaseFile='atlassssscommmm.html.html';
 const phaseModules=new Set(['comm-main.js','comm-api.js','comm-auth.js','comm-chat.js','comm-rooms.js','comm-text.js','comm-dom.js','comm-feed-preview.js','comm-demo-text.js','comm-i18n.js',
- 'comm-feed.js','comm-social-profile.js','comm-composer.js','comm-message-tools.js','comm-notifications.js','comm-preferences.js','comm-discovery.js','comm-translate.js','comm-ai.js']);
+ 'comm-feed.js','comm-social-profile.js','comm-composer.js','comm-message-tools.js','comm-notifications.js','comm-preferences.js','comm-discovery.js','comm-translate.js','comm-ai.js','comm-study.js','comm-polls.js','comm-staff.js']);
 const headers={'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff'};
 const denied=()=>new Response('Not found',{status:404,headers});
 const json=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{...headers,'Content-Type':'application/json; charset=utf-8'}});
@@ -196,8 +196,10 @@ export async function communityGateway(request,env){
  if(phase){
   if(suffix.startsWith('api/'))return communityTransport(request,env,identity.subject,identity.recipient,phase);
   const page=suffix===''||suffix==='index.html'||suffix===phaseFile;
-  if(!['GET','HEAD'].includes(request.method)||!page&&!phaseModules.has(suffix))return denied();
-  url.pathname=suffix==='comm-i18n.js'?'/i18n.js':'/phase'+phase+'/'+(page?phaseFile:suffix);
+  const modulePrefix='atlas-community-phase'+phase+'/';
+  const moduleName=suffix.startsWith(modulePrefix)?suffix.slice(modulePrefix.length):suffix;
+  if(!['GET','HEAD'].includes(request.method)||!page&&!phaseModules.has(moduleName))return denied();
+  url.pathname=moduleName==='comm-i18n.js'?'/i18n.js':'/phase'+phase+'/'+(page?phaseFile:moduleName);
   url.search='';
   const asset=await env.ATLAS_COMMUNITY.fetch(new Request(url,{method:request.method}));
   const out=new Headers(asset.headers);

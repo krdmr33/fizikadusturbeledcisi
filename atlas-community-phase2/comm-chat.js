@@ -234,6 +234,14 @@ export function chatPane(ui, app) {
         if (window.confirm(t('confirm_delete'))) mutate('delete', { id: message.id });
       }, 'chip'));
     }
+    if (!message.mine) {
+      const report = button(t('report_content'), async () => {
+        if (!confirm(t('report_content'))) return;
+        report.disabled = true;
+        if (!await mutate('report', { id: message.id })) report.disabled = false;
+      }, 'chip');
+      actions.append(report);
+    }
     const role = app.user().role;
     if (!thread && (role === 'founder' || role === 'moderator' && room.room !== 'ann')) {
       const already = latest?.pin?.id === message.id;

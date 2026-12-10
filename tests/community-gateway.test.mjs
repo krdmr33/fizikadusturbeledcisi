@@ -166,3 +166,27 @@ test('Orbital presentation is served only to the allowlisted browser and preserv
  const wallpaper=await communityGateway(new Request(wallpaperUrl,{headers:{Cookie:await cookie('tester@example.invalid')}}),env);
  assert.equal(wallpaper.status,200);assert.match(wallpaper.headers.get('Content-Type'),/image\/svg\+xml/);assert.match(await wallpaper.text(),/<svg/);
 });
+
+test('Phase 2 modules load from the private asset service with a verified site session', async () => {
+ const calls=[];
+ const env={GOOGLE_CLIENT_ID:'mock',GOOGLE_CLIENT_SECRET:'mock',ATLAS_SESSION_SECRET:secret,
+  ATLAS_COMMUNITY_ALLOWLIST:'["one@example.invalid"]',ATLAS_COMMUNITY_BETA:'1',
+  ATLAS_COMMUNITY_LIVE:'1',ATLAS_COMMUNITY_PHASE2:'1',
+  ATLAS_COMMUNITY:{async fetch(req){
+   calls.push(req);
+   return new Response('export {};',{headers:{'Content-Type':'text/javascript'}});
+  }}};
+ const session=await cookie('one@example.invalid');
+ const request=(suffix,sessionCookie)=>communityGateway(new Request(origin+PREFIX+suffix,{
+  headers:sessionCookie?{Cookie:sessionCookie}:{}
+ }),env);
+ assert.equal((await request('comm-polls.js')).status,404);
+ assert.equal(calls.length,0);
+ for(const name of ['comm-study.js','comm-polls.js','comm-staff.js']){
+  const result=await request('atlas-community-phase2/'+name,session);
+  assert.equal(result.status,200);
+  assert.equal(new URL(calls.at(-1).url).pathname,'/phase2/'+name);
+  assert.equal(calls.at(-1).headers.get('Cookie'),null);
+ }
+ assert.equal((await request('atlas-community-phase2/other.js',session)).status,404);
+});
