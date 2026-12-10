@@ -46,7 +46,7 @@ main.append(reminder);
 
 const remembered = fromStorage('atlas-phase-one-language', 'az');
 let lang = languages.includes(remembered) ? remembered : 'az';
-let user, ownProfile, preferences, rows = [], labels = {}, room, mode, ai = false, subset = 'all';
+let user, ownProfile, preferences, rows = [], labels = {}, room, mode, ai = false, live = false, subset = 'all';
 let roomSignature, inboxCount = 0, currentPanel = 0, split = null, bootNumber = 0;
 const t = (id, variables) => text(lang, id, variables);
 const presence = presenceTracking();
@@ -80,6 +80,7 @@ const feedController = createFeed({
 
 const app = {
   lang: () => lang,
+  live: () => live,
   t,
   user: () => user,
   room: target => rows.find(row => row.lang === target.lang && row.room === target.room),
@@ -343,6 +344,7 @@ async function boot() {
     const health = await api('health');
     if (turn !== bootNumber) return;
     ai = health.aiRequired || health.aiConfigured;
+    live = health.live === true;
     const account = await api('me');
     if (turn === bootNumber) enter(account.user, account.aiConsentRequired);
   } catch (error) {

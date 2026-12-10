@@ -435,7 +435,8 @@ export function chatPane(ui, app) {
     lastMarked = 0;
     writing.switchRoom(next, app.user()?.id);
     date.value = '';
-    stopSocket = realtime(room, refresh, state => {
+    link = 'fallback';
+    if (app.live()) stopSocket = realtime(room, refresh, state => {
       link = state;
       renderControls();
     });

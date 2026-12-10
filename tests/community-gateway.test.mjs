@@ -241,3 +241,31 @@ test('Community transport enforces JSON and size limits before forwarding and dr
  assert.equal((await response.json()).error,'unavailable');
  assert.equal(response.headers.get('X-Content-Type-Options'),'nosniff');
 });
+
+test('Phase 2 checks the private service before forwarding an invitation',async()=>{
+ const calls=[];
+ let ready=false;
+ const env={GOOGLE_CLIENT_ID:'mock',GOOGLE_CLIENT_SECRET:'mock',ATLAS_SESSION_SECRET:secret,
+  ATLAS_COMMUNITY_ALLOWLIST:'["one@example.invalid"]',ATLAS_COMMUNITY_BETA:'1',
+  ATLAS_COMMUNITY_LIVE:'1',ATLAS_COMMUNITY_PHASE2:'1',
+  ATLAS_COMMUNITY:{async fetch(req){
+   const route=new URL(req.url).pathname;
+   calls.push(route);
+   if(route==='/api/health'){
+    assert.equal(req.headers.get('Cookie'),null);
+    assert.equal(req.headers.get('X-Atlas-Recipient'),null);
+    return Response.json({ok:true,phase:ready?2:undefined,aiConfigured:ready,aiRequired:true});
+   }
+   assert.match(req.headers.get('X-Atlas-Recipient'),/^[0-9a-f]{64}$/);
+   return Response.json({ok:true});
+  }}};
+ const session=await cookie('one@example.invalid');
+ const login=()=>communityGateway(new Request(origin+PREFIX+'api/login',{
+  method:'POST',headers:{Origin:origin,Cookie:session,'Content-Type':'application/json'},body:'{}'
+ }),env);
+ assert.equal((await login()).status,503);
+ assert.deepEqual(calls,['/api/health']);
+ ready=true;
+ assert.equal((await login()).status,200);
+ assert.deepEqual(calls,['/api/health','/api/health','/api/login']);
+});
