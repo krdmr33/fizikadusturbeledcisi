@@ -8,6 +8,26 @@ import { fileURLToPath } from 'node:url';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const dist = join(root, 'dist');
+// Incoming speeds are magnitudes. With the first body's direction positive,
+// the common velocity after sticking retains the sign of the total momentum.
+function correctCollisionVelocity(text) {
+  const one = '<sub class="pa-math-index">1</sub>';
+  const two = '<sub class="pa-math-index">2</sub>';
+  const numerator = 'm' + one + 'v' + one + ' − m' + two + 'v' + two;
+  return text.replaceAll('|' + numerator + '|/(m', '(' + numerator + ')/(m')
+    .replaceAll('|m₁v₁ − m₂v₂|/(m₁ + m₂)', '(m₁v₁ − m₂v₂)/(m₁ + m₂)')
+    .replaceAll('|m_(1)v_(1) − m_(2)v_(2)|/', '(m_(1)v_(1) − m_(2)v_(2))/');
+}
+// Full-circuit formulas also cover R = 0 when the source has internal resistance.
+function correctFullCircuit(text) {
+  return text
+    .replaceAll('e>=0&&a>0&&r>=0?e/(a+r)', 'e>=0&&a>=0&&r>=0&&a+r>0?e/(a+r)')
+    .replaceAll('e>=0&&a>0&&r>=0?e*a/(a+r)', 'e>=0&&a>=0&&r>=0&&a+r>0?e*a/(a+r)')
+    .replaceAll('e>0&&a>=0?100*e/(e+a)', 'e>=0&&a>=0&&e+a>0?100*e/(e+a)')
+    .replaceAll('e>=0&&i>0&&a>=0?e/(i+a)', 'e>=0&&i>=0&&a>=0&&i+a>0?e/(i+a)')
+    .replaceAll('e>=0&&i>0&&a>=0?e*i/(i+a)', 'e>=0&&i>=0&&a>=0&&i+a>0?e*i/(i+a)')
+    .replaceAll('e>0&&i>=0?100*e/(e+i)', 'e>=0&&i>=0&&e+i>0?100*e/(e+i)');
+}
 const releaseVersion = JSON.parse(readFileSync(join(root, 'atlas-release.json'), 'utf8')).version;
 if (typeof releaseVersion !== 'string' || !/^[a-zA-Z0-9._-]{1,80}$/.test(releaseVersion)) throw new Error('Invalid Atlas release version');
 const extensions = new Set(['.html', '.css', '.js', '.png', '.jpg', '.jpeg', '.webp', '.svg', '.ico', '.gif', '.woff', '.woff2', '.ttf', '.otf', '.mp4', '.webm', '.vtt', '.txt', '.xml', '.pdf']);
@@ -18,6 +38,10 @@ const files = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'ut
 // deployment-wide default without duplicating edits across 149 HTML files.
 // Explicit URL themes and saved browser preferences retain their priority.
 function applyDefaultPalette(html, file) {
+  html = correctCollisionVelocity(html);
+  // Typeset the acceleration identity consistently in topic cards in every language.
+  html = html.replaceAll('<span class="sol-teref">a(→)</span>', '<span class="sol-teref">a⃗</span>')
+    .replaceAll('<span class="suret">v(→) - v₀(→)</span>', '<span class="suret">v⃗ − v⃗₀</span>');
   const hashes = [];
   html = html.replace(/<html\b[^>]*>/i, tag =>
     tag.replace('data-pa-palette="neon-matrix"', 'data-pa-palette="atlas-pearl"'));
@@ -28,11 +52,12 @@ function applyDefaultPalette(html, file) {
     .replaceAll('data-pa-palette-choice="atlas-pearl" aria-pressed="false"', 'data-pa-palette-choice="atlas-pearl" aria-pressed="true"')
     .replace('<option value="atlas-pearl">', '<option value="atlas-pearl" selected>');
   html = html.replace(/(<script\b[^>]*>)([\s\S]*?)(<\/script>)/gi, (all, start, code, end) => {
-    const next = code
+    let next = code
       .replace(/(if\(!a\(([a-z])\)\)\2=)"neon-matrix"/g, '$1"atlas-pearl"')
       .replaceAll('includes(e)?e:"neon-matrix"', 'includes(e)?e:"atlas-pearl"')
       .replaceAll('includes(e))e="neon-matrix"', 'includes(e))e="atlas-pearl"')
       .replaceAll('dataset.paPalette||"neon-matrix"', 'dataset.paPalette||"atlas-pearl"');
+    if (start.includes('id="pa-topic17-20-calculators"')) next = correctFullCircuit(next);
     if (next === code) return all;
     const hash = text => 'sha256-' + createHash('sha256').update(text).digest('base64');
     hashes.push([hash(code), hash(next)]);
@@ -199,10 +224,16 @@ function applyDefaultPalette(html, file) {
   // Private beta overlay appears only after the existing account API grants access.
   html = html.replace(/<\/head>/i, '<link rel="stylesheet" href="/atlas-community-beta.css">\n</head>');
   html = html.replace(/(http-equiv="Content-Security-Policy" content=")([^"]+)(")/i, (all,start,value,end) => {
-    const self='&#x27;self&#x27;';
-    if(/(?:^|;)\s*frame-src\s/i.test(value)) value=value.replace(/((?:^|;)\s*frame-src\s+)([^;]*)/i,(_,p,v)=>p+(v.replace(/&#x27;none&#x27;|'none'/g,'').trim()+' '+self).trim());
-    else value+='; frame-src '+self;
-    return start+value+end;
+    // Decode before splitting: the semicolon in &#x27; is part of the entity.
+    const directives = value.replaceAll('&#x27;', "'").split(';');
+    const frameIndex = directives.findIndex(part => /^\s*frame-src(?:\s|$)/i.test(part));
+    if (frameIndex === -1) {
+      directives.push(" frame-src 'self'");
+    } else {
+      const sources = directives[frameIndex].trim().split(/\s+/).slice(1).filter(source => source !== "'none'");
+      directives[frameIndex] = " frame-src " + [...new Set([...sources, "'self'"])].join(' ');
+    }
+    return start + directives.join(';').replaceAll("'", '&#x27;') + end;
   });
   // V41: content-version local scripts/styles and their preloads consistently.
   // This prevents stale navigation code after deployment and allows unchanged assets to be reused.
@@ -225,7 +256,11 @@ function applyDefaultPalette(html, file) {
   html = html.replace(/(<script\b[^>]*\bsrc=["'][^"']*\/atlas-update-v[0-9]+\.js(?:\?[^"']*)?["'][^>]*\bdata-release=["'])[^"']+(["'])/gi, (_, before, after) => before + releaseVersion + after);
   return html;
 }
-const assetVersions = new Map(files.filter(file => /\.(?:js|css)$/i.test(file)).map(file => [file, createHash('sha256').update(readFileSync(join(root,file))).digest('hex').slice(0,12)]));
+const correctedAssets = new Map(['atlas-topic8-12-language-v27.js','atlas-assistant-v28.js'].map(file => {
+  const content = correctCollisionVelocity(readFileSync(join(root,file),'utf8'));
+  return [file, file === 'atlas-assistant-v28.js' ? correctFullCircuit(content) : content];
+}));
+const assetVersions = new Map(files.filter(file => /\.(?:js|css)$/i.test(file)).map(file => [file, createHash('sha256').update(correctedAssets.get(file) ?? readFileSync(join(root,file))).digest('hex').slice(0,12)]));
 const redirects = [];
 if (!files.includes('index.html') || !files.includes('404.html') || !files.includes('assistant.html') || !files.includes('atlas-release.json') || !files.includes('atlas-refined-themes-v1.css') || !files.includes('atlas-page-nav.js')) {
   throw new Error('Missing required PhysAtlas pages');
@@ -249,6 +284,8 @@ for (const file of files) {
   mkdirSync(dirname(output), { recursive: true });
   if (file.endsWith(".html")) {
     writeFileSync(output, applyDefaultPalette(readFileSync(join(root, file), "utf8"), file));
+  } else if (correctedAssets.has(file)) {
+    writeFileSync(output, correctedAssets.get(file));
   } else {
     copyFileSync(join(root, file), output);
   }

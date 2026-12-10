@@ -1,5 +1,5 @@
 import {PREFIX,communityGateway} from "./atlas-community-gateway.mjs";
-import releaseInfo from "../atlas-release.json";
+import releaseInfo from "../atlas-release.json" with {type:"json"};
 import {account} from "./atlas-account.mjs";
 // Same-origin, text-only educational AI. No credentials or chat logs.
 const MODELS = [{id:"@cf/google/gemma-4-26b-a4b-it",name:"Gemma 4"},{id:"@cf/zai-org/glm-4.7-flash",name:"GLM 4.7 Flash"}];
