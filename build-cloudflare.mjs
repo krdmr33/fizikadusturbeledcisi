@@ -213,10 +213,16 @@ function applyDefaultPalette(html, file) {
   // Private beta overlay appears only after the existing account API grants access.
   html = html.replace(/<\/head>/i, '<link rel="stylesheet" href="/atlas-community-beta.css">\n</head>');
   html = html.replace(/(http-equiv="Content-Security-Policy" content=")([^"]+)(")/i, (all,start,value,end) => {
-    const self='&#x27;self&#x27;';
-    if(/(?:^|;)\s*frame-src\s/i.test(value)) value=value.replace(/((?:^|;)\s*frame-src\s+)([^;]*)/i,(_,p,v)=>p+(v.replace(/&#x27;none&#x27;|'none'/g,'').trim()+' '+self).trim());
-    else value+='; frame-src '+self;
-    return start+value+end;
+    // Decode before splitting: the semicolon in &#x27; is part of the entity.
+    const directives = value.replaceAll('&#x27;', "'").split(';');
+    const frameIndex = directives.findIndex(part => /^\s*frame-src(?:\s|$)/i.test(part));
+    if (frameIndex === -1) {
+      directives.push(" frame-src 'self'");
+    } else {
+      const sources = directives[frameIndex].trim().split(/\s+/).slice(1).filter(source => source !== "'none'");
+      directives[frameIndex] = " frame-src " + [...new Set([...sources, "'self'"])].join(' ');
+    }
+    return start + directives.join(';').replaceAll("'", '&#x27;') + end;
   });
   // V41: content-version local scripts/styles and their preloads consistently.
   // This prevents stale navigation code after deployment and allows unchanged assets to be reused.
