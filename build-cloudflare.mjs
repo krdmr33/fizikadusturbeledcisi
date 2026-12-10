@@ -18,6 +18,16 @@ function correctCollisionVelocity(text) {
     .replaceAll('|m₁v₁ − m₂v₂|/(m₁ + m₂)', '(m₁v₁ − m₂v₂)/(m₁ + m₂)')
     .replaceAll('|m_(1)v_(1) − m_(2)v_(2)|/', '(m_(1)v_(1) − m_(2)v_(2))/');
 }
+// Full-circuit formulas also cover R = 0 when the source has internal resistance.
+function correctFullCircuit(text) {
+  return text
+    .replaceAll('e>=0&&a>0&&r>=0?e/(a+r)', 'e>=0&&a>=0&&r>=0&&a+r>0?e/(a+r)')
+    .replaceAll('e>=0&&a>0&&r>=0?e*a/(a+r)', 'e>=0&&a>=0&&r>=0&&a+r>0?e*a/(a+r)')
+    .replaceAll('e>0&&a>=0?100*e/(e+a)', 'e>=0&&a>=0&&e+a>0?100*e/(e+a)')
+    .replaceAll('e>=0&&i>0&&a>=0?e/(i+a)', 'e>=0&&i>=0&&a>=0&&i+a>0?e/(i+a)')
+    .replaceAll('e>=0&&i>0&&a>=0?e*i/(i+a)', 'e>=0&&i>=0&&a>=0&&i+a>0?e*i/(i+a)')
+    .replaceAll('e>0&&i>=0?100*e/(e+i)', 'e>=0&&i>=0&&e+i>0?100*e/(e+i)');
+}
 const releaseVersion = JSON.parse(readFileSync(join(root, 'atlas-release.json'), 'utf8')).version;
 if (typeof releaseVersion !== 'string' || !/^[a-zA-Z0-9._-]{1,80}$/.test(releaseVersion)) throw new Error('Invalid Atlas release version');
 const extensions = new Set(['.html', '.css', '.js', '.png', '.jpg', '.jpeg', '.webp', '.svg', '.ico', '.gif', '.woff', '.woff2', '.ttf', '.otf', '.mp4', '.webm', '.vtt', '.txt', '.xml', '.pdf']);
@@ -42,11 +52,12 @@ function applyDefaultPalette(html, file) {
     .replaceAll('data-pa-palette-choice="atlas-pearl" aria-pressed="false"', 'data-pa-palette-choice="atlas-pearl" aria-pressed="true"')
     .replace('<option value="atlas-pearl">', '<option value="atlas-pearl" selected>');
   html = html.replace(/(<script\b[^>]*>)([\s\S]*?)(<\/script>)/gi, (all, start, code, end) => {
-    const next = code
+    let next = code
       .replace(/(if\(!a\(([a-z])\)\)\2=)"neon-matrix"/g, '$1"atlas-pearl"')
       .replaceAll('includes(e)?e:"neon-matrix"', 'includes(e)?e:"atlas-pearl"')
       .replaceAll('includes(e))e="neon-matrix"', 'includes(e))e="atlas-pearl"')
       .replaceAll('dataset.paPalette||"neon-matrix"', 'dataset.paPalette||"atlas-pearl"');
+    if (start.includes('id="pa-topic17-20-calculators"')) next = correctFullCircuit(next);
     if (next === code) return all;
     const hash = text => 'sha256-' + createHash('sha256').update(text).digest('base64');
     hashes.push([hash(code), hash(next)]);
@@ -245,8 +256,10 @@ function applyDefaultPalette(html, file) {
   html = html.replace(/(<script\b[^>]*\bsrc=["'][^"']*\/atlas-update-v[0-9]+\.js(?:\?[^"']*)?["'][^>]*\bdata-release=["'])[^"']+(["'])/gi, (_, before, after) => before + releaseVersion + after);
   return html;
 }
-const correctedAssets = new Map(['atlas-topic8-12-language-v27.js','atlas-assistant-v28.js'].map(file =>
-  [file, correctCollisionVelocity(readFileSync(join(root,file),'utf8'))]));
+const correctedAssets = new Map(['atlas-topic8-12-language-v27.js','atlas-assistant-v28.js'].map(file => {
+  const content = correctCollisionVelocity(readFileSync(join(root,file),'utf8'));
+  return [file, file === 'atlas-assistant-v28.js' ? correctFullCircuit(content) : content];
+}));
 const assetVersions = new Map(files.filter(file => /\.(?:js|css)$/i.test(file)).map(file => [file, createHash('sha256').update(correctedAssets.get(file) ?? readFileSync(join(root,file))).digest('hex').slice(0,12)]));
 const redirects = [];
 if (!files.includes('index.html') || !files.includes('404.html') || !files.includes('assistant.html') || !files.includes('atlas-release.json') || !files.includes('atlas-refined-themes-v1.css') || !files.includes('atlas-page-nav.js')) {
