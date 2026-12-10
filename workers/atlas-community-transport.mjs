@@ -1,6 +1,7 @@
 const cookieName='__Secure-atlas-community-link';
 const scope='/_atlas-community/';
 const encoder=new TextEncoder();
+const MAX_BODY=16*1024;
 
 async function signingKey(secret){
  return crypto.subtle.importKey('raw',encoder.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);
@@ -21,7 +22,29 @@ async function linkedToken(request,identity,key){
 function scopedCookie(value,maxAge){
  return cookieName+'='+value+'; Path='+scope+'; Secure; HttpOnly; SameSite=Strict; Max-Age='+maxAge;
 }
-const error=(name,status)=>Response.json({error:name},{status,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'}});
+const responseHeaders={'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow',
+ 'X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'; sandbox"};
+const error=(name,status)=>Response.json({error:name},{status,headers:responseHeaders});
+const isJSON=value=>/^application\/json(?:\s*;|$)/i.test(value||'');
+async function boundedBody(request){
+ if(Number(request.headers.get('Content-Length'))>MAX_BODY)return null;
+ const reader=request.body?.getReader();
+ if(!reader)return new Uint8Array();
+ const buffer=new Uint8Array(MAX_BODY);
+ let length=0;
+ try{
+  while(true){
+   const {done,value}=await reader.read();
+   if(done)return buffer.subarray(0,length);
+   if(length+value.byteLength>MAX_BODY){
+    await reader.cancel();
+    return null;
+   }
+   buffer.set(value,length);
+   length+=value.byteLength;
+  }
+ }finally{reader.releaseLock()}
+}
 
 export async function communityTransport(request,env,identity,recipient=null,phase='1'){
  const target=new URL(request.url);
@@ -45,20 +68,27 @@ export async function communityTransport(request,env,identity,recipient=null,pha
   outgoing.set('Origin',target.origin);
   outgoing.set('Upgrade','websocket');
  }
+ let body;
  if(method==='POST'){
-  outgoing.set('Origin',target.origin);
   const contentType=request.headers.get('Content-Type');
-  if(contentType)outgoing.set('Content-Type',contentType);
+  if(!isJSON(contentType))return error('invalid_type',415);
+  try{body=await boundedBody(request)}catch{return error('invalid_message',400)}
+  if(!body)return error('payload_too_large',413);
+  outgoing.set('Origin',target.origin);
+  outgoing.set('Content-Type',contentType);
  }
  target.pathname='/'+route;
- const options={method,headers:outgoing,...(method==='POST'?{body:request.body,duplex:'half'}:{})};
- const result=await env.ATLAS_COMMUNITY.fetch(new Request(target,options));
+ const options={method,headers:outgoing,redirect:'manual',body};
+ let result;
+ try{result=await env.ATLAS_COMMUNITY.fetch(new Request(target,options))}
+ catch{return error('unavailable',502)}
  if(upgrade&&result.status===101)return result;
- const headers=new Headers(result.headers);
- headers.set('Cache-Control','no-store');
- headers.set('X-Robots-Tag','noindex, nofollow');
- const returnedCookie=headers.get('Set-Cookie')||'';
- headers.delete('Set-Cookie');
+ if(result.status>=300&&result.status<400||!isJSON(result.headers.get('Content-Type'))){
+  return error('unavailable',502);
+ }
+ const headers=new Headers(responseHeaders);
+ headers.set('Content-Type','application/json; charset=utf-8');
+ const returnedCookie=result.headers.get('Set-Cookie')||'';
  const issuedToken=returnedCookie.match(/^atlas_session=([0-9a-f]{64});/i)?.[1];
  const age=Number(returnedCookie.match(/(?:^|;)\s*Max-Age=(\d+)(?:;|$)/i)?.[1]);
  if(result.ok&&issuedToken&&(route==='api/login'||route==='api/session/remember')&&age>0){

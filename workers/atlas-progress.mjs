@@ -26,7 +26,7 @@ export async function progress(request,env,session,origin){
   if(request.method==="GET")return json({account:id,...await read(env.ATLAS_PROGRESS,id)});
   if(request.method!=="PUT")return json({error:"method"},405);
   if(request.headers.get("Origin")!==origin||request.headers.get("X-Atlas-Account")!==id)return json({error:"account_mismatch"},403);
-  if(!request.headers.get("Content-Type")?.startsWith("application/json"))return json({error:"content_type"},415);
+  if(!/^application\/json(?:\s*;|$)/i.test(request.headers.get("Content-Type")||""))return json({error:"content_type"},415);
   if(Number(request.headers.get("Content-Length"))>MAX)return json({error:"too_large"},413);
   const reader=request.body?.getReader();if(!reader)return json({error:"body"},400);
   let size=0;const parts=[];while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>MAX){await reader.cancel();return json({error:"too_large"},413)}parts.push(value)}

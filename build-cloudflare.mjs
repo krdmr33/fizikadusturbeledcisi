@@ -282,7 +282,7 @@ mkdirSync(dist, { recursive: true });
 for (const file of files) {
   const output = join(dist, file);
   mkdirSync(dirname(output), { recursive: true });
-  if (file.endsWith(".html")) {
+  if (file.endsWith(".html") && file !== "atlassssscommmm.html.html") {
     writeFileSync(output, applyDefaultPalette(readFileSync(join(root, file), "utf8"), file));
   } else if (correctedAssets.has(file)) {
     writeFileSync(output, correctedAssets.get(file));
@@ -290,6 +290,14 @@ for (const file of files) {
     copyFileSync(join(root, file), output);
   }
 }
+writeFileSync(join(dist, '_headers'), [
+  '/*',
+  '  X-Content-Type-Options: nosniff',
+  '  Referrer-Policy: strict-origin-when-cross-origin',
+  '  X-Frame-Options: SAMEORIGIN',
+  '  Permissions-Policy: camera=(), geolocation=()',
+  ''
+].join('\n'));
 writeFileSync(join(dist, '_redirects'), redirects.join('\n') + '\n');
 console.log('Prepared ' + files.length + ' original files and ' + redirects.length + ' directory rules in dist.');
 

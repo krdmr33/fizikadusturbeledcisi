@@ -1,4 +1,4 @@
-import {PREFIX,communityGateway} from "./atlas-community-gateway.mjs";
+import {PREFIX,communityGateway,isCommunityAsset} from "./atlas-community-gateway.mjs";
 import releaseInfo from "../atlas-release.json" with {type:"json"};
 import {account} from "./atlas-account.mjs";
 // Same-origin, text-only educational AI. No credentials or chat logs.
@@ -87,6 +87,9 @@ async function infer(env,messages){
 export default {
  async fetch(request, env) {
   const url=new URL(request.url);
+  let assetPath;
+  try{assetPath=decodeURIComponent(url.pathname)}catch{return new Response(null,{status:400})}
+  if(isCommunityAsset(assetPath))return new Response(null,{status:404,headers:{"Cache-Control":"no-store"}});
   if(url.pathname.startsWith(PREFIX))return communityGateway(request,env);
   if(url.pathname==="/atlas-release.json"){
    const headers={"Cache-Control":"no-store, max-age=0","Content-Type":"application/json; charset=utf-8","X-Content-Type-Options":"nosniff"};

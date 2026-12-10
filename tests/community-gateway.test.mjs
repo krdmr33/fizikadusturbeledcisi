@@ -190,3 +190,54 @@ test('Phase 2 modules load from the private asset service with a verified site s
  }
  assert.equal((await request('atlas-community-phase2/other.js',session)).status,404);
 });
+
+test('Phase 2 serves the reviewed template through the session gate and rejects unexpected asset types',async()=>{
+ const calls=[];
+ const env={GOOGLE_CLIENT_ID:'mock',GOOGLE_CLIENT_SECRET:'mock',ATLAS_SESSION_SECRET:secret,
+  ATLAS_COMMUNITY_ALLOWLIST:'["one@example.invalid"]',ATLAS_COMMUNITY_BETA:'1',
+  ATLAS_COMMUNITY_LIVE:'1',ATLAS_COMMUNITY_PHASE2:'1',
+  ATLAS_COMMUNITY:{fetch(){throw Error('asset fetched from API service')}},
+  ASSETS:{fetch(req){
+   calls.push(req);
+   const isPage=new URL(req.url).pathname.endsWith('.html');
+   return new Response(isPage?'<style>body{color:white}</style>':'unexpected document',{
+    headers:{'Content-Type':'text/html','Set-Cookie':'untrusted=1','X-Frame-Options':'DENY'}
+   });
+  }}};
+ const session=await cookie('one@example.invalid');
+ const request=(suffix,sessionCookie)=>communityGateway(new Request(origin+PREFIX+suffix,{
+  headers:sessionCookie?{Cookie:sessionCookie}:{}
+ }),env);
+ assert.equal((await request('')).status,404);
+ assert.equal(calls.length,0);
+ const page=await request('',session);
+ assert.equal(page.status,200);
+ assert.equal(new URL(calls[0].url).pathname,'/atlassssscommmm.html.html');
+ assert.equal(page.headers.get('X-Frame-Options'),'SAMEORIGIN');
+ assert.match(page.headers.get('Content-Security-Policy'),/frame-ancestors 'self'/);
+ assert.equal(page.headers.get('Set-Cookie'),null);
+ assert.equal((await request('comm-main.js',session)).status,404);
+});
+
+test('Community transport enforces JSON and size limits before forwarding and drops unexpected API responses',async()=>{
+ const session=await cookie('one@example.invalid');
+ const calls=[];
+ const env={GOOGLE_CLIENT_ID:'mock',GOOGLE_CLIENT_SECRET:'mock',ATLAS_SESSION_SECRET:secret,
+  ATLAS_COMMUNITY_ALLOWLIST:'["one@example.invalid"]',ATLAS_COMMUNITY_BETA:'1',
+  ATLAS_COMMUNITY_LIVE:'1',
+  ATLAS_COMMUNITY:{fetch(req){
+   calls.push(req);
+   return new Response('<html>Unexpected API response</html>',{headers:{'Content-Type':'text/html'}});
+  }}};
+ const request=(type,body)=>communityGateway(new Request(origin+PREFIX+'api/login',{
+  method:'POST',headers:{Origin:origin,Cookie:session,'Content-Type':type},body
+ }),env);
+ assert.equal((await request('text/html','{}')).status,415);
+ assert.equal((await request('application/json',' '.repeat(16385))).status,413);
+ assert.equal(calls.length,0);
+ const response=await request('application/json','{}');
+ assert.equal(response.status,502);
+ assert.equal(calls[0].redirect,'manual');
+ assert.equal((await response.json()).error,'unavailable');
+ assert.equal(response.headers.get('X-Content-Type-Options'),'nosniff');
+});
