@@ -6,7 +6,8 @@ import {communityTransport} from './atlas-community-transport.mjs';
 import {ORBITAL_CSS} from './atlas-community-orbital.mjs';
 export const PREFIX='/_atlas-community/';
 const phaseFile='atlassssscommmm.html.html';
-const phaseModules=new Set(['comm-main.js','comm-api.js','comm-auth.js','comm-chat.js','comm-rooms.js','comm-text.js','comm-dom.js','comm-feed-preview.js','comm-demo-text.js','comm-i18n.js']);
+const phaseModules=new Set(['comm-main.js','comm-api.js','comm-auth.js','comm-chat.js','comm-rooms.js','comm-text.js','comm-dom.js','comm-feed-preview.js','comm-demo-text.js','comm-i18n.js',
+ 'comm-feed.js','comm-social-profile.js','comm-composer.js','comm-message-tools.js','comm-notifications.js','comm-preferences.js','comm-discovery.js','comm-translate.js','comm-ai.js']);
 const headers={'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff'};
 const denied=()=>new Response('Not found',{status:404,headers});
 const json=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{...headers,'Content-Type':'application/json; charset=utf-8'}});
@@ -188,15 +189,15 @@ export async function communityGateway(request,env){
  const url=new URL(request.url);
  if(!url.pathname.startsWith(PREFIX))return denied();
  const live=env.ATLAS_COMMUNITY_LIVE==='1';
- const phaseOne=live&&env.ATLAS_COMMUNITY_PHASE1==='1';
- const identity=await communityIdentity(request,env,phaseOne);
+ const phase=live&&env.ATLAS_COMMUNITY_PHASE2==='1'?'2':live&&env.ATLAS_COMMUNITY_PHASE1==='1'?'1':null;
+ const identity=await communityIdentity(request,env,Boolean(phase));
  if(!identity)return denied();
  const suffix=url.pathname.slice(PREFIX.length);
- if(phaseOne){
-  if(suffix.startsWith('api/'))return communityTransport(request,env,identity.subject,identity.recipient);
+ if(phase){
+  if(suffix.startsWith('api/'))return communityTransport(request,env,identity.subject,identity.recipient,phase);
   const page=suffix===''||suffix==='index.html'||suffix===phaseFile;
   if(!['GET','HEAD'].includes(request.method)||!page&&!phaseModules.has(suffix))return denied();
-  url.pathname=suffix==='comm-i18n.js'?'/i18n.js':'/phase1/'+(page?phaseFile:suffix);
+  url.pathname=suffix==='comm-i18n.js'?'/i18n.js':'/phase'+phase+'/'+(page?phaseFile:suffix);
   url.search='';
   const asset=await env.ATLAS_COMMUNITY.fetch(new Request(url,{method:request.method}));
   const out=new Headers(asset.headers);

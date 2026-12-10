@@ -23,7 +23,7 @@ function scopedCookie(value,maxAge){
 }
 const error=(name,status)=>Response.json({error:name},{status,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'}});
 
-export async function communityTransport(request,env,identity,recipient=null){
+export async function communityTransport(request,env,identity,recipient=null,phase='1'){
  const target=new URL(request.url);
  const route=target.pathname.slice(scope.length);
  const {method}=request;
@@ -36,7 +36,7 @@ export async function communityTransport(request,env,identity,recipient=null){
  const outgoing=new Headers();
  if(token&&route!=='api/login')outgoing.set('Cookie','atlas_session='+token);
  if(recipient){
-  outgoing.set('X-Atlas-Phase','1');
+  outgoing.set('X-Atlas-Phase',phase);
   const accountKey=hex(await crypto.subtle.sign('HMAC',key,encoder.encode(JSON.stringify(['atlas-phase-one-account',identity]))));
   outgoing.set('X-Atlas-Account',accountKey);
   if(route==='api/login')outgoing.set('X-Atlas-Recipient',recipient);
