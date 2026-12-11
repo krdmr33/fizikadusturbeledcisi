@@ -25,10 +25,13 @@ async function permittedCommunity(session,env){
 export async function communityAllowed(request,env){
  return Boolean(await communityIdentity(request,env));
 }
-export async function communityIdentity(request,env){
+export async function communityIdentity(request,env,includeRecipient=false){
  if(new URL(request.url).origin!==ORIGIN||!configured(env))return null;
  const session=await open(env,read(request,SESSION),"session");
- return await permittedCommunity(session,env) ? session.sub : null;
+ if(!await permittedCommunity(session,env))return null;
+ if(!includeRecipient)return session.sub;
+ const recipient=await crypto.subtle.digest("SHA-256",enc.encode(session.profile.email.trim().toLowerCase()));
+ return {subject:session.sub,recipient:[...new Uint8Array(recipient)].map(value=>value.toString(16).padStart(2,"0")).join("")};
 }
 export async function account(request,env){
  const url=new URL(request.url), route=url.pathname.slice(PATH.length);

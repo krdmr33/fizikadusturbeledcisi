@@ -166,3 +166,106 @@ test('Orbital presentation is served only to the allowlisted browser and preserv
  const wallpaper=await communityGateway(new Request(wallpaperUrl,{headers:{Cookie:await cookie('tester@example.invalid')}}),env);
  assert.equal(wallpaper.status,200);assert.match(wallpaper.headers.get('Content-Type'),/image\/svg\+xml/);assert.match(await wallpaper.text(),/<svg/);
 });
+
+test('Phase 2 modules load from the private asset service with a verified site session', async () => {
+ const calls=[];
+ const env={GOOGLE_CLIENT_ID:'mock',GOOGLE_CLIENT_SECRET:'mock',ATLAS_SESSION_SECRET:secret,
+  ATLAS_COMMUNITY_ALLOWLIST:'["one@example.invalid"]',ATLAS_COMMUNITY_BETA:'1',
+  ATLAS_COMMUNITY_LIVE:'1',ATLAS_COMMUNITY_PHASE2:'1',
+  ATLAS_COMMUNITY:{async fetch(req){
+   calls.push(req);
+   return new Response('export {};',{headers:{'Content-Type':'text/javascript'}});
+  }}};
+ const session=await cookie('one@example.invalid');
+ const request=(suffix,sessionCookie)=>communityGateway(new Request(origin+PREFIX+suffix,{
+  headers:sessionCookie?{Cookie:sessionCookie}:{}
+ }),env);
+ assert.equal((await request('comm-polls.js')).status,404);
+ assert.equal(calls.length,0);
+ for(const name of ['comm-study.js','comm-polls.js','comm-staff.js']){
+  const result=await request('atlas-community-phase2/'+name,session);
+  assert.equal(result.status,200);
+  assert.equal(new URL(calls.at(-1).url).pathname,'/phase2/'+name);
+  assert.equal(calls.at(-1).headers.get('Cookie'),null);
+ }
+ assert.equal((await request('atlas-community-phase2/other.js',session)).status,404);
+});
+
+test('Phase 2 serves the reviewed template through the session gate and rejects unexpected asset types',async()=>{
+ const calls=[];
+ const env={GOOGLE_CLIENT_ID:'mock',GOOGLE_CLIENT_SECRET:'mock',ATLAS_SESSION_SECRET:secret,
+  ATLAS_COMMUNITY_ALLOWLIST:'["one@example.invalid"]',ATLAS_COMMUNITY_BETA:'1',
+  ATLAS_COMMUNITY_LIVE:'1',ATLAS_COMMUNITY_PHASE2:'1',
+  ATLAS_COMMUNITY:{fetch(){throw Error('asset fetched from API service')}},
+  ASSETS:{fetch(req){
+   calls.push(req);
+   const isPage=new URL(req.url).pathname.endsWith('.html');
+   return new Response(isPage?'<style>body{color:white}</style>':'unexpected document',{
+    headers:{'Content-Type':'text/html','Set-Cookie':'untrusted=1','X-Frame-Options':'DENY'}
+   });
+  }}};
+ const session=await cookie('one@example.invalid');
+ const request=(suffix,sessionCookie)=>communityGateway(new Request(origin+PREFIX+suffix,{
+  headers:sessionCookie?{Cookie:sessionCookie}:{}
+ }),env);
+ assert.equal((await request('')).status,404);
+ assert.equal(calls.length,0);
+ const page=await request('',session);
+ assert.equal(page.status,200);
+ assert.equal(new URL(calls[0].url).pathname,'/atlassssscommmm.html.html');
+ assert.equal(page.headers.get('X-Frame-Options'),'SAMEORIGIN');
+ assert.match(page.headers.get('Content-Security-Policy'),/frame-ancestors 'self'/);
+ assert.equal(page.headers.get('Set-Cookie'),null);
+ assert.equal((await request('comm-main.js',session)).status,404);
+});
+
+test('Community transport enforces JSON and size limits before forwarding and drops unexpected API responses',async()=>{
+ const session=await cookie('one@example.invalid');
+ const calls=[];
+ const env={GOOGLE_CLIENT_ID:'mock',GOOGLE_CLIENT_SECRET:'mock',ATLAS_SESSION_SECRET:secret,
+  ATLAS_COMMUNITY_ALLOWLIST:'["one@example.invalid"]',ATLAS_COMMUNITY_BETA:'1',
+  ATLAS_COMMUNITY_LIVE:'1',
+  ATLAS_COMMUNITY:{fetch(req){
+   calls.push(req);
+   return new Response('<html>Unexpected API response</html>',{headers:{'Content-Type':'text/html'}});
+  }}};
+ const request=(type,body)=>communityGateway(new Request(origin+PREFIX+'api/login',{
+  method:'POST',headers:{Origin:origin,Cookie:session,'Content-Type':type},body
+ }),env);
+ assert.equal((await request('text/html','{}')).status,415);
+ assert.equal((await request('application/json',' '.repeat(16385))).status,413);
+ assert.equal(calls.length,0);
+ const response=await request('application/json','{}');
+ assert.equal(response.status,502);
+ assert.equal(calls[0].redirect,'manual');
+ assert.equal((await response.json()).error,'unavailable');
+ assert.equal(response.headers.get('X-Content-Type-Options'),'nosniff');
+});
+
+test('Phase 2 checks the private service before forwarding an invitation',async()=>{
+ const calls=[];
+ let ready=false;
+ const env={GOOGLE_CLIENT_ID:'mock',GOOGLE_CLIENT_SECRET:'mock',ATLAS_SESSION_SECRET:secret,
+  ATLAS_COMMUNITY_ALLOWLIST:'["one@example.invalid"]',ATLAS_COMMUNITY_BETA:'1',
+  ATLAS_COMMUNITY_LIVE:'1',ATLAS_COMMUNITY_PHASE2:'1',
+  ATLAS_COMMUNITY:{async fetch(req){
+   const route=new URL(req.url).pathname;
+   calls.push(route);
+   if(route==='/api/health'){
+    assert.equal(req.headers.get('Cookie'),null);
+    assert.equal(req.headers.get('X-Atlas-Recipient'),null);
+    return Response.json({ok:true,phase:ready?2:undefined,aiConfigured:ready,aiRequired:true});
+   }
+   assert.match(req.headers.get('X-Atlas-Recipient'),/^[0-9a-f]{64}$/);
+   return Response.json({ok:true});
+  }}};
+ const session=await cookie('one@example.invalid');
+ const login=()=>communityGateway(new Request(origin+PREFIX+'api/login',{
+  method:'POST',headers:{Origin:origin,Cookie:session,'Content-Type':'application/json'},body:'{}'
+ }),env);
+ assert.equal((await login()).status,503);
+ assert.deepEqual(calls,['/api/health']);
+ ready=true;
+ assert.equal((await login()).status,200);
+ assert.deepEqual(calls,['/api/health','/api/health','/api/login']);
+});
