@@ -295,7 +295,9 @@ writeFileSync(join(dist, '_headers'), [
   '  X-Content-Type-Options: nosniff',
   '  Referrer-Policy: strict-origin-when-cross-origin',
   '  X-Frame-Options: SAMEORIGIN',
-  '  Permissions-Policy: camera=(), geolocation=()',
+  '  Permissions-Policy: camera=(), geolocation=(), microphone=(), payment=(), usb=()',
+  '  Strict-Transport-Security: max-age=31536000',
+  '  Cross-Origin-Opener-Policy: same-origin',
   ''
 ].join('\n'));
 writeFileSync(join(dist, '_redirects'), redirects.join('\n') + '\n');

@@ -45,6 +45,7 @@
  #esas-tetbiq.pa-side-ad-active[data-pa20-mode=custom] #pa20-view{padding-right:218px}
  html body #pa-cookie-banner:not([hidden]){bottom:calc(var(--pa295-dock-space) + 8px)!important;max-height:calc(100dvh - var(--pa295-dock-space) - 24px)}
  html body #pa22-first-language{bottom:var(--pa295-dock-space)!important}
+ html body #pa22-first-language::after{content:"";position:fixed;left:0;right:0;bottom:0;height:var(--pa295-dock-space);background:inherit;z-index:-1;pointer-events:none}
 #pa20-view h1{color:var(--pa-fg);
 font:800 28px/1.15 system-ui,sans-serif;
 letter-spacing:-.045em;

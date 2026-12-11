@@ -194,7 +194,7 @@ for(const [id,terms] of topics)for(let i=0;i<LANGS.length;i++){
 const termByKey=new Map(topics.flatMap(([id,terms])=>LANGS.map((l,i)=>[l+":"+id,norm(terms[i],l)])));
 const approvedKeys=new Set(candidates.values()),KEY="pa34-physics-memory-v1",PREF="pa34-physics-memory-enabled",TTL=30*86400000,MAX=80;
 const allowedModels=new Set(["Gemma 4","GLM 4.7 Flash"]);
-const sensitive=/[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+?\d[\s().-]*){10,}|https?:\/\/|www\.|<[^>]+>|(?:password|parol|şifrə|mot de passe|пароль)\s*[:=]|\b(?:suicide|self.harm|bomb|weapon|explosive|pornograph|intihar|bomba|silah|porno|самоубий|оружие|порнограф|suicide|bombe|arme|pornographie)\b/iu;
+const sensitive=/[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+?\d[\s()-]*){10,}|https?:\/\/|www\.|<[^>]+>|(?:password|parol|şifrə|mot de passe|пароль)\s*[:=]|\b(?:suicide|self.harm|bomb|weapon|explosive|pornograph|intihar|bomba|silah|porno|самоубий|оружие|порнограф|suicide|bombe|arme|pornographie)\b/iu;
 const validAnswer=a=>typeof a==="string"&&a.length>=25&&a.length<=2500&&!sensitive.test(a)&&!/<think>|\[object Object\]/i.test(a)&&/[.!?)]$/u.test(a.trim());
 function relevant(key,answer){
  const term=termByKey.get(key),l=key.split(":")[0];
