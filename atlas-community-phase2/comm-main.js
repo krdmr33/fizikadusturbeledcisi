@@ -235,13 +235,13 @@ function renderRoomList() {
 }
 
 function renderProfileAside() {
-  asideTitle.textContent = user ? t('presence') : '';
+  asideTitle.textContent = user ? t('members_title') : '';
   profileName.textContent = user?.name || '';
   profileAvatar.textContent = user ? [...user.name][0] : '';
   asideRole.textContent = user ? t(user.role) : '';
   asideBio.textContent = user ? ownProfile?.bio || t('private_beta') : '';
   profileAvatar.setAttribute('aria-label', t('profile'));
-  find('[data-k="online"]').textContent = t('presence');
+  find('[data-k="online"]').textContent = t('online_count');
   find('#pc').textContent = ownProfile?.postCount ?? 0;
 }
 
