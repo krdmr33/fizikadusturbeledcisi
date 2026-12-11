@@ -11,12 +11,15 @@ import { notificationControls, presenceTracking } from './comm-notifications.js'
 import { displayPreferences } from './comm-preferences.js';
 import { discoveryPanel } from './comm-discovery.js';
 import { translationPanel } from './comm-translate.js';
+import { eventsPanel, feedbackPanel, notesPanel } from './comm-study.js';
+import { staffPanel } from './comm-staff.js';
 import { approvalCard } from './comm-ai.js';
 
 const title = find('#title');
 const chat = find('#chat');
 const feed = find('#feed');
 const rail = find('.rail');
+const railNavigation = find('.community-nav');
 const main = find('.main');
 const application = find('.app');
 const sidebar = find('.sidebar');
@@ -44,7 +47,7 @@ main.append(reminder);
 
 const remembered = fromStorage('atlas-phase-one-language', 'az');
 let lang = languages.includes(remembered) ? remembered : 'az';
-let user, ownProfile, preferences, rows = [], labels = {}, room, mode, ai = false, subset = 'all';
+let user, ownProfile, preferences, rows = [], labels = {}, room, mode, ai = false, live = false, subset = 'all';
 let roomSignature, inboxCount = 0, currentPanel = 0, split = null, bootNumber = 0;
 const t = (id, variables) => text(lang, id, variables);
 const presence = presenceTracking();
@@ -53,7 +56,9 @@ const notifications = notificationControls({
   remind(due) {
     reminder.replaceChildren(
       node('span', '', t('reminder') + ' · ' + due.length),
-      button(messageToolText(lang, 'saved_messages'), () => { reminder.hidden = true; showSaved(); }, ''),
+      ...[...(due.some(item => item.note) ? [[t('personal_notes'), showNotes]] : []),
+        ...(due.some(item => !item.note) ? [[messageToolText(lang, 'saved_messages'), showSaved]] : [])
+      ].map(([label, open]) => button(label, () => { reminder.hidden = true; open(); }, '')),
       button(t('close'), () => { reminder.hidden = true; }, '')
     );
     reminder.hidden = false;
@@ -76,6 +81,7 @@ const feedController = createFeed({
 
 const app = {
   lang: () => lang,
+  live: () => live,
   t,
   user: () => user,
   room: target => rows.find(row => row.lang === target.lang && row.room === target.room),
@@ -116,12 +122,13 @@ const pane = chatPane({
 
 const nav = {};
 for (const [name, icon, work] of [
-  ['rooms', '▤', showRooms], ['chat', '💬', showChat], ['feed', '◫', showFeed],
-  ['inbox', '🔔', showInbox], ['profile', '◉', () => showProfile(user?.id)],
-  ['search', '⌕', showSearch], ['settings', '⚙', showSettings]
+  ['chat', '💬', showChat], ['rooms', '▤', showRooms], ['feed', '◫', showFeed],
+  ['search', '⌕', showSearch], ['inbox', '🔔', showInbox],
+  ['profile', '◉', () => showProfile(user?.id)], ['settings', '⚙', showSettings]
 ]) {
   nav[name] = button(icon, work, '');
-  rail.append(nav[name]);
+  nav[name].dataset.view = name;
+  railNavigation.append(nav[name]);
 }
 for (const item of rail.querySelectorAll('[data-l]')) {
   item.addEventListener('click', () => selectLanguage(item.dataset.l));
@@ -184,7 +191,11 @@ function renderNavigation() {
     const label = t(name) + (count ? ' · ' + count : '');
     element.title = label;
     element.setAttribute('aria-label', label);
-    if (name === 'inbox') element.textContent = count ? '🔔 ' + count : '🔔';
+    if (name === mode) element.setAttribute('aria-current', 'page');
+    else element.removeAttribute('aria-current');
+    if (name === 'inbox') {
+      element.dataset.unread = count > 99 ? '99+' : count || '';
+    }
     element.classList.toggle('on', mode === name);
     element.hidden = !user;
   }
@@ -324,6 +335,7 @@ async function enter(account, needsConsent = false) {
     renderProfileAside();
     const next = roomsForLanguage(rows, lang).find(item => item.room === 'general');
     selectRoom(next);
+    notifications.loadReminders();
   } catch (error) {
     if (authError(error) || expected !== currentPanel) return;
     auxBody.replaceChildren(node('p', 'sub', errorText(lang, error.code)), button(t('retry'), () => enter(account)));
@@ -338,6 +350,7 @@ async function boot() {
     const health = await api('health');
     if (turn !== bootNumber) return;
     ai = health.aiRequired || health.aiConfigured;
+    live = health.live === true;
     const account = await api('me');
     if (turn === bootNumber) enter(account.user, account.aiConsentRequired);
   } catch (error) {
@@ -612,12 +625,36 @@ function showSearch() {
   }));
 }
 
+function studyPanel(name, render, ...options) {
+  if (!user) return;
+  const open = () => panel(name, t(name), current => render({ t, lang, current, onError: authError }, open, ...options));
+  return open();
+}
+
+function showNotes() {
+  return studyPanel('personal_notes', notesPanel, notifications.loadReminders);
+}
+
+function showEvents() {
+  return studyPanel('calendar', eventsPanel, ['founder', 'moderator'].includes(user?.role));
+}
+
+function showFeedback() {
+  return studyPanel('feedback_appeals', feedbackPanel);
+}
+
 function showSettings() {
   if (!user) return;
   panel('settings', t('settings'), () => {
     const container = node('div');
     container.append(display.panel(), notifications.panel(room),
-      button(messageToolText(lang, 'saved_messages'), showSaved, 'chip'));
+      button(messageToolText(lang, 'saved_messages'), showSaved, 'chip'),
+      button(t('personal_notes'), showNotes, 'chip'),
+      button(t('calendar'), showEvents, 'chip'),
+      button(t('feedback_appeals'), showFeedback, 'chip'));
+    if (['founder', 'moderator'].includes(user.role)) {
+      container.append(button(t('atlas_staff'), () => studyPanel('atlas_staff', staffPanel, user), 'chip'));
+    }
     return container;
   });
 }

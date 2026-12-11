@@ -16,7 +16,7 @@ export function quietNow(values, now = new Date()) {
 
 export function notificationControls({ t, remind, onError }) {
   let state = { ...defaults }, key, lastInbox = null, seenReminders = {};
-  let reminders = [], audio, busyInbox = false, queuedInbox = null, cycle = 0;
+  let reminders = [], noteReminders = [], audio, busyInbox = false, queuedInbox = null, cycle = 0;
   const muted = room => state.muted.includes(tag(room));
 
   function record(changes) {
@@ -84,21 +84,22 @@ export function notificationControls({ t, remind, onError }) {
   async function loadReminders() {
     if (!key) return;
     const scope = cycle;
-    try {
-      const { items } = await api('saved');
-      if (scope !== cycle) return;
-      reminders = items.filter(item => item.remindAt > 0);
-      const activeKeys = new Set(reminders.map(item => item.id + ':' + item.remindAt));
-      seenReminders = Object.fromEntries(Object.entries(seenReminders).filter(([id]) => activeKeys.has(id)));
-      checkReminders();
-    } catch (error) {
-      if (scope === cycle) onError(error);
+    const sources = await Promise.allSettled([api('saved'), api('social/notes')]);
+    if (scope !== cycle) return;
+    const [saved, notes] = sources;
+    if (saved.status === 'fulfilled') reminders = saved.value.items.filter(item => item.remindAt > 0);
+    if (notes.status === 'fulfilled') {
+      noteReminders = notes.value.notes.filter(note => note.remind_at > 0)
+        .map(note => ({ id: 'note:' + note.id, remindAt: note.remind_at, note: true }));
     }
+    for (const result of sources) if (result.status === 'rejected') onError(result.reason);
+    if (scope === cycle) checkReminders();
   }
 
   function checkReminders() {
     if (!key || quietNow(state) || document.visibilityState !== 'visible') return;
-    const due = reminders.filter(item => item.remindAt <= Date.now() && !seenReminders[item.id + ':' + item.remindAt]);
+    const due = [...reminders, ...noteReminders]
+      .filter(item => item.remindAt <= Date.now() && !seenReminders[item.id + ':' + item.remindAt]);
     if (!due.length) return;
     for (const item of due) seenReminders[item.id + ':' + item.remindAt] = 1;
     intoStorage(key + ':delivered', seenReminders);
@@ -154,6 +155,7 @@ export function notificationControls({ t, remind, onError }) {
       lastInbox = queuedInbox = null;
       busyInbox = false;
       reminders = [];
+      noteReminders = [];
       key = id ? 'atlas-phase2-notify:' + id : null;
       state = { ...defaults, ...(key ? fromStorage(key, {}) : {}) };
       seenReminders = key ? fromStorage(key + ':delivered', {}) : {};
