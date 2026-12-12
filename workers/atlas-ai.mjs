@@ -22,7 +22,7 @@ function responseHeaders(cors){
  if(cors){headers["Access-Control-Allow-Origin"]=SITE_ORIGIN;headers["Access-Control-Expose-Headers"]="X-Atlas-Version";}
  return headers;
 }
-const privateData = /[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+?\d[\s().-]*){10,}|(?:password|parol|şifrə|mot de passe|пароль)\s*[:=]/iu;
+const privateData = /[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+?\d[\s()-]*){10,}|(?:password|parol|şifrə|mot de passe|пароль)\s*[:=]/iu;
 const safety = {
  az:"Bu mövzuda təhlükəli və ya şəxsi təlimat verə bilmirəm. Fizika anlayışını təhlükəsiz, nəzəri səviyyədə izah edə bilərəm. Əgər özünə və ya başqasına zərər vermək fikrin varsa, etibar etdiyin bir böyüklə danış; təcili təhlükə zamanı yerli təcili yardıma müraciət et.",
  en:"I can explain the safe physics concepts, but not provide dangerous or personal instructions. If you or someone else may be harmed, speak to a trusted adult and contact local emergency services if there is immediate danger.",
@@ -124,7 +124,7 @@ export default {
    const messages=[{role:"system",content:prompt(lang)}];
    if(Array.isArray(data.history)){
     for(const pair of data.history.slice(-2)){
-     if(typeof pair?.q==="string"&&typeof pair?.a==="string"&&pair.q.length<=600&&pair.a.length<=800&&!privateData.test(pair.q)&&!privateData.test(pair.a)&&!dangerous.test(pair.q)){
+     if(typeof pair?.q==="string"&&typeof pair?.a==="string"&&pair.q.length<=600&&pair.a.length<=800&&!privateData.test(pair.q)&&!privateData.test(pair.a)&&!dangerous.test(pair.q)&&!dangerous.test(pair.a)){
       messages.push({role:"user",content:pair.q},{role:"assistant",content:pair.a});
      }
     }

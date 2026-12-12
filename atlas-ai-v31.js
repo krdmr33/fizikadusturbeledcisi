@@ -107,7 +107,7 @@ async function ask(question, language){
  const saved=lookup(question,lang);if(saved)return saved;
  if(!canUseCloud())return null;
  // Do not send obvious emails, phone numbers, or passwords to the backend.
- if(/[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+?\d[\s().-]*){10,}|(?:password|parol|şifrə|mot de passe|пароль)\s*[:=]/iu.test(question)){
+ if(/[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+?\d[\s()-]*){10,}|(?:password|parol|şifrə|mot de passe|пароль)\s*[:=]/iu.test(question)){
   notify(c.private,c.privateDesc);return {answer:c.privateDesc,mode:"safety"};
  }
  const controller=new AbortController(); active=controller; busy=true;render();
